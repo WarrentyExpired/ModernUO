@@ -11,6 +11,7 @@ CentrED Stuff
 Dungeon Bosses
  - Dungeon Arenas
  - Duneon Arenas Region
+ - Fire Dungeon needs spawned
 
 Skills
 Signs

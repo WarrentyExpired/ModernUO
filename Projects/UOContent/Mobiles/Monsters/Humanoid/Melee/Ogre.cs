@@ -9,7 +9,7 @@ namespace Server.Mobiles
         [Constructible]
         public Ogre() : base(AIType.AI_Melee)
         {
-            Body = 1072;
+            Body = 1;
             BaseSoundID = 427;
 
             SetStr(166, 195);
