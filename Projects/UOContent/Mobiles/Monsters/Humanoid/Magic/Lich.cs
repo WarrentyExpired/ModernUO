@@ -30,9 +30,6 @@ namespace Server.Mobiles
             SetResistance(ResistanceType.Poison, 55, 65);
             SetResistance(ResistanceType.Energy, 40, 50);
 
-            SetSkill(SkillName.Necromancy, 89, 99.1);
-            SetSkill(SkillName.SpiritSpeak, 90.0, 99.0);
-
             SetSkill(SkillName.EvalInt, 100.0);
             SetSkill(SkillName.Magery, 70.1, 80.0);
             SetSkill(SkillName.Meditation, 85.1, 95.0);
@@ -44,7 +41,7 @@ namespace Server.Mobiles
 
             VirtualArmor = 50;
             PackItem(new GnarledStaff());
-            PackNecroReg(17, 24);
+            PackReg(17, 24);
         }
 
         public override string CorpseName => "a lich's corpse";

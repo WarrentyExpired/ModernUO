@@ -92,10 +92,10 @@ namespace Server.Multis
         }
 
         // Is new player vendor system enabled?
-        public static bool NewVendorSystem => Core.AOS;
+        public static bool NewVendorSystem => false;
 
-        public static int MaxFriends => !Core.AOS ? 50 : 140;
-        public static int MaxBans => !Core.AOS ? 50 : 140;
+        public static int MaxFriends => 50;
+        public static int MaxBans => 50;
 
         [CommandProperty(AccessLevel.GameMaster)]
         public DateTime LastRefreshed { get; set; }
@@ -118,12 +118,12 @@ namespace Server.Multis
 
                 if (m_Owner == null)
                 {
-                    return Core.AOS ? DecayType.Condemned : DecayType.ManualRefresh;
+                    return DecayType.ManualRefresh;
                 }
 
                 if (m_Owner.Account is not Account acct)
                 {
-                    return Core.AOS ? DecayType.Condemned : DecayType.ManualRefresh;
+                    return DecayType.ManualRefresh;
                 }
 
                 if (acct.AccessLevel >= AccessLevel.GameMaster)
@@ -141,10 +141,7 @@ namespace Server.Multis
                     }
                 }
 
-                if (!Core.AOS)
-                {
-                    return DecayType.ManualRefresh;
-                }
+                return DecayType.ManualRefresh;
 
                 if (acct.Inactive)
                 {
@@ -277,9 +274,7 @@ namespace Server.Multis
         public virtual TimeSpan RestrictedPlacingTime => TimeSpan.FromHours(1.0);
 
         [CommandProperty(AccessLevel.GameMaster)]
-        public virtual double BonusStorageScalar => Core.ML ? 1.2 : 1.0;
-
-        public virtual bool IsAosRules => Core.AOS;
+        public virtual double BonusStorageScalar => 1.0;
 
         public virtual bool IsActive => true;
 
@@ -663,11 +658,6 @@ namespace Server.Multis
                 return;
             }
 
-            if (Core.ML)
-            {
-                new TempNoHousingRegion(this, null);
-            }
-
             KillVendors();
             Delete();
         }
@@ -783,10 +773,8 @@ namespace Server.Multis
             return (int)(hpe.Vendors * BonusStorageScalar);
         }
 
-        public virtual bool CanPlaceNewVendor() =>
-            !IsAosRules || (!NewVendorSystem
-                ? CheckAosLockdowns(10)
-                : PlayerVendors.Count + VendorRentalContracts.Count < GetNewVendorSystemMaxVendors());
+        public virtual bool CanPlaceNewVendor() => true;
+
 
         public virtual bool CanPlaceNewBarkeep() => PlayerBarkeepers.Count < MaximumBarkeepCount;
 
@@ -1365,27 +1353,7 @@ namespace Server.Multis
         public static bool CheckHold(
             Mobile m, Container cont, Item item, bool message, bool checkItems, int plusItems,
             int plusWeight
-        )
-        {
-            var house = FindHouseAt(cont);
-
-            if (house?.IsAosRules != true)
-            {
-                return true;
-            }
-
-            if (house.HasSecureItem(cont) && !house.CheckAosStorage(1 + item.TotalItems + plusItems))
-            {
-                if (message)
-                {
-                    m.SendLocalizedMessage(1061839); // This action would exceed the secure storage limit of the house.
-                }
-
-                return false;
-            }
-
-            return true;
-        }
+        ) => true;
 
         public static bool CheckAccessible(Mobile m, Item item)
         {
@@ -1507,7 +1475,7 @@ namespace Server.Multis
 
             return item is
                 Dices or RecallRune or TreasureMap or Clock or
-                BaseInstrument or Dyes or VendorRentalContract or RewardBrazier;
+                BaseInstrument or Dyes or VendorRentalContract;
         }
 
         public virtual bool IsInside(Point3D p, int height)
@@ -1989,26 +1957,21 @@ namespace Server.Multis
         {
             var value = Key.RandomValue();
 
-            if (!IsAosRules)
+            var packKey = new Key(KeyType.Gold);
+            var bankKey = new Key(KeyType.Gold);
+            packKey.KeyValue = value;
+            bankKey.KeyValue = value;
+            packKey.LootType = LootType.Newbied;
+            bankKey.LootType = LootType.Newbied;
+
+            var box = m.BankBox;
+
+            if (!box.TryDropItem(m, bankKey, false))
             {
-                var packKey = new Key(KeyType.Gold);
-                var bankKey = new Key(KeyType.Gold);
-
-                packKey.KeyValue = value;
-                bankKey.KeyValue = value;
-
-                packKey.LootType = LootType.Newbied;
-                bankKey.LootType = LootType.Newbied;
-
-                var box = m.BankBox;
-
-                if (!box.TryDropItem(m, bankKey, false))
-                {
-                    bankKey.Delete();
-                }
-
-                m.AddToBackpack(packKey);
+                bankKey.Delete();
             }
+
+            m.AddToBackpack(packKey);
 
             return value;
         }
@@ -2190,9 +2153,7 @@ namespace Server.Multis
                 {
                     m.SendLocalizedMessage(501736); // You must lockdown the container first!
                 }
-                else if (item is not VendorRentalContract && (IsAosRules
-                    ? !CheckAosLockdowns(amt) || !CheckAosStorage(amt)
-                    : LockDownCount + amt > MaxLockDowns))
+                else if (LockDownCount + amt > MaxLockDowns)
                 {
                     m.SendLocalizedMessage(1005379); // That would exceed the maximum lock down limit for this house
                 }
@@ -2403,8 +2364,6 @@ namespace Server.Multis
                 item.PublicOverheadMessage(MessageType.Label, 0x3B2, 501657); // [no longer locked down]
                 SetLockdown(item, false);
                 // TidyItemList( m_LockDowns );
-
-                (item as RewardBrazier)?.TurnOff();
             }
             else if (HasSecureItem(item))
             {
@@ -2460,18 +2419,14 @@ namespace Server.Multis
                 {
                     m.SendLocalizedMessage(1010424); // You cannot secure this.
                 }
-                else if (!IsAosRules && SecureCount >= MaxSecures)
+                else if (SecureCount >= MaxSecures)
                 {
                     // The maximum number of secure items has been reached :
                     m.SendLocalizedMessage(1008142, true, MaxSecures.ToString());
                 }
-                else if (IsAosRules ? !CheckAosLockdowns(1) : LockDownCount + 125 >= MaxLockDowns)
+                else if (LockDownCount + 125 >= MaxLockDowns)
                 {
                     m.SendLocalizedMessage(1005379); // That would exceed the maximum lock down limit for this house
-                }
-                else if (IsAosRules && !CheckAosStorage(item.TotalItems))
-                {
-                    m.SendLocalizedMessage(1061839); // This action would exceed the secure storage limit of the house.
                 }
                 else
                 {
@@ -2489,29 +2444,7 @@ namespace Server.Multis
             }
         }
 
-        public virtual bool IsCombatRestricted(Mobile m)
-        {
-            if (m?.Player != true || m.AccessLevel >= AccessLevel.GameMaster || !IsAosRules ||
-                m_Owner?.AccessLevel >= AccessLevel.GameMaster)
-            {
-                return false;
-            }
-
-            for (var i = 0; i < m.Aggressed.Count; ++i)
-            {
-                var info = m.Aggressed[i];
-
-                if (info.Defender.Player && info.Defender.Alive &&
-                    Core.Now - info.LastCombatTime < HouseRegion.CombatHeatDelay &&
-                    (m.Guild is not Guild attackerGuild || info.Defender.Guild is not Guild defenderGuild ||
-                     defenderGuild != attackerGuild && !defenderGuild.IsEnemy(attackerGuild)))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
+        public virtual bool IsCombatRestricted(Mobile m) => false;
 
         public bool HasSecureAccess(Mobile m, SecureLevel level)
         {
@@ -2584,7 +2517,7 @@ namespace Server.Multis
                 return;
             }
 
-            if (IsAosRules ? !CheckAosLockdowns(1) : LockDownCount + 1 > MaxLockDowns)
+            if (LockDownCount + 1 > MaxLockDowns)
             {
                 from.SendLocalizedMessage(1005379); // That would exceed the maximum lock down limit for this house
                 return;
@@ -2637,7 +2570,7 @@ namespace Server.Multis
             {
                 from.SendLocalizedMessage(501346); // Uh oh...a bigger boot may be required!
             }
-            else if (IsFriend(targ) && !Core.ML)
+            else if (IsFriend(targ))
             {
                 from.SendLocalizedMessage(501348); // You cannot eject a friend of the house!
             }
@@ -2730,11 +2663,6 @@ namespace Server.Multis
             {
                 from.SendLocalizedMessage(501352); // You may not eject someone who is not in your house!
             }
-            else if (!Public && IsAosRules)
-            {
-                // You cannot ban someone from a private house.  Revoke their access instead.
-                from.SendLocalizedMessage(1062521);
-            }
             else if (targ is BaseCreature bc && bc.NoHouseRestrictions)
             {
                 from.SendLocalizedMessage(1062040); // You cannot ban that.
@@ -2796,7 +2724,7 @@ namespace Server.Multis
             {
                 from.SendLocalizedMessage(501362); // That can't be a co-owner of the house.
             }
-            else if (!Core.AOS && HasAccountHouse(targ))
+            else if (HasAccountHouse(targ))
             {
                 from.SendLocalizedMessage(501364); // That person is already a house owner.
             }
@@ -3557,12 +3485,11 @@ namespace Server.Multis
         }
 
         public bool IsOwner(Mobile m) =>
-            m != null && (m == m_Owner || m.AccessLevel >= AccessLevel.GameMaster ||
-                          IsAosRules && AccountHandler.CheckAccount(m, m_Owner));
+            m != null && (m == m_Owner || m.AccessLevel >= AccessLevel.GameMaster);
 
         public bool IsCoOwner(Mobile m) =>
             m != null && CoOwners != null &&
-            (IsOwner(m) || CoOwners.Contains(m) || !IsAosRules && AccountHandler.CheckAccount(m, m_Owner));
+            (IsOwner(m) || CoOwners.Contains(m) || AccountHandler.CheckAccount(m, m_Owner));
 
         public bool IsGuildMember(Mobile m) => m != null && Owner?.Guild != null && m.Guild == Owner.Guild;
 
@@ -4313,10 +4240,7 @@ namespace Server.Multis
         {
             var house = BaseHouse.FindHouseAt(item);
 
-            if (house?.IsOwner(from) != true || !house.IsAosRules)
-            {
-                return null;
-            }
+            return null;
 
             if (item is ISecurable securable)
             {

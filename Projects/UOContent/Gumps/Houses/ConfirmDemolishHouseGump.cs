@@ -100,19 +100,6 @@ public class ConfirmDemolishHouseGump : StaticGump<ConfirmDemolishHouseGump>
         {
             from.SendMessage("You do not get a refund for your house as you are not a player");
         }
-        else if (_house.IsAosRules && _house.Price > 0)
-        {
-            if (Banker.Deposit(state.Mobile, _house.Price))
-            {
-                // ~1_AMOUNT~ gold has been deposited into your bank box.
-                from.SendLocalizedMessage(1060397, $"{_house.Price:#,0}");
-            }
-            else
-            {
-                from.SendLocalizedMessage(500390); // Your bank box is full.
-                return;
-            }
-        }
         else
         {
             var deed = _house.GetDeed();

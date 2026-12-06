@@ -46,11 +46,7 @@ public static class ItemIdentification
                     identifiable.Identified = true;
                     identified = true;
                 }
-
-                if (!Core.AOS)
-                {
-                    item.OnSingleClick(from);
-                }
+                item.OnSingleClick(from);
             }
 
 

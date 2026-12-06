@@ -10,10 +10,7 @@ public partial class Healer : BaseHealer
     {
         Title = "the healer";
 
-        if (!Core.AOS)
-        {
-            NameHue = 0x35;
-        }
+        NameHue = 0x35;
 
         SetSkill(SkillName.Forensics, 80.0, 100.0);
         SetSkill(SkillName.SpiritSpeak, 80.0, 100.0);

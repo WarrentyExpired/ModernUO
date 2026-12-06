@@ -191,7 +191,7 @@ public class Region : IComparable<Region>, IValueLinkListNode<Region>
     public Expansion MinExpansion { get; set; } = Expansion.None;
 
     // Used during deserialization only
-    public Expansion MaxExpansion { get; set; } = Expansion.EJ;
+    public Expansion MaxExpansion { get; set; } = Expansion.LBR;
 
     public static List<Region> Regions { get; } = new();
 

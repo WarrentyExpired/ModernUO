@@ -53,17 +53,17 @@ public partial class Runebook : Item, ISecurable, ICraftable
     private int _defaultIndex;
 
     [Constructible]
-    public Runebook() : this(Core.SE ? 12 : 6)
+    public Runebook() : this(6)
     {
     }
 
     [Constructible]
-    public Runebook(int maxCharges) : base(Core.AOS ? 0x22C5 : 0xEFA)
+    public Runebook(int maxCharges) : base(0xEFA)
     {
         LootType = LootType.Blessed;
         Hue = 0x461;
 
-        Layer = Core.AOS ? Layer.Invalid : Layer.OneHanded;
+        Layer = Layer.OneHanded;
 
         _entries = new List<RunebookEntry>();
         _maxCharges = maxCharges;
@@ -71,7 +71,7 @@ public partial class Runebook : Item, ISecurable, ICraftable
         _level = SecureLevel.CoOwners;
     }
 
-    public override double DefaultWeight => Core.SE ? 1.0 : 3.0;
+    public override double DefaultWeight => 3.0;
 
     [CommandProperty(AccessLevel.GameMaster)]
     public DateTime NextUse { get; set; }
@@ -94,7 +94,7 @@ public partial class Runebook : Item, ISecurable, ICraftable
         set => DefaultIndex = value == null ? -1 : Entries.IndexOf(value);
     }
 
-    public override bool DisplayLootType => Core.AOS;
+    public override bool DisplayLootType => false;
 
     public int OnCraft(
         int quality, bool makersMark, Mobile from, CraftSystem craftSystem, Type typeRes, BaseTool tool,
@@ -103,7 +103,7 @@ public partial class Runebook : Item, ISecurable, ICraftable
     {
         var charges = Math.Min(5 + quality + (int)(from.Skills.Inscribe.Value / 30), 10);
 
-        MaxCharges = Core.SE ? charges * 2 : charges;
+        MaxCharges = charges;
 
         if (makersMark)
         {
@@ -233,7 +233,7 @@ public partial class Runebook : Item, ISecurable, ICraftable
 
     public override void OnDoubleClick(Mobile from)
     {
-        if (from.InRange(GetWorldLocation(), Core.ML ? 3 : 1) && CheckAccess(from))
+        if (from.InRange(GetWorldLocation(), 1) && CheckAccess(from))
         {
             if (RootParent is BaseCreature)
             {
@@ -259,10 +259,7 @@ public partial class Runebook : Item, ISecurable, ICraftable
 
     public virtual void OnTravel()
     {
-        if (!Core.SA)
-        {
-            NextUse = Core.Now + UseDelay;
-        }
+        NextUse = Core.Now + UseDelay;
     }
 
     public override void OnAfterDuped(Item newItem)
@@ -291,8 +288,7 @@ public partial class Runebook : Item, ISecurable, ICraftable
 
         var house = BaseHouse.FindHouseAt(this);
 
-        return (house?.IsAosRules != true || house.Public && !house.IsBanned(m) || house.HasAccess(m)) &&
-               house?.HasSecureAccess(m, Level) == true;
+        return house?.HasSecureAccess(m, Level) == true;
     }
 
     public override bool OnDragDrop(Mobile from, Item dropped)

@@ -174,62 +174,13 @@ namespace Server.SkillHandlers
                             int effect;
                             double scalar;
 
-                            if (Core.AOS)
-                            {
-                                var discord = from.Skills.Discordance.Value;
 
-                                if (discord > 100.0)
-                                {
-                                    effect = -20 + (int)((discord - 100.0) / -2.5);
-                                }
-                                else
-                                {
-                                    effect = (int)(discord / -5.0);
-                                }
+                            effect = (int)(from.Skills.Discordance.Value / -5.0);
+                            scalar = effect * 0.01;
 
-                                if (Core.SE && BaseInstrument.GetBaseDifficulty(targ) >= 160.0)
-                                {
-                                    effect /= 2;
-                                }
-
-                                scalar = effect * 0.01;
-
-                                targ.AddResistanceMod(new ResistanceMod(ResistanceType.Physical, "Discordance", effect));
-                                targ.AddResistanceMod(new ResistanceMod(ResistanceType.Fire, "Discordance", effect));
-                                targ.AddResistanceMod(new ResistanceMod(ResistanceType.Cold, "Discordance", effect));
-                                targ.AddResistanceMod(new ResistanceMod(ResistanceType.Poison, "Discordance", effect));
-                                targ.AddResistanceMod(new ResistanceMod(ResistanceType.Energy, "Discordance", effect));
-                            }
-                            else
-                            {
-                                effect = (int)(from.Skills.Discordance.Value / -5.0);
-                                scalar = effect * 0.01;
-
-                                targ.AddStatMod(
-                                    new StatMod(
-                                        StatType.Str,
-                                        "Discordance",
-                                        (int)(targ.RawStr * scalar),
-                                        TimeSpan.Zero
-                                    )
-                                );
-                                targ.AddStatMod(
-                                    new StatMod(
-                                        StatType.Int,
-                                        "Discordance",
-                                        (int)(targ.RawInt * scalar),
-                                        TimeSpan.Zero
-                                    )
-                                );
-                                targ.AddStatMod(
-                                    new StatMod(
-                                        StatType.Dex,
-                                        "Discordance",
-                                        (int)(targ.RawDex * scalar),
-                                        TimeSpan.Zero
-                                    )
-                                );
-                            }
+                            targ.AddStatMod(new StatMod(StatType.Str, "Discordance", (int)(targ.RawStr * scalar), TimeSpan.Zero));
+                            targ.AddStatMod(new StatMod(StatType.Int, "Discordance", (int)(targ.RawInt * scalar), TimeSpan.Zero));
+                            targ.AddStatMod(new StatMod(StatType.Dex, "Discordance", (int)(targ.RawDex * scalar), TimeSpan.Zero));
 
                             for (var i = 0; i < targ.Skills.Length; ++i)
                             {

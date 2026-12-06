@@ -12,5 +12,5 @@ public partial class DaemonBone : BaseReagent
 
     public override double DefaultWeight => 1.0;
 
-    public override bool IsDeedable => Core.ML;
+    public override bool IsDeedable => true;
 }

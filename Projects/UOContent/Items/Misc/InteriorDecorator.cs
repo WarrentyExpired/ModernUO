@@ -176,23 +176,15 @@ public partial class InteriorDecorator : Item
                     addon = container;
                 }
 
-                if (addon != null)
+                if (addon != null && m_Decorator.Command == DecorateCommand.Turn)
                 {
-                    if (count == 1 && Core.SE)
+                    var attributes =
+                        (FlippableAddonAttribute[])addon.GetType()
+                            .GetCustomAttributes(typeof(FlippableAddonAttribute), false);
+
+                    if (attributes.Length > 0)
                     {
                         isDecorableComponent = true;
-                    }
-
-                    if (m_Decorator.Command == DecorateCommand.Turn)
-                    {
-                        var attributes =
-                            (FlippableAddonAttribute[])addon.GetType()
-                                .GetCustomAttributes(typeof(FlippableAddonAttribute), false);
-
-                        if (attributes.Length > 0)
-                        {
-                            isDecorableComponent = true;
-                        }
                     }
                 }
 

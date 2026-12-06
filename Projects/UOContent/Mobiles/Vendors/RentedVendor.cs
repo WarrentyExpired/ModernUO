@@ -115,8 +115,7 @@ public partial class RentedVendor : PlayerVendor
     [CommandProperty(AccessLevel.GameMaster)]
     public bool Renew => LandlordRenew && RenterRenew && House != null && House.DecayType != DecayType.Condemned;
 
-    public override bool IsOwner(Mobile m) => m == Owner || m.AccessLevel >= AccessLevel.GameMaster ||
-                                              Core.ML && AccountHandler.CheckAccount(m, Owner);
+    public override bool IsOwner(Mobile m) => m == Owner || m.AccessLevel >= AccessLevel.GameMaster;
 
     public bool IsLandlord(Mobile m) => House?.IsOwner(m) == true;
 
@@ -155,14 +154,6 @@ public partial class RentedVendor : PlayerVendor
 
     public override void Destroy(bool toBackpack)
     {
-        if (RentalGold > 0 && House?.IsAosRules == true)
-        {
-            House.MovingCrate ??= new MovingCrate(House);
-
-            Banker.Deposit(House.MovingCrate, RentalGold);
-            RentalGold = 0;
-        }
-
         base.Destroy(toBackpack);
     }
 

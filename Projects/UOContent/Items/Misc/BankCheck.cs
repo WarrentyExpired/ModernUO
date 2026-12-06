@@ -1,11 +1,8 @@
 using System;
 using ModernUO.Serialization;
 using Server.Accounting;
-using Server.Engines.Quests.Haven;
-using Server.Engines.Quests.Necro;
 using Server.Mobiles;
 using Server.Network;
-using CashBankCheckObjective = Server.Engines.Quests.Necro.CashBankCheckObjective;
 
 namespace Server.Items;
 
@@ -28,21 +25,14 @@ public partial class BankCheck : Item
 
     public override double DefaultWeight => 1.0;
 
-    public override bool DisplayLootType => Core.AOS;
+    public override bool DisplayLootType => false;
 
     public override int LabelNumber => 1041361; // A bank check
 
     public override void GetProperties(IPropertyList list)
     {
         base.GetProperties(list);
-        if (Core.ML)
-        {
-            list.Add(1060738, $"{_worth:N0}"); // value: ~1_val~
-        }
-        else
-        {
-            list.Add(1060738, _worth); // value: ~1_val~
-        }
+        list.Add(1060738, _worth); // value: ~1_val~
     }
 
     public override void OnAdded(IEntity parent)
@@ -177,31 +167,6 @@ public partial class BankCheck : Item
 
             // Gold was deposited in your account:
             from.SendLocalizedMessage(1042672, true, $"{deposited:N0}");
-        }
-
-        if (from is PlayerMobile pm)
-        {
-            var qs = pm.Quest;
-
-            if (qs is DarkTidesQuest)
-            {
-                var obj = qs.FindObjective<CashBankCheckObjective>();
-
-                if (obj?.Completed == false)
-                {
-                    obj.Complete();
-                }
-            }
-
-            if (qs is UzeraanTurmoilQuest)
-            {
-                var obj = qs.FindObjective(typeof(Engines.Quests.Haven.CashBankCheckObjective));
-
-                if (obj?.Completed == false)
-                {
-                    obj.Complete();
-                }
-            }
         }
     }
 }

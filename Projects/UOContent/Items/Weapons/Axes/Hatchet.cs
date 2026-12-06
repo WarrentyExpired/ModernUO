@@ -13,15 +13,6 @@ namespace Server.Items
 
         public override double DefaultWeight => 4.0;
 
-        public override WeaponAbility PrimaryAbility => WeaponAbility.ArmorIgnore;
-        public override WeaponAbility SecondaryAbility => WeaponAbility.Disarm;
-
-        public override int AosStrengthReq => 20;
-        public override int AosMinDamage => 13;
-        public override int AosMaxDamage => 15;
-        public override int AosSpeed => 41;
-        public override float MlSpeed => 2.75f;
-
         public override int OldStrengthReq => 15;
         public override int OldMinDamage => 2;
         public override int OldMaxDamage => 17;

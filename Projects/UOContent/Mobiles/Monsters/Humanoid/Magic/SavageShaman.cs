@@ -171,7 +171,7 @@ namespace Server.Mobiles
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool CanDoGreaterHeal(Mobile m, bool isFriendly) =>
-            isFriendly && !m.Poisoned && !MortalStrike.IsWounded(m) && CanBeBeneficial(m);
+            isFriendly && !m.Poisoned && CanBeBeneficial(m);
 
         private void DoGreaterHeal(Mobile m)
         {
@@ -196,18 +196,7 @@ namespace Server.Mobiles
         {
             DoHarmful(m);
 
-            double damage;
-
-            if (Core.AOS)
-            {
-                var baseDamage = 6 + (int)(Skills.EvalInt.Value / 5.0);
-
-                damage = Utility.RandomMinMax(baseDamage, baseDamage + 3);
-            }
-            else
-            {
-                damage = Utility.Random(12, 9);
-            }
+            double damage = Utility.Random(12, 9);
 
             m.BoltEffect(0);
 

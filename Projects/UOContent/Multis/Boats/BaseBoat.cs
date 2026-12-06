@@ -52,7 +52,6 @@ namespace Server.Multis
         private static readonly Rectangle2D[] BritWrap =
             { new(16, 16, 5120 - 32, 4096 - 32), new(5136, 2320, 992, 1760) };
         private static readonly Rectangle2D[] IlshWrap = { new(16, 16, 2304 - 32, 1600 - 32) };
-        private static readonly Rectangle2D[] TokunoWrap = { new(16, 16, 1448 - 32, 1448 - 32) };
 
         private static readonly TimeSpan BoatDecayDelay = TimeSpan.FromDays(9.0);
 
@@ -227,7 +226,7 @@ namespace Server.Multis
          * 'walking' in piloting mode has a 1s interval, speed 0x2
          */
 
-        private static bool NewBoatMovement => Core.HS;
+        private static bool NewBoatMovement => true;
 
         public override bool HandlesOnSpeech => true;
 
@@ -1534,8 +1533,7 @@ namespace Server.Multis
             return false;
         }
 
-        public static Rectangle2D[] GetWrapFor(Map m) => m == Map.Ilshenar ? IlshWrap :
-            m == Map.Tokuno ? TokunoWrap : BritWrap;
+        public static Rectangle2D[] GetWrapFor(Map m) => m == Map.Ilshenar ? IlshWrap : BritWrap;
 
         public Direction GetMovementFor(int x, int y, out int maxSpeed)
         {

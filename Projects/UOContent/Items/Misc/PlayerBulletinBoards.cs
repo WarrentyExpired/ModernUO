@@ -90,15 +90,7 @@ public abstract partial class BasePlayerBB : Item, ISecurable
         SetSecureLevelEntry.AddTo(from, this, ref list);
     }
 
-    public static bool CheckAccess(BaseHouse house, Mobile from)
-    {
-        if (house.Public || !house.IsAosRules)
-        {
-            return !house.IsBanned(from);
-        }
-
-        return house.HasAccess(from);
-    }
+    public static bool CheckAccess(BaseHouse house, Mobile from) => !house.IsBanned(from);
 
     public override void OnDoubleClick(Mobile from)
     {

@@ -27,14 +27,7 @@ public enum Expansion
     T2A,
     UOR,
     UOTD,
-    LBR,
-    AOS,
-    SE,
-    ML,
-    SA,
-    HS,
-    TOL,
-    EJ
+    LBR
 }
 
 [Flags]
@@ -120,14 +113,7 @@ public enum CharacterListFlags
     ExpansionT2A = ContextMenus,
     ExpansionUOR = ContextMenus,
     ExpansionUOTD = ContextMenus,
-    ExpansionLBR = ContextMenus,
-    ExpansionAOS = ContextMenus | AOS,
-    ExpansionSE = ExpansionAOS | SE,
-    ExpansionML = ExpansionSE | ML,
-    ExpansionSA = ExpansionML,
-    ExpansionHS = ExpansionSA,
-    ExpansionTOL = ExpansionHS,
-    ExpansionEJ = ExpansionTOL
+    ExpansionLBR = ContextMenus
 }
 
 [Flags]

@@ -38,7 +38,7 @@ namespace Server.Mobiles
             Karma = -10000;
 
             PackItem(new SpidersSilk(5));
-            PackNecroReg(Utility.RandomMinMax(4, 10));
+            PackReg(Utility.RandomMinMax(4, 10));
         }
 
         public override string CorpseName => "a terathan matriarch corpse";

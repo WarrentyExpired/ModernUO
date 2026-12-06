@@ -104,12 +104,6 @@ public abstract partial class BaseHouseDoor : BaseDoor, ISecurable
         {
             return false;
         }
-
-        if (!house.IsAosRules)
-        {
-            return true;
-        }
-
         if (house.Public ? house.IsBanned(m) : !house.HasAccess(m))
         {
             return false;
@@ -133,7 +127,7 @@ public abstract partial class BaseHouseDoor : BaseDoor, ISecurable
         }
     }
 
-    public override bool UseLocks() => FindHouse()?.IsAosRules != true;
+    public override bool UseLocks() => true;
 
     public override void Use(Mobile from)
     {

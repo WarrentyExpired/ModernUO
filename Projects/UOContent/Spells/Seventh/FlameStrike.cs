@@ -31,21 +31,13 @@ namespace Server.Spells.Seventh
 
                 double damage;
 
-                if (Core.AOS)
+
+                damage = Utility.Random(27, 22);
+
+                if (CheckResisted(m))
                 {
-                    damage = GetNewAosDamage(48, 1, 5, m);
-                }
-                else
-                {
-                    damage = Utility.Random(27, 22);
-
-                    if (CheckResisted(m))
-                    {
-                        damage *= 0.6;
-
-                        m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
-                    }
-
+                    damage *= 0.6;
+                    m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
                     damage *= GetDamageScalar(m);
                 }
 

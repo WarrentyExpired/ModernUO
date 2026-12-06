@@ -308,7 +308,7 @@ public partial class Item : IHued, IComparable<Item>, ISpawnable, IObjectPropert
     /// <summary>
     ///     Overridable. Determines whether the item will show <see cref="AddWeightProperty" />.
     /// </summary>
-    public virtual bool DisplayWeight => Core.ML && (Movable || IsLockedDown || IsSecure || ItemData.Weight != 255);
+    public virtual bool DisplayWeight => (Movable || IsLockedDown || IsSecure || ItemData.Weight != 255);
 
     [CommandProperty(AccessLevel.GameMaster)]
     public LootType LootType

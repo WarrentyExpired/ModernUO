@@ -7,7 +7,7 @@ namespace Server.Items;
 public partial class Sand : Item, ICommodity
 {
     [Constructible]
-    public Sand(int amount = 1) : base(0x11EA) => Stackable = Core.ML;
+    public Sand(int amount = 1) : base(0x11EA) => Stackable = true;
 
     public override double DefaultWeight => 1.0;
 

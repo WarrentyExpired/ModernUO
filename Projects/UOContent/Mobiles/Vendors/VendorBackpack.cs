@@ -33,22 +33,6 @@ public partial class VendorBackpack : Backpack
 
             return false;
         }
-
-        if (!BaseHouse.NewVendorSystem && Parent is PlayerVendor vendor)
-        {
-            var house = vendor.House;
-
-            if (house?.IsAosRules == true && !house.CheckAosStorage(1 + item.TotalItems + plusItems))
-            {
-                if (message)
-                {
-                    m.SendLocalizedMessage(1061839); // This action would exceed the secure storage limit of the house.
-                }
-
-                return false;
-            }
-        }
-
         return true;
     }
 

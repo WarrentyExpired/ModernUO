@@ -132,7 +132,7 @@ public partial class PlantBowl : Item
 
             if (targeted is FertileDirt dirt)
             {
-                var _dirtNeeded = Core.ML ? 20 : 40;
+                var _dirtNeeded = 20;
 
                 if (!dirt.IsChildOf(from.Backpack))
                 {

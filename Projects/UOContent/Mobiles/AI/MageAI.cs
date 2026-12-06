@@ -4,7 +4,6 @@ using Server.Spells;
 using Server.Spells.Fifth;
 using Server.Spells.First;
 using Server.Spells.Fourth;
-using Server.Spells.Necromancy;
 using Server.Spells.Second;
 using Server.Spells.Seventh;
 using Server.Spells.Sixth;
@@ -65,9 +64,7 @@ public class MageAI : BaseAI
     {
     }
 
-    public virtual bool SmartAI => Mobile is BaseVendor or BaseEscortable or Changeling;
-
-    public virtual bool IsNecromancer => Core.AOS && Mobile.Skills.Necromancy.Value > 50;
+    public virtual bool SmartAI => Mobile is BaseVendor;
 
     public override bool Think()
     {
@@ -146,14 +143,7 @@ public class MageAI : BaseAI
 
         if (Mobile.Hits < Mobile.HitsMax - 50)
         {
-            if (UseNecromancy())
-            {
-                Mobile.UseSkill(SkillName.SpiritSpeak);
-            }
-            else
-            {
-                spell = new GreaterHealSpell(Mobile);
-            }
+            spell = new GreaterHealSpell(Mobile);
         }
         else if (Mobile.Hits < Mobile.HitsMax - 10)
         {
@@ -249,29 +239,7 @@ public class MageAI : BaseAI
         }
     }
 
-    public virtual bool UseNecromancy()
-    {
-        var magery = Mobile.Skills.Magery.BaseFixedPoint;
-        var necro = Mobile.Skills.Necromancy.BaseFixedPoint;
-        return IsNecromancer && Utility.Random(magery + necro) >= magery;
-    }
-
-    public virtual Spell GetRandomDamageSpell() =>
-        UseNecromancy() ? GetRandomDamageSpellNecro() : GetRandomDamageSpellMage();
-
-    public virtual Spell GetRandomDamageSpellNecro()
-    {
-        var bound = Mobile.Skills.Necromancy.Value >= 100 ? 5 : 3;
-
-        return Utility.Random(bound) switch
-        {
-            0 => new PainSpikeSpell(Mobile),
-            1 => new PoisonStrikeSpell(Mobile),
-            2 => new StrangleSpell(Mobile),
-            3 => new WitherSpell(Mobile),
-            _ => new VengefulSpiritSpell(Mobile)
-        };
-    }
+    public virtual Spell GetRandomDamageSpell() => GetRandomDamageSpellMage();
 
     public virtual Spell GetRandomDamageSpellMage()
     {
@@ -295,19 +263,7 @@ public class MageAI : BaseAI
         };
     }
 
-    public virtual Spell GetRandomCurseSpell() =>
-        UseNecromancy() ? GetRandomCurseSpellNecro() : GetRandomCurseSpellMage();
-
-    public virtual Spell GetRandomCurseSpellNecro()
-    {
-        return Utility.Random(4) switch
-        {
-            0 => new BloodOathSpell(Mobile),
-            1 => new CorpseSkinSpell(Mobile),
-            2 => new EvilOmenSpell(Mobile),
-            _ => new MindRotSpell(Mobile)
-        };
-    }
+    public virtual Spell GetRandomCurseSpell() => GetRandomCurseSpellMage();
 
     public virtual Spell GetRandomCurseSpellMage()
     {
@@ -378,18 +334,6 @@ public class MageAI : BaseAI
             if (spell != null)
             {
                 return spell;
-            }
-
-            if (IsNecromancer)
-            {
-                var psDamage =
-                    (Mobile.Skills.SpiritSpeak.Value - c.Skills.MagicResist.Value) / 10 +
-                    (c.Player ? 18 : 30);
-
-                if (psDamage > c.Hits)
-                {
-                    return new PainSpikeSpell(Mobile);
-                }
             }
 
             switch (Utility.Random(16))
@@ -552,17 +496,12 @@ public class MageAI : BaseAI
             {
                 spell = new PoisonSpell(Mobile);
             }
-            else if (IsNecromancer)
-            {
-                spell = new StrangleSpell(Mobile);
-            }
-
             ++_combo; // Move to next spell
         }
 
         if (_combo == 3 && spell == null)
         {
-            switch (Utility.Random(IsNecromancer ? 4 : 3))
+            switch (Utility.Random(3))
             {
                 case 0:
                     {
@@ -593,7 +532,7 @@ public class MageAI : BaseAI
                     }
                 default:
                     {
-                        spell = new PainSpikeSpell(Mobile);
+                        spell = new HarmSpell(Mobile);
                         _combo = -1; // Reset combo state
                         break;
                     }
@@ -664,7 +603,7 @@ public class MageAI : BaseAI
             }
         }
 
-        if (!Core.AOS && SmartAI && !Mobile.StunReady && Mobile.Skills.Wrestling.Value >= 80.0 &&
+        if (SmartAI && !Mobile.StunReady && Mobile.Skills.Wrestling.Value >= 80.0 &&
             Mobile.Skills.Anatomy.Value >= 80.0)
         {
             Fists.StunRequest(Mobile);
@@ -1074,8 +1013,7 @@ public class MageAI : BaseAI
 
             if (map != null && isTeleport && toTarget != null)
             {
-                var teleRange = targ.Range >= 0 ? targ.Range :
-                    Core.ML ? 11 : 12;
+                var teleRange = targ.Range >= 0 ? targ.Range : 12;
 
                 int px, py;
 

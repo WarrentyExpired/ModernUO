@@ -14,7 +14,6 @@
  ************************************************************************/
 
 using System;
-using Server.Engines.Quests.Necro;
 using Server.Engines.Spawners;
 using Server.Factions;
 using Server.Spells;
@@ -476,12 +475,6 @@ public abstract partial class BaseAI
 
     public virtual bool DoActionCombat()
     {
-        if (Core.AOS && CheckHerding())
-        {
-            this.DebugSayFormatted($"I am being herded by {Mobile.ControlTarget?.Name ?? "Unknown"}.");
-            return true;
-        }
-
         var combatant = Mobile.Combatant;
         if (!IsValidCombatant(combatant))
         {
@@ -675,31 +668,13 @@ public abstract partial class BaseAI
             MoveToPoint(_herdGoal, 0);
             return true;
         }
-
-        if (distance < 1 && IsSpecialHerdingCase(target))
-        {
-            HandleSpecialHerdingCase();
-        }
-
         Mobile.TargetLocation = null;
         _herdGoal = null;
         return false;
     }
 
-    private bool IsSpecialHerdingCase(IPoint2D target) => target.X == 1076 && target.Y == 450 && Mobile is HordeMinionFamiliar;
-
     private void HandleSpecialHerdingCase()
     {
-        if (Mobile.ControlMaster is PlayerMobile pm && pm.Quest is DarkTidesQuest qs)
-        {
-            var obj = qs.FindObjective<FetchAbraxusScrollObjective>();
-
-            if (obj?.Completed == false)
-            {
-                Mobile.AddToBackpack(new ScrollOfAbraxus());
-                obj.Complete();
-            }
-        }
     }
 
     public virtual void DoBardPacified()
@@ -995,7 +970,6 @@ public abstract partial class BaseAI
         Mobile newFocusMob = null;
         Mobile enemySummonMob = null;
         var val = double.MinValue;
-        var enemySummonVal = double.MinValue;
         Mobile summonMaster = null;
 
         foreach (var m in map.GetMobilesInRange(Mobile.Location, iRange))
@@ -1031,11 +1005,6 @@ public abstract partial class BaseAI
                 newFocusMob = m;
                 val = theirVal;
             }
-            else if (Core.AOS && theirVal > enemySummonVal && Mobile.InLOS(m) && bc is { Summoned: true, Controlled: false })
-            {
-                enemySummonMob = m;
-                enemySummonVal = theirVal;
-            }
         }
 
         Mobile.FocusMob = newFocusMob ?? enemySummonMob ?? summonMaster;
@@ -1043,18 +1012,12 @@ public abstract partial class BaseAI
     }
 
     private bool IsInvalidTarget(Mobile m, bool bPlayerOnly) =>
-        m.Deleted || m.Blessed || m == Mobile || m is BaseFamiliar || !m.Alive || m.IsDeadBondedPet ||
+        m.Deleted || m.Blessed || m == Mobile || !m.Alive || m.IsDeadBondedPet ||
         m.AccessLevel > AccessLevel.Player || bPlayerOnly && !m.Player || !Mobile.CanSee(m);
 
     private bool IsInvalidSummonTarget(Mobile m, BaseCreature bc)
     {
         // A summon whose caster was deleted before a reload comes back with no master.
-        if (Core.AOS &&
-            (bc?.SummonMaster == Mobile || bc?.SummonMaster is { Player: false } summonMaster && IsHostile(summonMaster)))
-        {
-            return true;
-        }
-
         var master = Mobile.SummonMaster;
 
         if (master == null)

@@ -5,7 +5,6 @@ using Server.Gumps;
 using Server.Mobiles;
 using Server.Network;
 using Server.Spells;
-using Server.Spells.Necromancy;
 
 namespace Server.SkillHandlers;
 
@@ -67,7 +66,7 @@ public static class Tracking
 
         var bonus = Math.Sqrt(xDelta * xDelta + yDelta * yDelta);
 
-        return Core.ML ? Math.Min(bonus, 10 + tracker.Skills.Tracking.Value / 10) : bonus;
+        return bonus;
     }
 
     public static void ClearTrackingInfo(Mobile tracker)
@@ -243,9 +242,10 @@ public class TrackWhoGump : DynamicGump
                 break;
             }
 
-            if (m == from || Core.AOS && !m.Alive ||
+            if (m == from ||
+                !m.Alive ||
                 m.Hidden && m.AccessLevel != AccessLevel.Player && from.AccessLevel <= m.AccessLevel ||
-                !IsValidMobileType(m, type) || !CheckDifficulty(from, m))
+                !IsValidMobileType(m, type))
             {
                 continue;
             }
@@ -300,59 +300,8 @@ public class TrackWhoGump : DynamicGump
         return mobs;
     }
 
-    // Tracking players uses tracking and detect hidden vs. hiding and stealth
-    private static bool CheckDifficulty(Mobile from, Mobile m)
-    {
-        if (!Core.AOS || !m.Player)
-        {
-            return true;
-        }
+    private static bool CheckDifficulty(Mobile from, Mobile m) => true;
 
-        var tracking = from.Skills.Tracking.Fixed;
-        var detectHidden = from.Skills.DetectHidden.Fixed;
-
-        if (Core.ML && m.Race == Race.Elf)
-        {
-            tracking /= 2; // The 'Guide' says that it requires twice as Much tracking SKILL to track an elf.  Not the total difficulty to track.
-        }
-
-        var hiding = m.Skills.Hiding.Fixed;
-        var stealth = m.Skills.Stealth.Fixed;
-        var divisor = hiding + stealth;
-
-        // Necromancy forms affect tracking difficulty
-        if (TransformationSpellHelper.UnderTransformation(m, typeof(HorrificBeastSpell)))
-        {
-            divisor -= 200;
-        }
-        else if (TransformationSpellHelper.UnderTransformation(m, typeof(VampiricEmbraceSpell)) && divisor < 500)
-        {
-            divisor = 500;
-        }
-        else if (TransformationSpellHelper.UnderTransformation(m, typeof(WraithFormSpell)) && divisor <= 2000)
-        {
-            divisor += 200;
-        }
-
-        int chance;
-        if (divisor > 0)
-        {
-            if (Core.SE)
-            {
-                chance = 50 * (tracking * 2 + detectHidden) / divisor;
-            }
-            else
-            {
-                chance = 50 * (tracking + detectHidden + 10 * Utility.RandomMinMax(1, 20)) / divisor;
-            }
-        }
-        else
-        {
-            chance = 100;
-        }
-
-        return chance >= 100 || chance > Utility.Random(100);
-    }
 
     private static bool IsValidMobileType(Mobile m, int type) =>
         type switch
@@ -372,11 +321,6 @@ public class TrackWhoGump : DynamicGump
             var m = _targets[index];
 
             pm.QuestArrow = new TrackArrow(pm, m, _range * 2);
-
-            if (Core.SE)
-            {
-                Tracking.AddInfo(pm, m);
-            }
         }
     }
 }

@@ -47,12 +47,11 @@ public partial class Semidar : BaseChampion
 
     public override ChampionSkullType SkullType => ChampionSkullType.Pain;
 
-    public override Type[] UniqueList => new[] { typeof(GladiatorsCollar) };
+    public override Type[] UniqueList => [];
 
-    public override Type[] SharedList => new[]
-        { typeof(RoyalGuardSurvivalKnife), typeof(ANecromancerShroud), typeof(LieutenantOfTheBritannianRoyalGuard) };
+    public override Type[] SharedList => [];
 
-    public override Type[] DecorativeList => new[] { typeof(LavaTile), typeof(DemonSkull) };
+    public override Type[] DecorativeList => [];
 
     public override MonsterStatuetteType[] StatueTypes => Array.Empty<MonsterStatuetteType>();
 

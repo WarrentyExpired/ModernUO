@@ -56,8 +56,8 @@ public abstract partial class BaseAI
     // compound across steps. Damage slows steps, never decisions.
     public static double BadlyHurtMoveDelay(BaseCreature bc, double delay)
     {
-        var statMin = Core.HS ? bc.Stam : bc.Hits;
-        var statMax = Core.HS ? bc.StamMax : bc.HitsMax;
+        var statMin = bc.Hits;
+        var statMax = bc.HitsMax;
 
         if (!bc.IsDeadPet && (bc.ReduceSpeedWithDamage || bc.IsSubdued)
                           && statMax > 0 && statMin < statMax * 0.3)
@@ -80,12 +80,7 @@ public abstract partial class BaseAI
     }
 
     // Seconds per step as the client observes it: the move clock plus the hurt inflation.
-    private double EffectiveStepDelay()
-    {
-        var stepDelay = Mobile.CurrentMoveSpeed;
-
-        return Core.AOS && IsFollowingMaster() ? stepDelay : BadlyHurtMoveDelay(Mobile, stepDelay);
-    }
+    private double EffectiveStepDelay() => BadlyHurtMoveDelay(Mobile, Mobile.CurrentMoveSpeed);
 
     // The Running bit only selects the client's per-step interpolation (walk 400ms / run
     // 200ms on foot, 200/100 mounted). A step shorter than the walk time must run or the

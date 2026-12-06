@@ -10,8 +10,6 @@ namespace Server.Items
         public DaemonHelm() : base(0x1451)
         {
             Hue = 0x648;
-
-            ArmorAttributes.SelfRepair = 1;
         }
 
         public override double DefaultWeight => 3.0;

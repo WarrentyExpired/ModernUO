@@ -34,14 +34,7 @@ public static class OutgoingContainerPackets
             return;
         }
 
-        if (Core.AOS && ns.NewSpellbook)
-        {
-            ns.SendNewSpellbookContent(book, graphic, offset, content);
-        }
-        else
-        {
-            ns.SendOldSpellbookContent(book, offset, content);
-        }
+        ns.SendOldSpellbookContent(book, offset, content);
     }
 
     public static void SendNewSpellbookContent(this NetState ns, Serial book, int graphic, int offset, ulong content)

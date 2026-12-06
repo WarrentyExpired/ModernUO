@@ -64,11 +64,6 @@ namespace Server.Spells.Second
 
         public override bool CheckCast()
         {
-            if (Core.AOS || !Core.UOR)
-            {
-                return true;
-            }
-
             if (Registry.ContainsKey(Caster))
             {
                 Caster.SendLocalizedMessage(1005559); // This spell is already in effect.
@@ -172,50 +167,33 @@ namespace Server.Spells.Second
 
         public override void OnCast()
         {
-            if (Core.AOS)
+            if (Registry.ContainsKey(Caster))
             {
-                if (CheckSequence())
+                Caster.SendLocalizedMessage(1005559); // This spell is already in effect.
+            }
+            else if (!Caster.CanBeginAction<DefensiveSpell>())
+            {
+                Caster.SendLocalizedMessage(1005385); // The spell will not adhere to you at this time.
+            }
+            else if (CheckSequence())
+            {
+                if (Caster.BeginAction<DefensiveSpell>())
                 {
-                    Toggle(Caster, Caster);
-                }
+                    var value = (Caster.Skills.EvalInt.Value +
+                                 Caster.Skills.Meditation.Value +
+                                 Caster.Skills.Inscribe.Value) * 10 / 4;
 
-                FinishSequence();
-            }
-            else if (!Core.UOR)
-            {
-                Caster.Target = new SpellTarget<Mobile>(this, TargetFlags.Beneficial);
-            }
-            else
-            {
-                if (Registry.ContainsKey(Caster))
-                {
-                    Caster.SendLocalizedMessage(1005559); // This spell is already in effect.
+                    Registry.Add(Caster, Math.Clamp((int)value, 0, 750)); // 75.0% protection from disruption
+                    var duration = TimeSpan.FromSeconds(Math.Clamp(Caster.Skills.Magery.Value * 2.0, 15, 240));
+                    new InternalTimer(Caster, duration).Start();
+
+                    Caster.FixedParticles(0x375A, 9, 20, 5016, EffectLayer.Waist);
+                    Caster.PlaySound(0x1ED);
                 }
-                else if (!Caster.CanBeginAction<DefensiveSpell>())
+                else
                 {
                     Caster.SendLocalizedMessage(1005385); // The spell will not adhere to you at this time.
                 }
-                else if (CheckSequence())
-                {
-                    if (Caster.BeginAction<DefensiveSpell>())
-                    {
-                        var value = (Caster.Skills.EvalInt.Value +
-                                     Caster.Skills.Meditation.Value +
-                                     Caster.Skills.Inscribe.Value) * 10 / 4;
-
-                        Registry.Add(Caster, Math.Clamp((int)value, 0, 750)); // 75.0% protection from disruption
-                        var duration = TimeSpan.FromSeconds(Math.Clamp(Caster.Skills.Magery.Value * 2.0, 15, 240));
-                        new InternalTimer(Caster, duration).Start();
-
-                        Caster.FixedParticles(0x375A, 9, 20, 5016, EffectLayer.Waist);
-                        Caster.PlaySound(0x1ED);
-                    }
-                    else
-                    {
-                        Caster.SendLocalizedMessage(1005385); // The spell will not adhere to you at this time.
-                    }
-                }
-
                 FinishSequence();
             }
         }

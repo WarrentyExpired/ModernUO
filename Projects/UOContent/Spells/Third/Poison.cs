@@ -56,37 +56,19 @@ namespace Server.Spells.Third
                     var dist = Caster.GetDistanceToSqrt(m);
                     int level;
 
-                    if (Core.AOS && dist >= 3)
-                    {
-                        level = 0;
-                    }
-                    else
-                    {
-                        if (!Core.AOS && dist >= 3.0)
+
+                    if (dist >= 3.0)
                         {
                             total -= (dist - 3.0) * 10.0;
                         }
 
-                        if (Core.SA && dist >= 2.0)
-                        {
-                            total -= (dist - 2) * 31; // 240 -
-                        }
-
                         level = total switch
                         {
-                            > 200.0 when Core.SA && dist <= 2.0 => Utility.Random(10) == 0 ? 4 : 3,
-                            > 199.8                            => Core.AOS || Utility.Random(10) == 0 ? 3 : 2,
-                            > 170.2                             => 2,
-                            > 130.2                             => 1,
-                            _                                   => 0
+                            > 199.8 => Utility.Random(10) == 0 ? 3 : 2,
+                            > 170.2 => 2,
+                            > 130.2 => 1,
+                        _       => 0
                         };
-
-                        if (Core.SA && dist > 2.0)
-                        {
-                            level -= (int)dist / 3;
-                        }
-                    }
-
                     m.ApplyPoison(Caster, Poison.GetPoison(Math.Max(level, 0)));
                 }
 

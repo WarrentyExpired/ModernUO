@@ -11,7 +11,7 @@ namespace Server.Spells.Fourth
         private static readonly SpellInfo _info = new(
             "Arch Protection",
             "Vas Uus Sanct",
-            Core.AOS ? 239 : 215,
+            215,
             9011,
             Reagent.Garlic,
             Reagent.Ginseng,
@@ -41,13 +41,10 @@ namespace Server.Spells.Fourth
 
                 var loc = new Point3D(p);
 
-                if (!Core.AOS)
-                {
-                    Effects.PlaySound(loc, Caster.Map, 0x299);
-                }
+                Effects.PlaySound(loc, Caster.Map, 0x299);
 
                 using var targets = PooledRefQueue<Mobile>.Create();
-                foreach (var m in Caster.Map.GetMobilesInRange(loc, Core.AOS ? 2 : 3))
+                foreach (var m in Caster.Map.GetMobilesInRange(loc, 3))
                 {
                     if (Caster.CanBeBeneficial(m, false))
                     {
@@ -55,51 +52,21 @@ namespace Server.Spells.Fourth
                     }
                 }
 
-                if (Core.AOS)
+                var val = (int)(Caster.Skills.Magery.Value / 10.0 + 1);
+
+                while (targets.Count > 0)
                 {
-                    var party = Party.Get(Caster);
-
-                    while (targets.Count > 0)
+                    var m = targets.Dequeue();
+                    if (m.BeginAction<ArchProtectionSpell>())
                     {
-                        var m = targets.Dequeue();
-                        if (m == Caster || party?.Contains(m) == true)
-                        {
-                            Caster.DoBeneficial(m);
-                            ProtectionSpell.Toggle(Caster, m);
-                        }
-                    }
-                }
-                else if (!Core.UOR)
-                {
-                    while (targets.Count > 0)
-                    {
-                        var m = targets.Dequeue();
-                        if (!ProtectionSpell.HasT2AProtection(m))
-                        {
-                            Caster.DoBeneficial(m);
-                            ProtectionSpell.ApplyT2AProtection(Caster, m);
-                            m.PlaySound(0x1F7);
-                        }
-                    }
-                }
-                else
-                {
-                    var val = (int)(Caster.Skills.Magery.Value / 10.0 + 1);
+                        Caster.DoBeneficial(m);
+                        m.VirtualArmorMod += val;
 
-                    while (targets.Count > 0)
-                    {
-                        var m = targets.Dequeue();
-                        if (m.BeginAction<ArchProtectionSpell>())
-                        {
-                            Caster.DoBeneficial(m);
-                            m.VirtualArmorMod += val;
+                        AddEntry(m, val);
+                        new InternalTimer(m, Caster).Start();
 
-                            AddEntry(m, val);
-                            new InternalTimer(m, Caster).Start();
-
-                            m.FixedParticles(0x375A, 9, 20, 5027, EffectLayer.Waist);
-                            m.PlaySound(0x1F7);
-                        }
+                        m.FixedParticles(0x375A, 9, 20, 5027, EffectLayer.Waist);
+                        m.PlaySound(0x1F7);
                     }
                 }
             }

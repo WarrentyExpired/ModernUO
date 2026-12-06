@@ -9,7 +9,7 @@ public partial class EvilWanderingHealer : BaseHealer
     [Constructible]
     public EvilWanderingHealer()
     {
-        Title = Core.AOS ? "the priest Of Mondain" : "the evil wandering healer";
+        Title = "the evil wandering healer";
         Karma = -10000;
 
         AddItem(new GnarledStaff());
@@ -36,22 +36,11 @@ public partial class EvilWanderingHealer : BaseHealer
 
     public override bool CheckResurrect(Mobile m)
     {
-        if (Core.AOS && m.Criminal)
-        {
-            Say(501222); // Thou art a criminal.  I shall not resurrect thee.
-            return false;
-        }
-
         return true;
     }
 
     public override void OnDeath(Container c)
     {
         base.OnDeath(c);
-
-        if (Utility.RandomBool())
-        {
-            c.DropItem(new FragmentOfAMap());
-        }
     }
 }

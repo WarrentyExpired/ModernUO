@@ -191,12 +191,6 @@ public partial class BraceletOfBinding : BaseBracelet, TranslocationItem
             return false;
         }
 
-        if (!Core.AOS && from.Map != boundRoot.Map)
-        {
-            from.SendLocalizedMessage(1054014); // The bracelet glows black. The bracelet's target is on another facet.
-            return false;
-        }
-
         if (Sigil.ExistsOn(from))
         {
             from.SendLocalizedMessage(1061632); // You can't do that while carrying the sigil.

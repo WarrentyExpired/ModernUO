@@ -22,11 +22,6 @@ namespace Server.SkillHandlers
                 return TimeSpan.FromSeconds(1.0);
             }
 
-            if (Core.ML && m.Target != null)
-            {
-                Target.Cancel(m);
-            }
-
             var bonus = 0.0;
 
             var house = BaseHouse.FindHouseAt(m);
@@ -35,7 +30,7 @@ namespace Server.SkillHandlers
             {
                 bonus = 100.0;
             }
-            else if (!Core.AOS)
+            else
             {
                 house ??= BaseHouse.FindHouseAt(new Point3D(m.X - 1, m.Y, 127), m.Map, 16) ??
                           BaseHouse.FindHouseAt(new Point3D(m.X + 1, m.Y, 127), m.Map, 16) ??

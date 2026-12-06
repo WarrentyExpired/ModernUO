@@ -107,7 +107,7 @@ namespace Server.SkillHandlers
             builder.AddImage(140, 138, 2091);
             builder.AddImage(140, 335, 2091);
 
-            var pages = Core.AOS ? 5 : 3;
+            var pages = 3;
             var page = 0;
 
             builder.AddPage(++page);
@@ -133,103 +133,14 @@ namespace Server.SkillHandlers
             builder.AddHtmlLocalized(153, 258, 160, 18, 3000112, LabelColor); // Intelligence
             builder.AddHtml(320, 258, 35, 18, FormatStat(c.Int));
 
-            if (Core.AOS)
-            {
-                var y = 276;
+            builder.AddImage(128, 278, 2086);
+            builder.AddHtmlLocalized(147, 276, 160, 18, 3001016, 200); // Miscellaneous
 
-                if (Core.SE)
-                {
-                    var bd = BaseInstrument.GetBaseDifficulty(c);
-                    if (c.Uncalmable)
-                    {
-                        bd = 0;
-                    }
-
-                    builder.AddHtmlLocalized(153, 276, 160, 18, 1070793, LabelColor); // Barding Difficulty
-                    builder.AddHtml(320, y, 35, 18, FormatDouble(bd));
-
-                    y += 18;
-                }
-
-                builder.AddImage(128, y + 2, 2086);
-                builder.AddHtmlLocalized(147, y, 160, 18, 1049594, 200); // Loyalty Rating
-                y += 18;
-
-                builder.AddHtmlLocalized(
-                    153,
-                    y,
-                    160,
-                    18,
-                    !c.Controlled || c.Loyalty == 0 ? 1061643 : 1049595 + c.Loyalty / 10,
-                    LabelColor
-                );
-            }
-            else
-            {
-                builder.AddImage(128, 278, 2086);
-                builder.AddHtmlLocalized(147, 276, 160, 18, 3001016, 200); // Miscellaneous
-
-                builder.AddHtmlLocalized(153, 294, 160, 18, 1049581, LabelColor); // Armor Rating
-                builder.AddHtml(320, 294, 35, 18, FormatStat(c.VirtualArmor));
-            }
+            builder.AddHtmlLocalized(153, 294, 160, 18, 1049581, LabelColor); // Armor Rating
+            builder.AddHtml(320, 294, 35, 18, FormatStat(c.VirtualArmor));
 
             builder.AddButton(340, 358, 5601, 5605, 0, GumpButtonType.Page, page + 1);
             builder.AddButton(317, 358, 5603, 5607, 0, GumpButtonType.Page, pages);
-
-            if (Core.AOS)
-            {
-                builder.AddPage(++page);
-
-                builder.AddImage(128, 152, 2086);
-                builder.AddHtmlLocalized(147, 150, 160, 18, 1061645, 200); // Resistances
-
-                builder.AddHtmlLocalized(153, 168, 160, 18, 1061646, LabelColor); // Physical
-                builder.AddHtml(320, 168, 35, 18, FormatElement(c.PhysicalResistance));
-
-                builder.AddHtmlLocalized(153, 186, 160, 18, 1061647, LabelColor); // Fire
-                builder.AddHtml(320, 186, 35, 18, FormatElement(c.FireResistance, "#FF0000"));
-
-                builder.AddHtmlLocalized(153, 204, 160, 18, 1061648, LabelColor); // Cold
-                builder.AddHtml(320, 204, 35, 18, FormatElement(c.ColdResistance, "#000080"));
-
-                builder.AddHtmlLocalized(153, 222, 160, 18, 1061649, LabelColor); // Poison
-                builder.AddHtml(320, 222, 35, 18, FormatElement(c.PoisonResistance, "#008000"));
-
-                builder.AddHtmlLocalized(153, 240, 160, 18, 1061650, LabelColor); // Energy
-                builder.AddHtml(320, 240, 35, 18, FormatElement(c.EnergyResistance, "#BF80FF"));
-
-                builder.AddButton(340, 358, 5601, 5605, 0, GumpButtonType.Page, page + 1);
-                builder.AddButton(317, 358, 5603, 5607, 0, GumpButtonType.Page, page - 1);
-
-                builder.AddPage(++page);
-
-                builder.AddImage(128, 152, 2086);
-                builder.AddHtmlLocalized(147, 150, 160, 18, 1017319, 200); // Damage
-
-                builder.AddHtmlLocalized(153, 168, 160, 18, 1061646, LabelColor); // Physical
-                builder.AddHtml(320, 168, 35, 18, FormatElement(c.PhysicalDamage));
-
-                builder.AddHtmlLocalized(153, 186, 160, 18, 1061647, LabelColor); // Fire
-                builder.AddHtml(320, 186, 35, 18, FormatElement(c.FireDamage, "#FF0000"));
-
-                builder.AddHtmlLocalized(153, 204, 160, 18, 1061648, LabelColor); // Cold
-                builder.AddHtml(320, 204, 35, 18, FormatElement(c.ColdDamage, "#000080"));
-
-                builder.AddHtmlLocalized(153, 222, 160, 18, 1061649, LabelColor); // Poison
-                builder.AddHtml(320, 222, 35, 18, FormatElement(c.PoisonDamage, "#008000"));
-
-                builder.AddHtmlLocalized(153, 240, 160, 18, 1061650, LabelColor); // Energy
-                builder.AddHtml(320, 240, 35, 18, FormatElement(c.EnergyDamage, "#BF80FF"));
-
-                if (Core.ML)
-                {
-                    builder.AddHtmlLocalized(153, 258, 160, 18, 1076750, LabelColor); // Base Damage
-                    builder.AddHtml(300, 258, 55, 18, FormatDamage(c.DamageMin, c.DamageMax));
-                }
-
-                builder.AddButton(340, 358, 5601, 5605, 0, GumpButtonType.Page, page + 1);
-                builder.AddButton(317, 358, 5603, 5607, 0, GumpButtonType.Page, page - 1);
-            }
 
             builder.AddPage(++page);
 
@@ -248,16 +159,9 @@ namespace Server.SkillHandlers
             builder.AddHtmlLocalized(153, 222, 160, 18, 1044061, LabelColor); // Anatomy
             builder.AddHtml(320, 222, 35, 18, FormatSkill(c, SkillName.Anatomy));
 
-            if (c is CuSidhe)
-            {
-                builder.AddHtmlLocalized(153, 240, 160, 18, 1044077, LabelColor); // Healing
-                builder.AddHtml(320, 240, 35, 18, FormatSkill(c, SkillName.Healing));
-            }
-            else
-            {
-                builder.AddHtmlLocalized(153, 240, 160, 18, 1044090, LabelColor); // Poisoning
-                builder.AddHtml(320, 240, 35, 18, FormatSkill(c, SkillName.Poisoning));
-            }
+
+            builder.AddHtmlLocalized(153, 240, 160, 18, 1044090, LabelColor); // Poisoning
+            builder.AddHtml(320, 240, 35, 18, FormatSkill(c, SkillName.Poisoning));
 
             // TODO: Add remaining combat skills
 
@@ -358,20 +262,10 @@ namespace Server.SkillHandlers
 
             // TODO: Add Abilities
 
-            if (!Core.AOS)
-            {
-                builder.AddImage(128, 224, 2086);
-                builder.AddHtmlLocalized(147, 222, 160, 18, 1049594, 200); // Loyalty Rating
+            builder.AddImage(128, 224, 2086);
+            builder.AddHtmlLocalized(147, 222, 160, 18, 1049594, 200); // Loyalty Rating
 
-                builder.AddHtmlLocalized(
-                    153,
-                    240,
-                    160,
-                    18,
-                    !c.Controlled || c.Loyalty == 0 ? 1061643 : 1049595 + c.Loyalty / 10,
-                    LabelColor
-                );
-            }
+            builder.AddHtmlLocalized(153, 240, 160, 18, !c.Controlled || c.Loyalty == 0 ? 1061643 : 1049595 + c.Loyalty / 10, LabelColor);
 
             builder.AddButton(340, 358, 5601, 5605, 0, GumpButtonType.Page, 1);
             builder.AddButton(317, 358, 5603, 5607, 0, GumpButtonType.Page, page - 1);

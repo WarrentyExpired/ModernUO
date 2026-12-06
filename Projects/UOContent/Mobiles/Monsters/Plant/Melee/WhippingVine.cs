@@ -53,7 +53,7 @@ namespace Server.Mobiles
         public override string CorpseName => "a whipping vine corpse";
         public override string DefaultName => "a whipping vine";
 
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => true;
         public override Poison PoisonImmune => Poison.Lethal;
     }
 }

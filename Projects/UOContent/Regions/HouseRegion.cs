@@ -94,34 +94,10 @@ public class HouseRegion : BaseRegion
         if (bc?.NoHouseRestrictions != true &&
             (bc?.IsHouseSummonable != true || BaseCreature.Summoning || House.IsInside(oldLocation, 16)))
         {
-            if ((House.Public || !House.IsAosRules) && House.IsBanned(m) && House.IsInside(m))
+            if (House.IsBanned(m) && House.IsInside(m))
             {
                 m.Location = House.BanLocation;
-
-                if (!Core.SE)
-                {
-                    m.SendLocalizedMessage(501284); // You may not enter.
-                }
-            }
-            else if (House.IsAosRules && !House.Public && !House.HasAccess(m) && House.IsInside(m))
-            {
-                m.Location = House.BanLocation;
-
-                if (!Core.SE)
-                {
-                    m.SendLocalizedMessage(501284); // You may not enter.
-                }
-            }
-            else if (House.IsCombatRestricted(m) && House.IsInside(m) && !House.IsInside(oldLocation, 16))
-            {
-                m.Location = House.BanLocation;
-                m.SendLocalizedMessage(1061637); // You are not allowed to access this.
-            }
-            else if (House is HouseFoundation foundation && foundation.Customizer != null &&
-                     foundation.Customizer != m &&
-                     House.IsInside(m))
-            {
-                m.Location = House.BanLocation;
+                m.SendLocalizedMessage(501284); // You may not enter.
             }
         }
 
@@ -152,30 +128,15 @@ public class HouseRegion : BaseRegion
             }
 
             // Untamed creatures cannot enter private houses
-            if (House.IsAosRules && !House.Public && bc?.Controlled == false)
+            if (!House.Public && bc?.Controlled == false)
             {
                 return false;
             }
 
-            if ((House.Public || !House.IsAosRules) && House.IsBanned(from) && House.IsInside(newLocation, 16))
+            if (House.IsBanned(from) && House.IsInside(newLocation, 16))
             {
                 from.Location = House.BanLocation;
-
-                if (!Core.SE)
-                {
-                    from.SendLocalizedMessage(501284); // You may not enter.
-                }
-
-                return false;
-            }
-
-            if (House.IsAosRules && !House.Public && !House.HasAccess(from) && House.IsInside(newLocation, 16))
-            {
-                if (!Core.SE)
-                {
-                    from.SendLocalizedMessage(501284); // You may not enter.
-                }
-
+                from.SendLocalizedMessage(501284); // You may not enter.
                 return false;
             }
 
@@ -244,28 +205,6 @@ public class HouseRegion : BaseRegion
             return;
         }
 
-        if (Core.ML && e.Speech.InsensitiveEquals("I wish to resize my house"))
-        {
-            if (from.Map != sign.Map || !from.InRange(sign, 0))
-            {
-                from.SendLocalizedMessage(500295); // you are too far away to do that.
-            }
-            else if (Core.Now <= House.BuiltOn.AddHours(1))
-            {
-                from.SendLocalizedMessage(1080178); // You must wait one hour between each house demolition.
-            }
-            else if (isOwner)
-            {
-                var gumps = from.GetGumps();
-                gumps.Close<HouseGumpAOS>();
-                gumps.Send(new ConfirmResizeHouseGump(House));
-            }
-            else
-            {
-                from.SendLocalizedMessage(501320); // Only the house owner may do this.
-            }
-        }
-
         if (!House.IsInside(from) || !House.IsActive)
         {
             return;
@@ -278,17 +217,8 @@ public class HouseRegion : BaseRegion
         }
         else if (e.HasKeyword(0x34)) // I ban thee
         {
-            if (!House.Public && House.IsAosRules)
-            {
-                from.SendLocalizedMessage(
-                    1062521
-                ); // You cannot ban someone from a private house.  Revoke their access instead.
-            }
-            else
-            {
-                from.SendLocalizedMessage(501325); // Target the individual to ban from this house.
-                from.Target = new HouseBanTarget(true, House);
-            }
+            from.SendLocalizedMessage(501325); // Target the individual to ban from this house.
+            from.Target = new HouseBanTarget(true, House);
         }
         else if (e.HasKeyword(0x23)) // I wish to lock this down
         {

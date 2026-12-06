@@ -10,15 +10,10 @@ using Server.Items;
 using Server.Mobiles;
 using Server.Regions;
 using Server.Spells;
-using Server.Spells.Bushido;
-using Server.Spells.Chivalry;
 using Server.Spells.First;
 using Server.Spells.Fourth;
-using Server.Spells.Necromancy;
-using Server.Spells.Ninjitsu;
 using Server.Spells.Second;
 using Server.Spells.Seventh;
-using Server.Spells.Spellweaving;
 using Server.Targeting;
 
 namespace Server.Engines.ConPVP;
@@ -114,44 +109,6 @@ public partial class DuelContext
         Timer.StartTimer(ts, () => DelayBounce_Callback(mob, corpse));
     }
 
-    public static bool AllowSpecialMove(Mobile from, string name, SpecialMove move) =>
-        (from as PlayerMobile)?.DuelContext?.InstAllowSpecialMove(from, name, move) != false;
-
-    public bool InstAllowSpecialMove(Mobile from, string name, SpecialMove move)
-    {
-        if (!StartedBeginCountdown)
-        {
-            return true;
-        }
-
-        var pl = Find(from);
-
-        if (pl?.Eliminated != false)
-        {
-            return true;
-        }
-
-        if (CantDoAnything(from))
-        {
-            return false;
-        }
-
-        var title = move switch
-        {
-            NinjaMove   => "Bushido",
-            SamuraiMove => "Ninjitsu",
-            _           => null
-        };
-
-        if (title == null || name == null || Ruleset.GetOption(title, name))
-        {
-            return true;
-        }
-
-        from.SendMessage("The dueling ruleset prevents you from using this move.");
-        return false;
-    }
-
     public bool AllowSpellCast(Mobile from, Spell spell)
     {
         if (!StartedBeginCountdown)
@@ -179,26 +136,6 @@ public partial class DuelContext
 
         switch (spell)
         {
-            case ArcanistSpell _:
-                title = "Spellweaving";
-                option = spell.Name;
-                break;
-            case PaladinSpell _:
-                title = "Chivalry";
-                option = spell.Name;
-                break;
-            case NecromancerSpell _:
-                title = "Necromancy";
-                option = spell.Name;
-                break;
-            case NinjaSpell _:
-                title = "Ninjitsu";
-                option = spell.Name;
-                break;
-            case SamuraiSpell _:
-                title = "Bushido";
-                option = spell.Name;
-                break;
             case MagerySpell magerySpell:
                 title = magerySpell.Circle switch
                 {
@@ -314,7 +251,7 @@ public partial class DuelContext
                 return false;
             }
 
-            if (!Core.AOS && armor.Resource != armor.DefaultResource && !Ruleset.GetOption("Armor", "Colored"))
+            if (armor.Resource != armor.DefaultResource && !Ruleset.GetOption("Armor", "Colored"))
             {
                 return false;
             }
@@ -332,7 +269,7 @@ public partial class DuelContext
                 return false;
             }
 
-            if (!Core.AOS && weapon.Resource != CraftResource.Iron && weapon.Resource != CraftResource.None &&
+            if (weapon.Resource != CraftResource.Iron && weapon.Resource != CraftResource.None &&
                 !Ruleset.GetOption("Weapons", "Runics"))
             {
                 return false;
@@ -483,16 +420,6 @@ public partial class DuelContext
         {
             title = "Items";
             option = "Mounts";
-        }
-        else if (item is LeatherNinjaBelt)
-        {
-            title = "Items";
-            option = "Shurikens";
-        }
-        else if (item is Fukiya)
-        {
-            title = "Items";
-            option = "Fukiya Darts";
         }
         else if (item is FireHorn)
         {
@@ -1847,25 +1774,13 @@ public partial class DuelContext
         mob.Paralyzed = false;
         mob.Hidden = false;
 
-        if (!Core.AOS)
-        {
-            if (!Core.UOR)
-            {
-                ReactiveArmorSpell.RemoveEffect(mob);
-                ProtectionSpell.RemoveT2AProtection(mob);
-            }
+        mob.MagicDamageAbsorb = 0;
+        mob.MeleeDamageAbsorb = 0;
+        ProtectionSpell.Registry.Remove(mob);
 
-            mob.MagicDamageAbsorb = 0;
-            mob.MeleeDamageAbsorb = 0;
-            ProtectionSpell.Registry.Remove(mob);
+        ArchProtectionSpell.RemoveEntry(mob);
 
-            ArchProtectionSpell.RemoveEntry(mob);
-
-            mob.EndAction<DefensiveSpell>();
-        }
-
-        TransformationSpellHelper.RemoveContext(mob, true);
-        AnimalForm.RemoveContext(mob);
+        mob.EndAction<DefensiveSpell>();
         DisguisePersistence.StopTimer(mob);
 
         if (!mob.CanBeginAction<PolymorphSpell>())

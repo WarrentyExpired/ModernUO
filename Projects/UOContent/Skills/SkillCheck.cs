@@ -20,14 +20,14 @@ public static class SkillCheck
 
     public static void Configure()
     {
-        _statMax = ServerConfiguration.GetOrUpdateSetting("stats.statMax", Core.LBR ? 125 : 100);
+        _statMax = ServerConfiguration.GetOrUpdateSetting("stats.statMax", 100);
         _statGainChanceMultiplier = ServerConfiguration.GetOrUpdateSetting("stats.gainChanceMultiplier", 1.0);
         _primaryStatGainChance = ServerConfiguration.GetSetting("stats.primaryStatGainChance", 0.75);
-        _statGainDelay = ServerConfiguration.GetSetting("stats.gainDelay", TimeSpan.FromMinutes(Core.ML ? 0.05 : 10));
+        _statGainDelay = ServerConfiguration.GetSetting("stats.gainDelay", TimeSpan.FromMinutes(5.0));
         _petStatGainDelay = ServerConfiguration.GetSetting("stats.petGainDelay", TimeSpan.FromMinutes(5.0));
 
         // Publish 45 - Preparation for UOKR
-        _usePub45StatGain = ServerConfiguration.GetSetting("stats.usePub45StatGain", Core.ML);
+        _usePub45StatGain = ServerConfiguration.GetSetting("stats.usePub45StatGain", false);
     }
 
     public static void Initialize()
@@ -127,7 +127,7 @@ public static class SkillCheck
                 gc += (skill.Cap - skill.Base) / skill.Cap;
                 gc /= 2;
 
-                gc += (1.0 - chance) * (success ? 0.5 : Core.AOS ? 0.0 : 0.2);
+                gc += (1.0 - chance) * (success ? 0.5 : 0.2);
                 gc /= 2;
 
                 gc *= skill.Info.GainFactor;
@@ -225,11 +225,6 @@ public static class SkillCheck
 
     private static bool AllowGain(Mobile from, Skill skill, object obj)
     {
-        if (Core.AOS && Faction.InSkillLoss(from)) // Changed some time between the introduction of AoS and SE.
-        {
-            return false;
-        }
-
         return from is not PlayerMobile mobile || AntiMacroSystem.AntiMacroCheck(mobile, skill, obj);
     }
 

@@ -47,10 +47,6 @@ namespace Server.Items
 
             if (Quality == ClothingQuality.Exceptional)
             {
-                DistributeBonuses(
-                    tool is BaseRunicTool ? 6 :
-                    Core.SE ? 15 : 14
-                ); // BLAME OSI. (We can't confirm it's an OSI bug yet.)
             }
 
             return base.OnCraft(quality, makersMark, from, craftSystem, typeRes, tool, craftItem, resHue);
@@ -196,8 +192,8 @@ namespace Server.Items
         public override int BasePoisonResistance => 8;
         public override int BaseEnergyResistance => 8;
 
-        public override int InitMinHits => Core.ML ? 14 : 7;
-        public override int InitMaxHits => Core.ML ? 28 : 12;
+        public override int InitMinHits => 7;
+        public override int InitMaxHits => 12;
     }
 
     [SerializationGenerator(0, false)]

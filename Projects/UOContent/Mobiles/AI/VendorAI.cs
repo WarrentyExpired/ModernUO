@@ -103,7 +103,7 @@ public class VendorAI : BaseAI
 
         var from = e.Mobile;
 
-        if (Mobile is BaseVendor vendor && from.InRange(Mobile, Core.AOS ? 1 : 4) && !e.Handled)
+        if (Mobile is BaseVendor vendor && from.InRange(Mobile, 4) && !e.Handled)
         {
             if (e.HasKeyword(0x14D)) // *vendor sell*
             {

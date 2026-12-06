@@ -82,7 +82,7 @@ namespace Server.Mobiles
                 if (p != null)
                 {
                     var chanceToCure = 10000 + (int)(Skills.Magery.Value * 75) -
-                                       (p.Level + 1) * (Core.AOS ? p.Level < 4 ? 3300 : 3100 : 1750);
+                                       (p.Level + 1) * 1750;
                     chanceToCure /= 100;
 
                     if (chanceToCure > Utility.Random(100))
@@ -115,11 +115,6 @@ namespace Server.Mobiles
         public override void OnDeath(Container c)
         {
             base.OnDeath(c);
-
-            if (Utility.RandomDouble() < 0.35)
-            {
-                c.DropItem(new UnicornRibs());
-            }
         }
     }
 }

@@ -4,7 +4,6 @@ using Server.Factions;
 using Server.Mobiles;
 using Server.Spells;
 using Server.Spells.Fifth;
-using Server.Spells.Ninjitsu;
 using Server.Spells.Seventh;
 
 namespace Server.Items;
@@ -16,7 +15,7 @@ public partial class TribalPaint : Item
     public TribalPaint() : base(0x9EC)
     {
         Hue = 2101;
-        Stackable = Core.ML;
+        Stackable = true;
     }
 
     public override double DefaultWeight => 2.0;
@@ -46,10 +45,6 @@ public partial class TribalPaint : Item
         else if (TransformationSpellHelper.UnderTransformation(from))
         {
             from.SendLocalizedMessage(501699); // You cannot disguise yourself while polymorphed.
-        }
-        else if (AnimalForm.UnderTransformation(from))
-        {
-            from.SendLocalizedMessage(1061634); // You cannot disguise yourself while in that form.
         }
         else if (from.IsBodyMod || from.FindItemOnLayer(Layer.Helm) is OrcishKinMask)
         {

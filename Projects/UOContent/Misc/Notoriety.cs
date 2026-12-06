@@ -117,7 +117,7 @@ namespace Server.Misc
 
             var targetFaction = Faction.Find(target, true);
 
-            if ((!Core.ML || map == Faction.Facet) && targetFaction != null && Faction.Find(from, true) != targetFaction)
+            if ((map == Faction.Facet) && targetFaction != null && Faction.Find(from, true) != targetFaction)
             {
                 return false;
             }
@@ -250,7 +250,7 @@ namespace Server.Misc
 
             c.DisplayGuildTitle = false;
 
-            if (c.Map != Map.Internal && (Core.AOS || Guild.NewGuildSystem || c.ControlOrder is OrderType.Attack or OrderType.Guard))
+            if (c.Map != Map.Internal && c.ControlOrder is OrderType.Attack or OrderType.Guard)
             {
                 return (Guild)(c.Guild = c.ControlMaster.Guild);
             }
@@ -324,7 +324,7 @@ namespace Server.Misc
                 var actual = Notoriety.CanBeAttacked;
                 Body body = target.Amount;
 
-                if (target.Murderer || body.IsMonster && target.OwnerWasSummoned || target.OwnerWasAnimatedDead)
+                if (target.Murderer || body.IsMonster && target.OwnerWasSummoned)
                 {
                     actual = Notoriety.Murderer;
                 }
@@ -384,7 +384,7 @@ namespace Server.Misc
         {
             var bcTarg = target as BaseCreature;
 
-            if (Core.AOS && (target.Blessed || bcTarg?.IsInvulnerable == true || target is PlayerVendor or TownCrier))
+            if (target.Blessed || bcTarg?.IsInvulnerable == true || target is PlayerVendor or TownCrier)
             {
                 return Notoriety.Invulnerable;
             }
@@ -420,29 +420,10 @@ namespace Server.Misc
                 {
                     return Notoriety.CanBeAttacked;
                 }
-
-                master = bcTarg.Controlled ? bcTarg.ControlMaster : null;
-
-                if (Core.ML && master != null)
-                {
-                    if (source == master && CheckAggressor(bcTarg.Aggressors, source) ||
-                        CheckAggressor(source.Aggressors, bcTarg))
-                    {
-                        return Notoriety.CanBeAttacked;
-                    }
-
-                    return MobileNotoriety(source, master);
-                }
-
-                if (!bcTarg.Summoned && !bcTarg.Controlled && pmFrom.EnemyOfOneType == bcTarg.GetType())
-                {
-                    return Notoriety.Enemy;
-                }
             }
 
             if (target.Murderer ||
-                target.Body.IsMonster && IsSummoned(bcTarg) && target is not BaseFamiliar && target is not ArcaneFey &&
-                target is not Golem || bcTarg?.IsAnimatedDead == true)
+                target.Body.IsMonster && IsSummoned(bcTarg) && target is not Golem)
             {
                 return Notoriety.Murderer;
             }
@@ -485,7 +466,7 @@ namespace Server.Misc
             if (bcTarg?.InitialInnocent != true)
             {
                 if (!target.Body.IsHuman && !target.Body.IsGhost && !IsPet(bcTarg) && pmTarg == null ||
-                    !Core.ML && !target.CanBeginAction<PolymorphSpell>())
+                    !target.CanBeginAction<PolymorphSpell>())
                 {
                     return Notoriety.CanBeAttacked;
                 }

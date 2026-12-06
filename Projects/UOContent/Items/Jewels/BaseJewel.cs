@@ -18,8 +18,8 @@ public enum GemType
     Diamond
 }
 
-[SerializationGenerator(5, false)]
-public abstract partial class BaseJewel : Item, ICraftable, IAosItem
+[SerializationGenerator(0)]
+public abstract partial class BaseJewel : Item, ICraftable
 {
     [EncodedInt]
     [InvalidateProperties]
@@ -32,31 +32,13 @@ public abstract partial class BaseJewel : Item, ICraftable, IAosItem
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private GemType _gemType;
 
-    [SerializedIgnoreDupe]
-    [SerializableField(4, setter: "private")]
-    [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-    private AosAttributes _attributes;
-
-    [SerializedIgnoreDupe]
-    [SerializableField(5, setter: "private")]
-    [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-    private AosElementAttributes _resistances;
-
-    [SerializedIgnoreDupe]
-    [SerializableField(6, setter: "private")]
-    [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-    private AosSkillBonuses _skillBonuses;
-
     [EncodedInt]
-    [SerializableField(7)]
+    [SerializableField(4)]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private int _gemCount;
 
     public BaseJewel(int itemID, Layer layer) : base(itemID)
     {
-        _attributes = new AosAttributes(this);
-        _resistances = new AosElementAttributes(this);
-        _skillBonuses = new AosSkillBonuses(this);
         _resource = CraftResource.Iron;
         Hue = CraftResources.GetHue(_resource);
         _gemType = GemType.None;
@@ -102,11 +84,6 @@ public abstract partial class BaseJewel : Item, ICraftable, IAosItem
         Hue = CraftResources.GetHue(_resource);
     }
 
-    public override int PhysicalResistance => Resistances.Physical;
-    public override int FireResistance => Resistances.Fire;
-    public override int ColdResistance => Resistances.Cold;
-    public override int PoisonResistance => Resistances.Poison;
-    public override int EnergyResistance => Resistances.Energy;
     public virtual int BaseGemTypeNumber => 0;
 
     public virtual int InitMinHits => 0;
@@ -124,8 +101,6 @@ public abstract partial class BaseJewel : Item, ICraftable, IAosItem
             return BaseGemTypeNumber + (int)_gemType - 1;
         }
     }
-
-    public virtual int ArtifactRarity => 0;
 
     public int OnCraft(
         int quality, bool makersMark, Mobile from, CraftSystem craftSystem, Type typeRes, BaseTool tool,
@@ -255,7 +230,6 @@ public abstract partial class BaseJewel : Item, ICraftable, IAosItem
         }
     }
 
-
     private static string GetGemName(GemType type, bool plural = false) => type switch
     {
         GemType.StarSapphire when plural => "star sapphires",
@@ -315,147 +289,25 @@ public abstract partial class BaseJewel : Item, ICraftable, IAosItem
             return;
         }
 
-        jewel.Attributes = new AosAttributes(newItem, Attributes);
-        jewel.Resistances = new AosElementAttributes(newItem, Resistances);
-        jewel.SkillBonuses = new AosSkillBonuses(newItem, SkillBonuses);
-
         // Set hue again because of resource
         jewel.Hue = Hue;
     }
 
     public override void OnAdded(IEntity parent)
     {
-        if (Core.AOS && parent is Mobile from)
-        {
-            SkillBonuses.AddTo(from);
-
-            var strBonus = Attributes.BonusStr;
-            var dexBonus = Attributes.BonusDex;
-            var intBonus = Attributes.BonusInt;
-
-            if (strBonus != 0 || dexBonus != 0 || intBonus != 0)
-            {
-                var serial = Serial;
-
-                if (strBonus != 0)
-                {
-                    from.AddStatMod(new StatMod(StatType.Str, $"{serial}Str", strBonus, TimeSpan.Zero));
-                }
-
-                if (dexBonus != 0)
-                {
-                    from.AddStatMod(new StatMod(StatType.Dex, $"{serial}Dex", dexBonus, TimeSpan.Zero));
-                }
-
-                if (intBonus != 0)
-                {
-                    from.AddStatMod(new StatMod(StatType.Int, $"{serial}Int", intBonus, TimeSpan.Zero));
-                }
-            }
-
-            from.CheckStatTimers();
-        }
     }
 
     public override void OnRemoved(IEntity parent)
     {
-        if (Core.AOS && parent is Mobile from)
-        {
-            SkillBonuses.Remove();
-
-            var serial = Serial;
-
-            from.RemoveStatMod($"{serial}Str");
-            from.RemoveStatMod($"{serial}Dex");
-            from.RemoveStatMod($"{serial}Int");
-
-            from.CheckStatTimers();
-        }
     }
 
     public override void GetProperties(IPropertyList list)
     {
         base.GetProperties(list);
 
-        SkillBonuses.GetProperties(list);
-
-        int prop;
-
-        if ((prop = ArtifactRarity) > 0)
-        {
-            list.Add(1061078, prop); // artifact rarity ~1_val~
-        }
-
-        Attributes.GetProperties(list);
-
-        AddResistanceProperties(list);
-
         if (_hitPoints >= 0 && _maxHitPoints > 0)
         {
             list.Add(1060639, $"{_hitPoints}\t{_maxHitPoints}"); // durability ~1_val~ / ~2_val~
         }
-    }
-
-    private void Deserialize(IGenericReader reader, int version)
-    {
-        _maxHitPoints = reader.ReadEncodedInt();
-        _hitPoints = reader.ReadEncodedInt();
-        _resource = (CraftResource)reader.ReadEncodedInt();
-        _gemType = (GemType)reader.ReadEncodedInt();
-        _attributes = new AosAttributes(this);
-        _attributes.Deserialize(reader);
-        _resistances = new AosElementAttributes(this);
-        _resistances.Deserialize(reader);
-        _skillBonuses = new AosSkillBonuses(this);
-        _skillBonuses.Deserialize(reader);
-    }
-
-    private void MigrateFrom(V4Content content)
-    {
-        _maxHitPoints = content.MaxHitPoints;
-        _hitPoints = content.HitPoints;
-        _resource = content.Resource;
-        _gemType = content.GemType;
-        _attributes = content.Attributes;
-        _resistances = content.Resistances;
-        _skillBonuses = content.SkillBonuses;
-        // _gemCount defaults to 0
-    }
-
-    [AfterDeserialization]
-    private void AfterDeserialization()
-    {
-        var m = Parent as Mobile;
-
-        if (Core.AOS && m != null)
-        {
-            SkillBonuses.AddTo(m);
-        }
-
-        var strBonus = Attributes.BonusStr;
-        var dexBonus = Attributes.BonusDex;
-        var intBonus = Attributes.BonusInt;
-
-        if (m != null && (strBonus != 0 || dexBonus != 0 || intBonus != 0))
-        {
-            var serial = Serial;
-
-            if (strBonus != 0)
-            {
-                m.AddStatMod(new StatMod(StatType.Str, $"{serial}Str", strBonus, TimeSpan.Zero));
-            }
-
-            if (dexBonus != 0)
-            {
-                m.AddStatMod(new StatMod(StatType.Dex, $"{serial}Dex", dexBonus, TimeSpan.Zero));
-            }
-
-            if (intBonus != 0)
-            {
-                m.AddStatMod(new StatMod(StatType.Int, $"{serial}Int", intBonus, TimeSpan.Zero));
-            }
-        }
-
-        m?.CheckStatTimers();
     }
 }

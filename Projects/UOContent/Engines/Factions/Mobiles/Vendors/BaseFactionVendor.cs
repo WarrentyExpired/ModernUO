@@ -63,11 +63,6 @@ namespace Server.Factions
 
         public override bool OnMoveOver(Mobile m)
         {
-            if (Core.ML)
-            {
-                return true;
-            }
-
             return base.OnMoveOver(m);
         }
 

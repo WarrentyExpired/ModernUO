@@ -45,11 +45,6 @@ namespace Server.Mobiles
 
             VirtualArmor = 40;
 
-            if (Core.ML && Utility.RandomDouble() < .33)
-            {
-                PackItem(Seed.RandomPeculiarSeed(3));
-            }
-
             AddItem(new LightSource());
         }
 

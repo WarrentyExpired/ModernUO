@@ -7,7 +7,7 @@ namespace Server.Items;
 public partial class LightningWand : BaseWand
 {
     [Constructible]
-    public LightningWand() : base(WandEffect.Lightning, 5, Core.ML ? 109 : 20)
+    public LightningWand() : base(WandEffect.Lightning, 5, 20)
     {
     }
 

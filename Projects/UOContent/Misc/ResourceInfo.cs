@@ -67,16 +67,8 @@ namespace Server.Items
             dullCopper.WeaponLowerRequirements = 50;
             dullCopper.RunicMinAttributes = 1;
             dullCopper.RunicMaxAttributes = 2;
-            if (Core.ML)
-            {
-                dullCopper.RunicMinIntensity = 40;
-                dullCopper.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                dullCopper.RunicMinIntensity = 10;
-                dullCopper.RunicMaxIntensity = 35;
-            }
+            dullCopper.RunicMinIntensity = 10;
+            dullCopper.RunicMaxIntensity = 35;
 
             var shadowIron = ShadowIron = new CraftAttributeInfo();
 
@@ -88,16 +80,8 @@ namespace Server.Items
             shadowIron.WeaponDurability = 50;
             shadowIron.RunicMinAttributes = 2;
             shadowIron.RunicMaxAttributes = 2;
-            if (Core.ML)
-            {
-                shadowIron.RunicMinIntensity = 45;
-                shadowIron.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                shadowIron.RunicMinIntensity = 20;
-                shadowIron.RunicMaxIntensity = 45;
-            }
+            shadowIron.RunicMinIntensity = 20;
+            shadowIron.RunicMaxIntensity = 45;
 
             var copper = Copper = new CraftAttributeInfo();
 
@@ -109,16 +93,8 @@ namespace Server.Items
             copper.WeaponEnergyDamage = 20;
             copper.RunicMinAttributes = 2;
             copper.RunicMaxAttributes = 3;
-            if (Core.ML)
-            {
-                copper.RunicMinIntensity = 50;
-                copper.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                copper.RunicMinIntensity = 25;
-                copper.RunicMaxIntensity = 50;
-            }
+            copper.RunicMinIntensity = 25;
+            copper.RunicMaxIntensity = 50;
 
             var bronze = Bronze = new CraftAttributeInfo();
 
@@ -129,16 +105,8 @@ namespace Server.Items
             bronze.WeaponFireDamage = 40;
             bronze.RunicMinAttributes = 3;
             bronze.RunicMaxAttributes = 3;
-            if (Core.ML)
-            {
-                bronze.RunicMinIntensity = 55;
-                bronze.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                bronze.RunicMinIntensity = 30;
-                bronze.RunicMaxIntensity = 65;
-            }
+            bronze.RunicMinIntensity = 30;
+            bronze.RunicMaxIntensity = 65;
 
             var golden = Golden = new CraftAttributeInfo();
 
@@ -152,16 +120,8 @@ namespace Server.Items
             golden.WeaponLowerRequirements = 50;
             golden.RunicMinAttributes = 3;
             golden.RunicMaxAttributes = 4;
-            if (Core.ML)
-            {
-                golden.RunicMinIntensity = 60;
-                golden.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                golden.RunicMinIntensity = 35;
-                golden.RunicMaxIntensity = 75;
-            }
+            golden.RunicMinIntensity = 35;
+            golden.RunicMaxIntensity = 75;
 
             var agapite = Agapite = new CraftAttributeInfo();
 
@@ -174,16 +134,8 @@ namespace Server.Items
             agapite.WeaponEnergyDamage = 20;
             agapite.RunicMinAttributes = 4;
             agapite.RunicMaxAttributes = 4;
-            if (Core.ML)
-            {
-                agapite.RunicMinIntensity = 65;
-                agapite.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                agapite.RunicMinIntensity = 40;
-                agapite.RunicMaxIntensity = 80;
-            }
+            agapite.RunicMinIntensity = 40;
+            agapite.RunicMaxIntensity = 80;
 
             var verite = Verite = new CraftAttributeInfo();
 
@@ -196,16 +148,8 @@ namespace Server.Items
             verite.WeaponEnergyDamage = 20;
             verite.RunicMinAttributes = 4;
             verite.RunicMaxAttributes = 5;
-            if (Core.ML)
-            {
-                verite.RunicMinIntensity = 70;
-                verite.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                verite.RunicMinIntensity = 45;
-                verite.RunicMaxIntensity = 90;
-            }
+            verite.RunicMinIntensity = 45;
+            verite.RunicMaxIntensity = 90;
 
             var valorite = Valorite = new CraftAttributeInfo();
 
@@ -220,16 +164,8 @@ namespace Server.Items
             valorite.WeaponEnergyDamage = 20;
             valorite.RunicMinAttributes = 5;
             valorite.RunicMaxAttributes = 5;
-            if (Core.ML)
-            {
-                valorite.RunicMinIntensity = 85;
-                valorite.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                valorite.RunicMinIntensity = 50;
-                valorite.RunicMaxIntensity = 100;
-            }
+            valorite.RunicMinIntensity = 50;
+            valorite.RunicMaxIntensity = 100;
 
             var spined = Spined = new CraftAttributeInfo();
 
@@ -237,16 +173,8 @@ namespace Server.Items
             spined.ArmorLuck = 40;
             spined.RunicMinAttributes = 1;
             spined.RunicMaxAttributes = 3;
-            if (Core.ML)
-            {
-                spined.RunicMinIntensity = 40;
-                spined.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                spined.RunicMinIntensity = 20;
-                spined.RunicMaxIntensity = 40;
-            }
+            spined.RunicMinIntensity = 20;
+            spined.RunicMaxIntensity = 40;
 
             var horned = Horned = new CraftAttributeInfo();
 
@@ -257,16 +185,8 @@ namespace Server.Items
             horned.ArmorEnergyResist = 2;
             horned.RunicMinAttributes = 3;
             horned.RunicMaxAttributes = 4;
-            if (Core.ML)
-            {
-                horned.RunicMinIntensity = 45;
-                horned.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                horned.RunicMinIntensity = 30;
-                horned.RunicMaxIntensity = 70;
-            }
+            horned.RunicMinIntensity = 30;
+            horned.RunicMaxIntensity = 70;
 
             var barbed = Barbed = new CraftAttributeInfo();
 
@@ -277,16 +197,8 @@ namespace Server.Items
             barbed.ArmorEnergyResist = 4;
             barbed.RunicMinAttributes = 4;
             barbed.RunicMaxAttributes = 5;
-            if (Core.ML)
-            {
-                barbed.RunicMinIntensity = 50;
-                barbed.RunicMaxIntensity = 100;
-            }
-            else
-            {
-                barbed.RunicMinIntensity = 40;
-                barbed.RunicMaxIntensity = 100;
-            }
+            barbed.RunicMinIntensity = 40;
+            barbed.RunicMaxIntensity = 100;
 
             var red = RedScales = new CraftAttributeInfo();
 
@@ -601,46 +513,6 @@ namespace Server.Items
             )
         };
 
-        private static readonly CraftResourceInfo[] m_AOSLeatherInfo =
-        {
-            new(
-                0x000,
-                1049353,
-                "Normal",
-                CraftAttributeInfo.Blank,
-                CraftResource.RegularLeather,
-                typeof(Leather),
-                typeof(Hides)
-            ),
-            new(
-                0x8AC,
-                1049354,
-                "Spined",
-                CraftAttributeInfo.Spined,
-                CraftResource.SpinedLeather,
-                typeof(SpinedLeather),
-                typeof(SpinedHides)
-            ),
-            new(
-                0x845,
-                1049355,
-                "Horned",
-                CraftAttributeInfo.Horned,
-                CraftResource.HornedLeather,
-                typeof(HornedLeather),
-                typeof(HornedHides)
-            ),
-            new(
-                0x851,
-                1049356,
-                "Barbed",
-                CraftAttributeInfo.Barbed,
-                CraftResource.BarbedLeather,
-                typeof(BarbedLeather),
-                typeof(BarbedHides)
-            )
-        };
-
         private static readonly CraftResourceInfo[] m_WoodInfo =
         {
             new(
@@ -753,7 +625,7 @@ namespace Server.Items
             var list = GetType(resource) switch
             {
                 CraftResourceType.Metal   => m_MetalInfo,
-                CraftResourceType.Leather => Core.AOS ? m_AOSLeatherInfo : m_LeatherInfo,
+                CraftResourceType.Leather => m_LeatherInfo,
                 CraftResourceType.Scales  => m_ScaleInfo,
                 CraftResourceType.Wood    => m_WoodInfo,
                 _                         => null

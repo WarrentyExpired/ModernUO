@@ -259,15 +259,12 @@ namespace Server.Mobiles
                     pet.IsStabled = true;
                     pet.StabledBy = from;
 
-                    if (Core.SE)
-                    {
-                        pet.Loyalty = MaxLoyalty; // Wonderfully happy
-                    }
+                    pet.Loyalty = MaxLoyalty; // Wonderfully happy
 
                     pm.AddStabled(pet);
 
                     // [AOS: Your pet has been stabled.] Very well, thy pet is stabled. Thou mayst recover it by saying 'claim' to me. In one real world week, I shall sell it off if it is not claimed!
-                    SayTo(from, Core.AOS ? 1049677 : 502679);
+                    SayTo(from, 502679);
                 }
                 else
                 {
@@ -364,10 +361,7 @@ namespace Server.Mobiles
             pet.IsStabled = false;
             pet.StabledBy = null;
 
-            if (Core.SE)
-            {
-                pet.Loyalty = MaxLoyalty; // Wonderfully Happy
-            }
+            pet.Loyalty = MaxLoyalty; // Wonderfully Happy
         }
 
         public override bool HandlesOnSpeech(Mobile from) => true;

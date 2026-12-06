@@ -202,11 +202,6 @@ public static class DetectHidden
                             continue;
                         }
 
-                        if (trg is ShadowKnight && (trg.X != p.X || trg.Y != p.Y))
-                        {
-                            continue;
-                        }
-
                         trg.RevealingAction();
                         trg.SendLocalizedMessage(500814); // You have been revealed!
                         foundAnyone = true;
@@ -233,12 +228,6 @@ public static class DetectHidden
                         }
                         else if (item is BaseTrap { Visible: false } trap)
                         {
-                            // High Seas (Publish 79): Requires 75 Detect Hidden to detect dungeon traps
-                            if (Core.HS && srcSkill < 75.0)
-                            {
-                                continue;
-                            }
-
                             trap.Visible = true;
                             Timer.StartTimer(TimeSpan.FromSeconds(10.0), () =>
                             {

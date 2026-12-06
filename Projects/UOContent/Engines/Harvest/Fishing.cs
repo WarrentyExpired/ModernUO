@@ -1,5 +1,4 @@
 using System;
-using Server.Engines.Quests.Collector;
 using Server.Items;
 using Server.Mobiles;
 using Server.Spells;
@@ -21,22 +20,13 @@ namespace Server.Engines.Harvest
         [
             new(80.0, 80.0, 4080.0, true, Expansion.UOR, typeof(SpecialFishingNet)),
             new(80.0, 80.0, 4080.0, true, Expansion.UOR, typeof(BigFish)),
-            // T2A-UOTD: needs 90; 0.25% at 90, 0.5% at 100.
-            // LBR onward: needs 90; 0.42% at 90, 0.83% at 100.
-            new(90.0, 80.0, 4080.0, true, Expansion.T2A, Expansion.UOTD, typeof(TreasureMap)),
+            // LBR: needs 90; 0.42% at 90, 0.83% at 100.
             new(90.0, 80.0, 2480.0, true, Expansion.LBR, typeof(TreasureMap)),
-            // T2A-UOTD: needs 100; 0.5% at 100.
-            // LBR onward: needs 100; 1.33% at 100.
-            new(100.0, 80.0, 4080.0, true, Expansion.T2A, Expansion.UOTD, typeof(MessageInABottle)),
+            // LBR: needs 100; 1.33% at 100.
             new(100.0, 80.0, 1580.0, true, Expansion.LBR, typeof(MessageInABottle)),
-            // T2A-UOTD: needs 80; 2.0% at 80, 2.5% at 100.
-            // LBR-SA: no minimum; 0% at 0, 5% at 100.
-            // HS onward: needs 80; 4.0% at 80, 5.0% at 100.
-            new(80.0, 0.0, 4000.0, false, Expansion.T2A, Expansion.UOTD, _magicFish),
-            new(0.0, 0.0, 2000.0, false, Expansion.LBR, Expansion.SA, _magicFish),
-            new(80.0, 0.0, 2000.0, false, Expansion.HS, _magicFish),
-            new(0.0, 103.5, -34.5, false, Expansion.T2A, Expansion.UOTD, _footwear),
-            // From LBR the two footwear rows make one curve: 75% at 0 skill, 10% at 100 and 5% at 120.
+            // LBR: no minimum; 0% at 0, 5% at 100.
+            new(0.0, 0.0, 2000.0, false, Expansion.LBR, _magicFish),
+            // LBR footwear curve: 75% at 0 skill, 10% at 100.
             new(0.0, 100.0, -62.5, false, Expansion.LBR, _footwear),
             new(0.0, 140.0, -260.0, false, Expansion.LBR, _footwear)
         ];
@@ -119,15 +109,6 @@ namespace Server.Engines.Harvest
             fish.Resources = res;
             fish.Veins = veins;
 
-            if (Core.ML)
-            {
-                fish.BonusResources =
-                [
-                    new BonusHarvestResource(0, 99.4, null, null), // set to same chance as mining ml gems
-                    new BonusHarvestResource(80.0, .6, 1072597, typeof(WhitePearl))
-                ];
-            }
-
             Definitions = [fish];
         }
 
@@ -140,40 +121,13 @@ namespace Server.Engines.Harvest
 
         public override bool SpecialHarvest(Mobile from, Item tool, HarvestDefinition def, Map map, Point3D loc)
         {
-            if (from is PlayerMobile player)
-            {
-                var qs = player.Quest;
-
-                if (qs is CollectorQuest)
-                {
-                    var obj = qs.FindObjective<FishPearlsObjective>();
-
-                    if (obj?.Completed == false)
-                    {
-                        if (Utility.RandomBool())
-                        {
-                            // You pull a shellfish out of the water, and find a rainbow pearl inside of it.
-                            player.SendLocalizedMessage(1055086, "", 0x59);
-                            obj.CurProgress++;
-                        }
-                        else
-                        {
-                            // You pull a shellfish out of the water, but it doesn't have a rainbow pearl.
-                            player.SendLocalizedMessage(1055087, "", 0x2C);
-                        }
-
-                        return true;
-                    }
-                }
-            }
-
             return false;
         }
 
         public override HarvestResource MutateResource(
             Mobile from, Item tool, HarvestDefinition def, Map map, Point3D loc,
             HarvestVein vein, HarvestResource primary, HarvestResource fallback
-        ) => Core.UOR && SpecialFishingNet.FullValidation(map, loc.X, loc.Y)
+        ) => SpecialFishingNet.FullValidation(map, loc.X, loc.Y)
             ? _deepWaterFish
             : base.MutateResource(from, tool, def, map, loc, vein, primary, fallback);
 
@@ -190,11 +144,6 @@ namespace Server.Engines.Harvest
             for (var i = 0; i < _mutateTable.Length; ++i)
             {
                 var entry = _mutateTable[i];
-
-                if (Core.Expansion < entry.m_Expansion || Core.Expansion > entry.m_MaxExpansion)
-                {
-                    continue;
-                }
 
                 if (!deepWater && entry.m_DeepWater)
                 {
@@ -216,7 +165,7 @@ namespace Server.Engines.Harvest
         }
 
         // From UO:R the chest needs 65 skill, and below that an SOS changes nothing.
-        private static bool CanFishUpShipwreck(Mobile from) => !Core.UOR || from.Skills.Fishing.Base >= 65.0;
+        private static bool CanFishUpShipwreck(Mobile from) => from.Skills.Fishing.Base >= 65.0;
 
         // An SOS works anywhere in the degree of latitude and longitude its message gives; the minutes don't matter.
         private static bool IsAtShipwreck(Mobile from, SOS sos) =>
@@ -275,13 +224,6 @@ namespace Server.Engines.Harvest
             {
                 return new MessageInABottle(from.Map == Map.Felucca ? Map.Felucca : Map.Trammel);
             }
-
-            // The pearl is a bonus on top of the catch, so an SOS never takes its place.
-            if (type == typeof(WhitePearl))
-            {
-                return base.Construct(type, from);
-            }
-
             var pack = from.Backpack;
 
             if (pack != null && CanFishUpShipwreck(from))
@@ -315,18 +257,9 @@ namespace Server.Engines.Harvest
                     }
 
                     LockableContainer chest = Utility.RandomBool() ? new MetalGoldenChest() : new WoodenChest();
-
-                    if (sos.IsAncient && Core.SE)
-                    {
-                        chest.Hue = 0x481;
-                    }
-
                     TreasureMapChest.Fill(chest, Math.Max(1, Math.Min(4, sos.Level)));
 
-                    if (Core.UOR)
-                    {
-                        chest.DropItem(sos.IsAncient ? new FabledFishingNet() : new SpecialFishingNet());
-                    }
+                    chest.DropItem(sos.IsAncient ? new FabledFishingNet() : new SpecialFishingNet());
 
                     chest.Movable = true;
                     chest.Locked = false;
@@ -483,10 +416,7 @@ namespace Server.Engines.Harvest
                     TimeSpan.FromSeconds(1.5),
                     () =>
                     {
-                        if (Core.T2A)
-                        {
-                            from.RevealingAction();
-                        }
+                        from.RevealingAction();
 
                         Effects.SendLocationEffect(loc, map, 0x352D, 16, 4);
                         Effects.PlaySound(loc, map, 0x364);
@@ -501,11 +431,7 @@ namespace Server.Engines.Harvest
         )
         {
             base.OnHarvestFinished(from, tool, def, vein, bank, resource, harvested);
-
-            if (Core.T2A)
-            {
-                from.RevealingAction();
-            }
+            from.RevealingAction();
 
             // From T2A, 1% of casts in deep water at 80 skill or more bring up an empty sea serpent, whatever the catch.
             if (Core.T2A && from.Skills.Fishing.Base >= 80.0 && Utility.RandomDouble() < 0.01 &&
@@ -564,8 +490,6 @@ namespace Server.Engines.Harvest
         private class MutateEntry
         {
             public readonly bool m_DeepWater;
-            public readonly Expansion m_Expansion;
-            public readonly Expansion? m_MaxExpansion;
             public readonly double m_MaxSkill;
             public readonly double m_MinSkill;
             public readonly double m_ReqSkill;
@@ -586,8 +510,6 @@ namespace Server.Engines.Harvest
                 m_MinSkill = minSkill;
                 m_MaxSkill = maxSkill;
                 m_DeepWater = deepWater;
-                m_Expansion = expansion;
-                m_MaxExpansion = maxExpansion;
                 m_Types = types;
             }
         }

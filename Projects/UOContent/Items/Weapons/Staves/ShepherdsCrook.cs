@@ -14,14 +14,6 @@ namespace Server.Items
         public ShepherdsCrook() : base(0xE81) => Resource = CraftResource.RegularWood;
 
         public override double DefaultWeight => 4.0;
-        public override WeaponAbility PrimaryAbility => WeaponAbility.CrushingBlow;
-        public override WeaponAbility SecondaryAbility => WeaponAbility.Disarm;
-
-        public override int AosStrengthReq => 20;
-        public override int AosMinDamage => 13;
-        public override int AosMaxDamage => 15;
-        public override int AosSpeed => 40;
-        public override float MlSpeed => 2.75f;
 
         public override int OldStrengthReq => 10;
         public override int OldMinDamage => 3;
@@ -44,8 +36,7 @@ namespace Server.Items
                 typeof(StrongMongbat), typeof(Imp), typeof(Scorpion), typeof(GiantSpider),
                 typeof(Snake), typeof(LavaLizard), typeof(Drake), typeof(Dragon),
                 typeof(Kirin), typeof(Unicorn), typeof(GiantRat), typeof(Slime),
-                typeof(DireWolf), typeof(HellHound), typeof(DeathwatchBeetle),
-                typeof(LesserHiryu), typeof(Hiryu)
+                typeof(DireWolf), typeof(HellHound)
             };
 
             public HerdingTarget() : base(10, false, TargetFlags.None)

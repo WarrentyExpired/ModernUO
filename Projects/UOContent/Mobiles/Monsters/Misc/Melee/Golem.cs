@@ -70,11 +70,6 @@ namespace Server.Mobiles
                     PackItem(new ClockworkAssembly());
                 }
 
-                if (Utility.RandomDouble() < 0.2)
-                {
-                    PackItem(new ArcaneGem());
-                }
-
                 if (Utility.RandomDouble() < 0.25)
                 {
                     PackItem(new Gears());
@@ -100,7 +95,7 @@ namespace Server.Mobiles
         public override bool AutoDispel => !Controlled;
         public override bool BleedImmune => true;
 
-        public override bool BardImmune => !Core.AOS || Controlled;
+        public override bool BardImmune => true;
         public override Poison PoisonImmune => Poison.Lethal;
 
         private static MonsterAbility[] _abilities = { MonsterAbilities.ColossalBlow };
@@ -109,25 +104,6 @@ namespace Server.Mobiles
         public override void OnDeath(Container c)
         {
             base.OnDeath(c);
-
-            if (Utility.RandomDouble() < 0.05)
-            {
-                if (!IsParagon)
-                {
-                    if (Utility.RandomDouble() < 0.75)
-                    {
-                        c.DropItem(DawnsMusicGear.RandomCommon);
-                    }
-                    else
-                    {
-                        c.DropItem(DawnsMusicGear.RandomUncommon);
-                    }
-                }
-                else
-                {
-                    c.DropItem(DawnsMusicGear.RandomRare);
-                }
-            }
         }
 
         public override int GetAngerSound() => 541;

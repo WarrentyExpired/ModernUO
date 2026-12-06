@@ -14,9 +14,7 @@ namespace Server.SkillHandlers
         }
 
         public static bool CheckOkayHolding(Item item) =>
-            item is null or Spellbook or Runebook
-            || Core.AOS && item is BaseWeapon weapon && weapon.Attributes.SpellChanneling != 0
-            || Core.AOS && item is BaseArmor armor && armor.Attributes.SpellChanneling != 0;
+            item is null or Spellbook or Runebook;
 
         public static TimeSpan OnUse(Mobile m)
         {
@@ -29,7 +27,7 @@ namespace Server.SkillHandlers
                 return TimeSpan.FromSeconds(5.0);
             }
 
-            if (!Core.AOS && m.Hits < m.HitsMax / 10) // Less than 10% health
+            if (m.Hits < m.HitsMax / 10) // Less than 10% health
             {
                 m.SendLocalizedMessage(501849); // The mind is strong but the body is weak.
 
@@ -40,10 +38,10 @@ namespace Server.SkillHandlers
             {
                 m.SendLocalizedMessage(501846); // You are at peace.
 
-                return TimeSpan.FromSeconds(Core.AOS ? 10.0 : 5.0);
+                return TimeSpan.FromSeconds(5.0);
             }
 
-            if (Core.AOS && RegenRates.GetArmorOffset(m) > 0)
+            if (RegenRates.GetArmorOffset(m) > 0)
             {
                 m.SendLocalizedMessage(500135); // Regenerative forces cannot penetrate your armor!
 
@@ -52,23 +50,9 @@ namespace Server.SkillHandlers
 
             var oneHanded = m.FindItemOnLayer(Layer.OneHanded);
             var twoHanded = m.FindItemOnLayer(Layer.TwoHanded);
-
-            if (Core.AOS && m.Player)
-            {
-                if (!CheckOkayHolding(oneHanded))
-                {
-                    m.AddToBackpack(oneHanded);
-                }
-
-                if (!CheckOkayHolding(twoHanded))
-                {
-                    m.AddToBackpack(twoHanded);
-                }
-            }
-            else if (!CheckOkayHolding(oneHanded) || !CheckOkayHolding(twoHanded))
+            if (!CheckOkayHolding(oneHanded) || !CheckOkayHolding(twoHanded))
             {
                 m.SendLocalizedMessage(502626); // Your hands must be free to cast spells or meditate.
-
                 return TimeSpan.FromSeconds(2.5);
             }
 

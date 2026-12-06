@@ -41,7 +41,7 @@ namespace Server.Mobiles
         public override string CorpseName => "a meer corpse";
         public override string DefaultName => "a meer warrior";
 
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => true;
         public override bool CanRummageCorpses => true;
 
         public override bool InitialInnocent => true;
@@ -60,7 +60,7 @@ namespace Server.Mobiles
                     TimeSpan.FromSeconds(1.0),
                     from,
                     this,
-                    Utility.RandomMinMax(30, 40) - (Core.AOS ? 0 : 10),
+                    Utility.RandomMinMax(30, 40) - (10),
                     100,
                     0,
                     0,

@@ -2,7 +2,6 @@ using Server.Factions;
 using Server.Items;
 using Server.Misc;
 using Server.Mobiles;
-using Server.Spells.Necromancy;
 
 namespace Server.Spells.Fourth
 {
@@ -44,7 +43,7 @@ namespace Server.Spells.Fourth
             {
                 Caster.SendLocalizedMessage(1061632); // You can't do that while carrying the sigil.
             }
-            else if (map == null || !Core.AOS && Caster.Map != map)
+            else if (map == null || Caster.Map != map)
             {
                 Caster.SendLocalizedMessage(1005569); // You can not recall to another facet.
             }
@@ -105,18 +104,7 @@ namespace Server.Spells.Fourth
 
         public override void GetCastSkills(out double min, out double max)
         {
-            if (TransformationSpellHelper.UnderTransformation(Caster, typeof(WraithFormSpell)))
-            {
-                min = max = 0;
-            }
-            else if (Core.SE && m_Book != null) // recall using Runebook charge
-            {
-                min = max = 0;
-            }
-            else
-            {
                 base.GetCastSkills(out min, out max);
-            }
         }
 
         public override void OnCast()

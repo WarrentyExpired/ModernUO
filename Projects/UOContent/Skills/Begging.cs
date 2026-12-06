@@ -61,7 +61,7 @@ namespace Server.SkillHandlers
                     }
                 }
                 // If we're on a mount, who would give us money? TODO: guessed it's removed since ML
-                else if (!Core.ML && from.Mounted)
+                else if (from.Mounted)
                 {
                     from.SendLocalizedMessage(500404); // They seem unwilling to give you any money.
                 }

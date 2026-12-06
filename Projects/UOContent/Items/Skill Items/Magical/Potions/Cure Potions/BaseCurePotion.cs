@@ -1,6 +1,5 @@
 using ModernUO.Serialization;
 using Server.Spells;
-using Server.Spells.Necromancy;
 
 namespace Server.Items;
 
@@ -60,12 +59,6 @@ public abstract partial class BaseCurePotion : BasePotion
     {
         if (!base.CanDrink(from))
         {
-            return false;
-        }
-
-        if (TransformationSpellHelper.UnderTransformation(from, typeof(VampiricEmbraceSpell)))
-        {
-            from.SendLocalizedMessage(1061652); // The garlic in the potion would surely kill you.
             return false;
         }
 

@@ -55,7 +55,7 @@ namespace Server.Mobiles
         public override string DefaultName => "a blackthorn juggernaut";
 
         public override bool AlwaysMurderer => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => true;
         public override bool BleedImmune => true;
         public override Poison PoisonImmune => Poison.Lethal;
         public override int Meat => 1;
@@ -67,25 +67,6 @@ namespace Server.Mobiles
         public override void OnDeath(Container c)
         {
             base.OnDeath(c);
-
-            if (Utility.RandomDouble() < 0.05)
-            {
-                if (!IsParagon)
-                {
-                    if (Utility.RandomDouble() < 0.75)
-                    {
-                        c.DropItem(DawnsMusicGear.RandomCommon);
-                    }
-                    else
-                    {
-                        c.DropItem(DawnsMusicGear.RandomUncommon);
-                    }
-                }
-                else
-                {
-                    c.DropItem(DawnsMusicGear.RandomRare);
-                }
-            }
         }
 
         public override void GenerateLoot()

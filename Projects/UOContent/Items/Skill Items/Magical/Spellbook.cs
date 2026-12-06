@@ -16,13 +16,7 @@ namespace Server.Items;
 public enum SpellbookType
 {
     Invalid = -1,
-    Regular,
-    Necromancer,
-    Paladin,
-    Ninja,
-    Samurai,
-    Arcanist,
-    Mystic
+    Regular
 }
 
 public enum BookQuality
@@ -31,47 +25,10 @@ public enum BookQuality
     Exceptional
 }
 
-[SerializationGenerator(6, false)]
-public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
+[SerializationGenerator(0, false)]
+public partial class Spellbook : Item, ICraftable
 {
     private static readonly Dictionary<Mobile, List<Spellbook>> _table = new();
-
-    private static readonly int[] _legendPropertyCounts =
-    {
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0 properties : 21/52 : 40%
-        1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,                   // 1 property   : 15/52 : 29%
-        2, 2, 2, 2, 2, 2, 2, 2, 2, 2,                                  // 2 properties : 10/52 : 19%
-        3, 3, 3, 3, 3, 3                                               // 3 properties :  6/52 : 12%
-    };
-
-    private static readonly int[] _elderPropertyCounts =
-    {
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0 properties : 15/34 : 44%
-        1, 1, 1, 1, 1, 1, 1, 1, 1, 1,                // 1 property   : 10/34 : 29%
-        2, 2, 2, 2, 2, 2,                            // 2 properties :  6/34 : 18%
-        3, 3, 3                                      // 3 properties :  3/34 :  9%
-    };
-
-    private static readonly int[] _grandPropertyCounts =
-    {
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0 properties : 10/20 : 50%
-        1, 1, 1, 1, 1, 1,             // 1 property   :  6/20 : 30%
-        2, 2, 2,                      // 2 properties :  3/20 : 15%
-        3                             // 3 properties :  1/20 :  5%
-    };
-
-    private static readonly int[] _masterPropertyCounts =
-    {
-        0, 0, 0, 0, 0, 0, // 0 properties : 6/10 : 60%
-        1, 1, 1,          // 1 property   : 3/10 : 30%
-        2                 // 2 properties : 1/10 : 10%
-    };
-
-    private static readonly int[] _adeptPropertyCounts =
-    {
-        0, 0, 0, // 0 properties : 3/4 : 75%
-        1        // 1 property   : 1/4 : 25%
-    };
 
     [InvalidateProperties]
     [SerializableField(0)]
@@ -91,34 +48,11 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
     [InvalidateProperties]
     [SerializableField(3)]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
-    private SlayerName _slayer;
-
-    [InvalidateProperties]
-    [SerializableField(4)]
-    [SerializedCommandProperty(AccessLevel.GameMaster)]
-    private SlayerName _slayer2;
-
-    [SerializedIgnoreDupe]
-    [SerializableField(5, setter: "private")]
-    [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-    private AosAttributes _attributes;
-
-    [SerializedIgnoreDupe]
-    [SerializableField(6, setter: "private")]
-    [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-    private AosSkillBonuses _skillBonuses;
-
-    [InvalidateProperties]
-    [SerializableField(8)]
-    [SerializedCommandProperty(AccessLevel.GameMaster)]
     private int _spellCount;
 
     [Constructible]
     public Spellbook(ulong content = 0, int itemID = 0xEFA) : base(itemID)
     {
-        _attributes = new AosAttributes(this);
-        _skillBonuses = new AosSkillBonuses(this);
-
         Layer = Layer.OneHanded;
         LootType = LootType.Blessed;
 
@@ -134,7 +68,7 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
     public virtual int BookOffset => 0;
     public virtual int BookCount => 64;
 
-    [SerializableField(7, fieldChanged: nameof(OnContentChanged))]
+    [SerializableField(4, fieldChanged: nameof(OnContentChanged))]
     [SerializedCommandProperty(AccessLevel.GameMaster)]
     private ulong _content;
 
@@ -149,57 +83,13 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
         }
     }
 
-    public override bool DisplayLootType => Core.AOS;
+    public override bool DisplayLootType => false;
 
     public virtual int OnCraft(
         int quality, bool makersMark, Mobile from, CraftSystem craftSystem, Type typeRes,
         BaseTool tool, CraftItem craftItem, int resHue
     )
     {
-        var magery = from.Skills.Magery.BaseFixedPoint;
-
-        if (magery >= 800)
-        {
-            int[] propertyCounts;
-            int minIntensity;
-            int maxIntensity;
-
-            if (magery >= 1000)
-            {
-                if (magery >= 1200)
-                {
-                    propertyCounts = _legendPropertyCounts;
-                }
-                else if (magery >= 1100)
-                {
-                    propertyCounts = _elderPropertyCounts;
-                }
-                else
-                {
-                    propertyCounts = _grandPropertyCounts;
-                }
-
-                minIntensity = 55;
-                maxIntensity = 75;
-            }
-            else if (magery >= 900)
-            {
-                propertyCounts = _masterPropertyCounts;
-                minIntensity = 25;
-                maxIntensity = 45;
-            }
-            else
-            {
-                propertyCounts = _adeptPropertyCounts;
-                minIntensity = 0;
-                maxIntensity = 15;
-            }
-
-            var propertyCount = propertyCounts.RandomElement();
-
-            BaseRunicTool.ApplyAttributesTo(this, true, 0, propertyCount, minIntensity, maxIntensity);
-        }
-
         if (makersMark)
         {
             Crafter = from.RawName;
@@ -243,24 +133,12 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
 
     public static void OpenSpellbookRequest(Mobile from, int typeID)
     {
-        if (!DesignContext.Check(from))
+        if (!DesignContext.Check(from) || typeID != 1)
         {
-            return; // They are customizing
+            return;
         }
 
-        var type = typeID switch
-        {
-            1 => SpellbookType.Regular,
-            2 => SpellbookType.Necromancer,
-            3 => SpellbookType.Paladin,
-            4 => SpellbookType.Ninja,
-            5 => SpellbookType.Samurai,
-            6 => SpellbookType.Arcanist,
-            7 => SpellbookType.Mystic,
-            _ => SpellbookType.Regular
-        };
-
-        var book = Find(from, -1, type);
+        var book = Find(from, -1, SpellbookType.Regular);
 
         book?.DisplayTo(from);
     }
@@ -280,16 +158,7 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
             return;
         }
 
-        var move = SpellRegistry.GetSpecialMove(spellId);
-
-        if (move != null)
-        {
-            SpecialMove.SetCurrentMove(from, move);
-        }
-        else
-        {
-            SpellRegistry.NewSpell(spellId, from, null)?.Cast();
-        }
+        SpellRegistry.NewSpell(spellId, from, null)?.Cast();
     }
 
     public static void CastSpellRequest(Mobile from, int spellID, Item item)
@@ -316,24 +185,15 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
 
         if (book?.HasSpell(spellID) == true)
         {
-            var move = SpellRegistry.GetSpecialMove(spellID);
+            var spell = SpellRegistry.NewSpell(spellID, from, null);
 
-            if (move != null)
+            if (spell != null)
             {
-                SpecialMove.SetCurrentMove(from, move);
+                spell.Cast();
             }
             else
             {
-                var spell = SpellRegistry.NewSpell(spellID, from, null);
-
-                if (spell != null)
-                {
-                    spell.Cast();
-                }
-                else
-                {
-                    from.SendLocalizedMessage(502345); // This spell has been temporarily disabled.
-                }
+                from.SendLocalizedMessage(502345); // This spell has been temporarily disabled.
             }
         }
         else
@@ -342,59 +202,10 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
         }
     }
 
-    public static SpellbookType GetTypeForSpell(int spellID)
-    {
-        if (spellID >= 0 && spellID < 64)
-        {
-            return SpellbookType.Regular;
-        }
-
-        if (spellID >= 100 && spellID < 117)
-        {
-            return SpellbookType.Necromancer;
-        }
-
-        if (spellID >= 200 && spellID < 210)
-        {
-            return SpellbookType.Paladin;
-        }
-
-        if (spellID >= 400 && spellID < 406)
-        {
-            return SpellbookType.Samurai;
-        }
-
-        if (spellID >= 500 && spellID < 508)
-        {
-            return SpellbookType.Ninja;
-        }
-
-        if (spellID >= 600 && spellID < 617)
-        {
-            return SpellbookType.Arcanist;
-        }
-
-        if (spellID >= 677 && spellID < 693)
-        {
-            return SpellbookType.Mystic;
-        }
-
-        return SpellbookType.Invalid;
-    }
+    public static SpellbookType GetTypeForSpell(int spellID) =>
+        spellID >= 0 && spellID < 64 ? SpellbookType.Regular : SpellbookType.Invalid;
 
     public static Spellbook FindRegular(Mobile from) => Find(from, -1, SpellbookType.Regular);
-
-    public static Spellbook FindNecromancer(Mobile from) => Find(from, -1, SpellbookType.Necromancer);
-
-    public static Spellbook FindPaladin(Mobile from) => Find(from, -1, SpellbookType.Paladin);
-
-    public static Spellbook FindSamurai(Mobile from) => Find(from, -1, SpellbookType.Samurai);
-
-    public static Spellbook FindNinja(Mobile from) => Find(from, -1, SpellbookType.Ninja);
-
-    public static Spellbook FindArcanist(Mobile from) => Find(from, -1, SpellbookType.Arcanist);
-
-    public static Spellbook FindMystic(Mobile from) => Find(from, -1, SpellbookType.Mystic);
 
     public static Spellbook Find(Mobile from, int spellID) => Find(from, spellID, GetTypeForSpell(spellID));
 
@@ -534,67 +345,6 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
         return false;
     }
 
-    public override void OnAfterDuped(Item newItem)
-    {
-        if (newItem is not Spellbook book)
-        {
-            return;
-        }
-
-        book.Attributes = new AosAttributes(newItem, _attributes);
-        book.SkillBonuses = new AosSkillBonuses(newItem, _skillBonuses);
-    }
-
-    public override void OnAdded(IEntity parent)
-    {
-        if (Core.AOS && parent is Mobile from)
-        {
-            SkillBonuses.AddTo(from);
-
-            var strBonus = Attributes.BonusStr;
-            var dexBonus = Attributes.BonusDex;
-            var intBonus = Attributes.BonusInt;
-
-            if (strBonus != 0 || dexBonus != 0 || intBonus != 0)
-            {
-                var serial = Serial;
-
-                if (strBonus != 0)
-                {
-                    from.AddStatMod(new StatMod(StatType.Str, $"{serial}Str", strBonus, TimeSpan.Zero));
-                }
-
-                if (dexBonus != 0)
-                {
-                    from.AddStatMod(new StatMod(StatType.Dex, $"{serial}Dex", dexBonus, TimeSpan.Zero));
-                }
-
-                if (intBonus != 0)
-                {
-                    from.AddStatMod(new StatMod(StatType.Int, $"{serial}Int", intBonus, TimeSpan.Zero));
-                }
-            }
-
-            from.CheckStatTimers();
-        }
-    }
-
-    public override void OnRemoved(IEntity parent)
-    {
-        if (Core.AOS && parent is Mobile from)
-        {
-            SkillBonuses.Remove();
-
-            var serial = Serial;
-
-            from.RemoveStatMod($"{serial}Str");
-            from.RemoveStatMod($"{serial}Dex");
-            from.RemoveStatMod($"{serial}Int");
-
-            from.CheckStatTimers();
-        }
-    }
-
     public bool HasSpell(int spellID)
     {
         spellID -= BookOffset;
@@ -648,41 +398,7 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
             list.Add(1050043, _crafter); // crafted by ~1_NAME~
         }
 
-        _skillBonuses.GetProperties(list);
-
-        if (_slayer != SlayerName.None)
-        {
-            var entry = SlayerGroup.GetEntryByName(_slayer);
-            if (entry != null)
-            {
-                list.Add(entry.Title);
-            }
-        }
-
-        if (_slayer2 != SlayerName.None)
-        {
-            var entry = SlayerGroup.GetEntryByName(_slayer2);
-            if (entry != null)
-            {
-                list.Add(entry.Title);
-            }
-        }
-
-        _attributes.GetProperties(list);
-
         list.Add(1042886, _spellCount); // ~1_NUMBERS_OF_SPELLS~ Spells
-    }
-
-    public override void OnSingleClick(Mobile from)
-    {
-        base.OnSingleClick(from);
-
-        if (_crafter != null)
-        {
-            LabelTo(from, 1050043, _crafter); // crafted by ~1_NAME~
-        }
-
-        LabelTo(from, 1042886, _spellCount.ToString());
     }
 
     public override void OnDoubleClick(Mobile from)
@@ -698,57 +414,6 @@ public partial class Spellbook : Item, ICraftable, ISlayer, IAosItem
             from.SendLocalizedMessage(
                 500207
             ); // The spellbook must be in your backpack (and not in a container within) to open.
-        }
-    }
-
-    private void Deserialize(IGenericReader reader, int version)
-    {
-        _quality = (BookQuality)reader.ReadByte();
-        _engravedText = reader.ReadString();
-        Timer.DelayCall((item, crafter) => item._crafter = crafter?.RawName, this, reader.ReadEntity<Mobile>());
-        _slayer = (SlayerName)reader.ReadInt();
-        _slayer2 = (SlayerName)reader.ReadInt();
-
-        _attributes = new AosAttributes(this);
-        _attributes.Deserialize(reader);
-        _skillBonuses = new AosSkillBonuses(this);
-        _skillBonuses.Deserialize(reader);
-
-        _content = reader.ReadULong();
-        _spellCount = reader.ReadInt();
-
-        if (Core.AOS && Parent is Mobile mobile)
-        {
-            _skillBonuses.AddTo(mobile);
-        }
-
-        var strBonus = _attributes.BonusStr;
-        var dexBonus = _attributes.BonusDex;
-        var intBonus = _attributes.BonusInt;
-
-        if (Parent is Mobile m)
-        {
-            if (strBonus != 0 || dexBonus != 0 || intBonus != 0)
-            {
-                var serial = Serial;
-
-                if (strBonus != 0)
-                {
-                    m.AddStatMod(new StatMod(StatType.Str, $"{serial}Str", strBonus, TimeSpan.Zero));
-                }
-
-                if (dexBonus != 0)
-                {
-                    m.AddStatMod(new StatMod(StatType.Dex, $"{serial}Dex", dexBonus, TimeSpan.Zero));
-                }
-
-                if (intBonus != 0)
-                {
-                    m.AddStatMod(new StatMod(StatType.Int, $"{serial}Int", intBonus, TimeSpan.Zero));
-                }
-            }
-
-            m.CheckStatTimers();
         }
     }
 }

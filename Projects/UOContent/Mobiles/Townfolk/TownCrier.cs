@@ -317,10 +317,7 @@ public partial class TownCrier : Mobile, ITownCrierEntryList
         Title = "the town crier";
         Hue = Race.Human.RandomSkinHue();
 
-        if (!Core.AOS)
-        {
-            NameHue = 0x35;
-        }
+        NameHue = 0x35;
 
         if (Female = Utility.RandomBool())
         {

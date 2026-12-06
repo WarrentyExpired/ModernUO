@@ -124,11 +124,6 @@ public abstract partial class BaseOre : Item
 
         private bool IsForge(object obj)
         {
-            if (Core.ML && obj is Mobile { IsDeadBondedPet: true })
-            {
-                return false;
-            }
-
             if (obj.GetType().IsDefined(typeof(ForgeAttribute), false))
             {
                 return true;

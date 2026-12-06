@@ -1,7 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
 using ModernUO.Serialization;
-using Server.Engines.VeteranRewards;
 
 namespace Server.Items
 {
@@ -152,7 +151,7 @@ namespace Server.Items
 
     [Flippable]
     [SerializationGenerator(0, false)]
-    public partial class RewardRobe : BaseOuterTorso, IRewardItem
+    public partial class RewardRobe : BaseOuterTorso
     {
         [InvalidateProperties]
         [SerializableField(0)]
@@ -205,22 +204,9 @@ namespace Server.Items
         public override void GetProperties(IPropertyList list)
         {
             base.GetProperties(list);
-
-            if (Core.ML && IsRewardItem)
-            {
-                // X Year Veteran Reward
-                list.Add(
-                    RewardSystem.GetRewardYearLabel(
-                        this,
-                        new object[] { Hue, _number }
-                    )
-                );
-            }
         }
 
-        public override bool CanEquip(Mobile m) =>
-            base.CanEquip(m) &&
-            (!IsRewardItem || RewardSystem.CheckIsUsableBy(m, this, new object[] { Hue, _number }));
+        public override bool CanEquip(Mobile m) => base.CanEquip(m);
 
         [AfterDeserialization]
         private void AfterDeserialization()
@@ -234,7 +220,7 @@ namespace Server.Items
 
     [Flippable]
     [SerializationGenerator(0, false)]
-    public partial class RewardDress : BaseOuterTorso, IRewardItem
+    public partial class RewardDress : BaseOuterTorso
     {
         [InvalidateProperties]
         [SerializableField(0)]
@@ -287,22 +273,9 @@ namespace Server.Items
         public override void GetProperties(IPropertyList list)
         {
             base.GetProperties(list);
-
-            if (_isRewardItem)
-            {
-                // X Year Veteran Reward
-                list.Add(
-                    RewardSystem.GetRewardYearLabel(
-                        this,
-                        new object[] { Hue, _number }
-                    )
-                );
-            }
         }
 
-        public override bool CanEquip(Mobile m) =>
-            base.CanEquip(m) &&
-            (!_isRewardItem || RewardSystem.CheckIsUsableBy(m, this, new object[] { Hue, _number }));
+        public override bool CanEquip(Mobile m) => base.CanEquip(m);
 
         [AfterDeserialization]
         private void AfterDeserialization()

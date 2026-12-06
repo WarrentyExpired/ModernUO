@@ -52,11 +52,6 @@ namespace Server.Mobiles
                     _ => new Jug(BeverageType.Cider) // 6
                 }
             );
-
-            if (Core.AOS)
-            {
-                PackItem(Loot.RandomNecromancyReagent());
-            }
         }
 
         public override string CorpseName => "an orcish corpse";
@@ -70,12 +65,6 @@ namespace Server.Mobiles
         public override void OnDeath(Container c)
         {
             base.OnDeath(c);
-
-            // TODO: Check drop rate
-            if (Utility.RandomDouble() < 0.05)
-            {
-                c.DropItem(new StoutWhip());
-            }
         }
 
         public override void GenerateLoot()

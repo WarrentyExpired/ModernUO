@@ -69,25 +69,18 @@ public partial class Neira : BaseChampion
 
     public override ChampionSkullType SkullType => ChampionSkullType.Death;
 
-    public override Type[] UniqueList => new[] { typeof(ShroudOfDeciet) };
+    public override Type[] UniqueList => [];
 
-    public override Type[] SharedList => new[]
-    {
-        typeof(ANecromancerShroud),
+    public override Type[] SharedList => [];
 
-        typeof(CaptainJohnsHat)
-    };
-
-    public override Type[] DecorativeList => new[] { typeof(WallBlood), typeof(TatteredAncientMummyWrapping) };
+    public override Type[] DecorativeList => [];
 
     public override MonsterStatuetteType[] StatueTypes => Array.Empty<MonsterStatuetteType>();
 
     public override string DefaultName => "Neira";
 
     public override bool AlwaysMurderer => true;
-    public override bool BardImmune => !Core.SE;
-    public override bool Unprovokable => Core.SE;
-    public override bool Uncalmable => Core.SE;
+    public override bool BardImmune => true;
     public override Poison PoisonImmune => Poison.Deadly;
 
     public override bool ShowFameTitle => false;

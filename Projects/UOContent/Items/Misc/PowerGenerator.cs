@@ -244,7 +244,6 @@ public partial class ControlPanel : AddonComponent
 
         for (var i = 0; i < SideLength; i++)
         {
-            from.AddToBackpack(new ArcaneGem());
         }
 
         from.AddToBackpack(new Diamond(SideLength));

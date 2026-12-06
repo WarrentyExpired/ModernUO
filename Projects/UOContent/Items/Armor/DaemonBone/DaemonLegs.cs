@@ -10,8 +10,6 @@ public partial class DaemonLegs : BaseArmor
     public DaemonLegs() : base(0x1452)
     {
         Hue = 0x648;
-
-        ArmorAttributes.SelfRepair = 1;
     }
 
     public override double DefaultWeight => 3.0;

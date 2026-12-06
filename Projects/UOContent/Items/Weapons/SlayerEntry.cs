@@ -82,7 +82,7 @@ namespace Server.Items
         {
             get
             {
-                var titles = Core.AOS ? m_AosTitles : m_OldTitles;
+                var titles = m_OldTitles;
 
                 return titles[(int)Name - 1];
             }

@@ -68,10 +68,6 @@ namespace Server.Mobiles
 
         public override void OnSuccessfulBulkOrderReceive(Mobile from)
         {
-            if (Core.SE && from is PlayerMobile mobile)
-            {
-                mobile.NextTailorBulkOrder = TimeSpan.Zero;
-            }
         }
     }
 }

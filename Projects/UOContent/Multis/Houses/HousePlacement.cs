@@ -67,12 +67,6 @@ namespace Server.Multis
             {
                 return HousePlacementResult.BadRegion; // No houses in Ilshenar/T2A
             }
-
-            if (map == Map.Malas && multiID is 0x007C or 0x007E)
-            {
-                return HousePlacementResult.InvalidCastleKeep;
-            }
-
             if (Region.Find(center, map).IsPartOf<NoHousingRegion, NoHousingGuardedRegion>())
             {
                 return HousePlacementResult.BadRegion;
@@ -134,12 +128,6 @@ namespace Server.Multis
                         {
                             return HousePlacementResult.BadRegionHidden;
                         }
-
-                        if (reg.IsPartOf<HouseRaffleRegion>())
-                        {
-                            return HousePlacementResult.BadRegionRaffle;
-                        }
-
                         return HousePlacementResult.BadRegion;
                     }
 

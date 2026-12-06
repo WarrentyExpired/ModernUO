@@ -1,4 +1,4 @@
-﻿using Server.Collections;
+using Server.Collections;
 
 namespace Server.Mobiles;
 
@@ -27,8 +27,7 @@ public abstract class AreaEffectMonsterAbility : MonsterAbility
 
     protected virtual bool CanEffectTarget(BaseCreature source, Mobile defender) =>
         source != defender && defender.Alive && source.CanBeHarmful(defender)
-            && (defender.Player || defender is BaseCreature bc && (bc.Team != source.Team || bc.Controlled || bc.Summoned))
-            && (!Core.AOS || source.InLOS(defender));
+            && (defender.Player || defender is BaseCreature bc && (bc.Team != source.Team || bc.Controlled || bc.Summoned));
 
     protected abstract void DoEffectTarget(BaseCreature source, Mobile defender);
 }

@@ -196,15 +196,7 @@ public abstract partial class BaseMount : BaseCreature, IMount
 
         if (from.IsBodyMod && !from.Body.IsHuman)
         {
-            if (Core.AOS) // You cannot ride a mount in your current form.
-            {
-                PrivateOverheadMessage(MessageType.Regular, 0x3B2, 1062061, from.NetState);
-            }
-            else
-            {
-                from.SendLocalizedMessage(1061628); // You can't do that while polymorphed.
-            }
-
+            from.SendLocalizedMessage(1061628); // You can't do that while polymorphed.
             return;
         }
 

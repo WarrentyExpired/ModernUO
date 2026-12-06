@@ -5,19 +5,7 @@ namespace Server;
 
 public static class SkillsInfo
 {
-    public static SkillName RandomSkill()
-    {
-        var exclusiveMaxIndex = Core.Expansion switch
-        {
-            >= Expansion.SA => 58, // <= Throwing
-            >= Expansion.ML => 55, // <= Spellweaving
-            Expansion.SE    => 54, // <= Ninjitsu
-            Expansion.AOS   => 52, // <= Chivalry
-            _               => 49  // <= RemoveTrap
-        };
-
-        return (SkillName)Utility.Random(exclusiveMaxIndex);
-    }
+    public static SkillName RandomSkill() => (SkillName)Utility.Random(49); // 0..48 (up to RemoveTrap)
 
     public static readonly SkillName[] CombatSkills =
     [
@@ -27,31 +15,10 @@ public static class SkillsInfo
         SkillName.Swords,
         SkillName.Macing,
         SkillName.Fencing,
-        SkillName.Wrestling,
-
-        // AOS
-        SkillName.Focus,
-
-        // SE
-        SkillName.Bushido,
-        SkillName.Ninjitsu,
-
-        // SA
-        SkillName.Throwing
+        SkillName.Wrestling
     ];
 
-    public static SkillName RandomCombatSkill()
-    {
-        var exclusiveMaxIndex = Core.Expansion switch
-        {
-            >= Expansion.SA => 11,
-            >= Expansion.SE => 10,
-            Expansion.AOS   => 8,
-            _               => 7
-        };
-
-        return CombatSkills[Utility.Random(exclusiveMaxIndex)];
-    }
+    public static SkillName RandomCombatSkill() => CombatSkills.RandomElement();
 
     public static readonly SkillName[] CraftSkills =
     [
@@ -63,80 +30,42 @@ public static class SkillsInfo
         SkillName.Cooking,
         SkillName.Inscribe,
         SkillName.Tailoring,
-        SkillName.Tinkering,
-
-        // SA
-        SkillName.Imbuing
+        SkillName.Tinkering
     ];
 
-    public static SkillName RandomCraftSkill()
-    {
-        var exclusiveMaxIndex = Core.Expansion switch
-        {
-            >= Expansion.SA => 10,
-            _               => 9
-        };
-
-        return CraftSkills[Utility.Random(exclusiveMaxIndex)];
-    }
+    public static SkillName RandomCraftSkill() => CraftSkills.RandomElement();
 
     public static readonly SkillName[] MagicSkills =
     [
         SkillName.EvalInt,
         SkillName.Magery,
         SkillName.MagicResist,
-        SkillName.Meditation,
-
-        // AOS
-        SkillName.Necromancy,
-        SkillName.Chivalry,
-
-        // ML
-        SkillName.Spellweaving,
-
-        // SA
-        SkillName.Mysticism
+        SkillName.Meditation
     ];
 
-    public static SkillName RandomMagicSkill()
-    {
-        var exclusiveMaxIndex = Core.Expansion switch
-        {
-            >= Expansion.SA => 8,
-            >= Expansion.ML => 7,
-            Expansion.AOS   => 6,
-            _               => 4
-        };
-
-        return MagicSkills[Utility.Random(exclusiveMaxIndex)];
-    }
+    public static SkillName RandomMagicSkill() => MagicSkills.RandomElement();
 
     public static readonly SkillName[] GatheringSkills =
-    {
+    [
         SkillName.Fishing,
         SkillName.Mining,
         SkillName.Lumberjacking
-    };
+    ];
 
     public static SkillName RandomGatheringSkill() => GatheringSkills.RandomElement();
 
     public static readonly SkillName[] BardSkills =
-    {
+    [
         SkillName.Peacemaking,
         SkillName.Discordance,
         SkillName.Provocation,
-        SkillName.Musicianship,
-    };
+        SkillName.Musicianship
+    ];
 
     public static SkillName RandomBardSkill() => BardSkills.RandomElement();
 
     public static void Configure()
     {
         SkillInfo.Table = JsonConfig.Deserialize<SkillInfo[]>(Path.Combine(Core.BaseDirectory, "Data/skills.json"));
-
-        if (Core.AOS)
-        {
-            AOS.DisableStatInfluences();
-        }
     }
 }

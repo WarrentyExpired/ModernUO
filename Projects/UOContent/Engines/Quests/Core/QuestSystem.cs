@@ -3,16 +3,8 @@ using System.Collections.Generic;
 using Server.Collections;
 using Server.ContextMenus;
 using Server.Engines.Quests.Ambitious;
-using Server.Engines.Quests.Collector;
-using Server.Engines.Quests.Doom;
-using Server.Engines.Quests.Hag;
-using Server.Engines.Quests.Haven;
 using Server.Engines.Quests.Matriarch;
 using Server.Engines.Quests.Naturalist;
-using Server.Engines.Quests.Necro;
-using Server.Engines.Quests.Ninja;
-using Server.Engines.Quests.Samurai;
-using Server.Engines.Quests.Zento;
 using Server.Gumps;
 using Server.Items;
 using Server.Mobiles;
@@ -26,17 +18,9 @@ namespace Server.Engines.Quests
     {
         public static readonly Type[] QuestTypes =
         {
-            typeof(TheSummoningQuest),
-            typeof(DarkTidesQuest),
-            typeof(UzeraanTurmoilQuest),
-            typeof(CollectorQuest),
-            typeof(WitchApprenticeQuest),
             typeof(StudyOfSolenQuest),
             typeof(SolenMatriarchQuest),
             typeof(AmbitiousQueenQuest),
-            typeof(EminosUndertakingQuest),
-            typeof(HaochisTrialsQuest),
-            typeof(TerribleHatchlingsQuest)
         };
 
         private TimerExecutionToken _timerToken;
@@ -448,27 +432,6 @@ namespace Server.Engines.Quests
             }
 
             if (pm.HasGump<QuestOfferGump>())
-            {
-                return false;
-            }
-
-            if (questType == typeof(DarkTidesQuest) && pm.Profession != 4) // necromancer
-            {
-                return false;
-            }
-
-            // warrior / magician / paladin
-            if (questType == typeof(UzeraanTurmoilQuest) && pm.Profession != 1 && pm.Profession != 2 && pm.Profession != 5)
-            {
-                return false;
-            }
-
-            if (questType == typeof(HaochisTrialsQuest) && pm.Profession != 6) // samurai
-            {
-                return false;
-            }
-
-            if (questType == typeof(EminosUndertakingQuest) && pm.Profession != 7) // ninja
             {
                 return false;
             }

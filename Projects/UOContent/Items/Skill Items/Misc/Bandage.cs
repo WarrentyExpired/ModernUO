@@ -13,7 +13,7 @@ namespace Server.Items;
 [SerializationGenerator(0, false)]
 public partial class Bandage : Item, IDyable
 {
-    public static int Range = Core.AOS ? 2 : 1;
+    public static int Range = 1;
 
     [Constructible]
     public Bandage(int amount = 1) : base(0xE21)
@@ -240,8 +240,7 @@ public class BandageContext : Timer
             checkSkills = healing >= 80.0 && anatomy >= 80.0;
 
             // TODO: Dbl check doesn't check for faction of the horse here?
-            if (!(checkSkills && chance > Utility.RandomDouble())
-                && (!Core.SE || petPatient is not FactionWarHorse || petPatient.ControlMaster != Healer))
+            if (!(checkSkills && chance > Utility.RandomDouble()))
             {
                 if (petPatient?.IsDeadPet == true)
                 {
@@ -340,29 +339,6 @@ public class BandageContext : Timer
         }
         else
         {
-            if (BleedAttack.IsBleeding(Patient))
-            {
-                Healer.SendLocalizedMessage(1060088);  // You bind the wound and stop the bleeding
-                Patient.SendLocalizedMessage(1060167); // The bleeding wounds have healed, you are no longer bleeding!
-
-                BleedAttack.EndBleed(Patient, false);
-                return;
-            }
-
-            if (MortalStrike.IsWounded(Patient))
-            {
-                if (Healer == Patient)
-                {
-                    Healer.SendLocalizedMessage(1005000); // You cannot heal yourself in your current state.
-                }
-                else
-                {
-                    Healer.SendLocalizedMessage(1010398); // You cannot heal that target in their current state.
-                }
-
-                return;
-            }
-
             if (Patient.Hits == Patient.HitsMax)
             {
                 Healer.SendLocalizedMessage(500967); // You heal what little damage your patient had.
@@ -382,16 +358,8 @@ public class BandageContext : Timer
 
                 double min, max;
 
-                if (Core.AOS)
-                {
-                    min = anatomy / 8.0 + healing / 5.0 + 4.0;
-                    max = anatomy / 6.0 + healing / 2.5 + 4.0;
-                }
-                else
-                {
-                    min = anatomy / 5.0 + healing / 5.0 + 3.0;
-                    max = anatomy / 5.0 + healing / 2.0 + 10.0;
-                }
+                min = anatomy / 5.0 + healing / 5.0 + 3.0;
+                max = anatomy / 5.0 + healing / 2.0 + 10.0;
 
                 var toHeal = min + Utility.RandomDouble() * (max - min);
 
@@ -400,14 +368,7 @@ public class BandageContext : Timer
                     toHeal += Patient.HitsMax / 100.0;
                 }
 
-                if (Core.AOS)
-                {
-                    toHeal -= toHeal * Slips * 0.35; // TODO: Verify algorithm
-                }
-                else
-                {
-                    toHeal -= Slips * 4;
-                }
+                 toHeal -= Slips * 4;
 
                 if (toHeal < 1)
                 {
@@ -463,8 +424,7 @@ public class BandageContext : Timer
         {
             healer.SendLocalizedMessage(500951); // You cannot heal that.
         }
-        else if (!patient.Poisoned && patient.Hits == patient.HitsMax && !BleedAttack.IsBleeding(patient) &&
-                 creature?.IsDeadPet != true)
+        else if (!patient.Poisoned && patient.Hits == patient.HitsMax && creature?.IsDeadPet != true)
         {
             healer.SendLocalizedMessage(500955); // That being is not damaged!
         }
@@ -488,29 +448,7 @@ public class BandageContext : Timer
 
             if (onSelf)
             {
-                if (Core.AOS)
-                {
-                    seconds = 5.0 + 0.5 * ((double)(120 - dex) / 10); // TODO: Verify algorithm
-                }
-                else
-                {
-                    seconds = 9.4 + 0.6 * ((double)(120 - dex) / 10);
-                }
-            }
-            else if (Core.AOS && GetPrimarySkill(patient) == SkillName.Veterinary)
-            {
-                seconds = 2.0;
-            }
-            else if (Core.AOS)
-            {
-                if (dex < 204)
-                {
-                    seconds = 3.2 - Math.Sin((double)dex / 130) * 2.5 + resDelay;
-                }
-                else
-                {
-                    seconds = 0.7 + resDelay;
-                }
+                seconds = 9.4 + 0.6 * ((double)(120 - dex) / 10);
             }
             else if (dex >= 100)
             {
@@ -524,7 +462,6 @@ public class BandageContext : Timer
             {
                 seconds = 5.0 + resDelay;
             }
-
             var context = GetContext(healer);
 
             context?.StopHeal();

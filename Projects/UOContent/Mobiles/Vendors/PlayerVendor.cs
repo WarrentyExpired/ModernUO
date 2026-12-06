@@ -86,10 +86,7 @@ public partial class PlayerVendor : Mobile
 
         CantWalk = true;
 
-        if (!Core.AOS)
-        {
-            NameHue = 0x35;
-        }
+        NameHue = 0x35;
 
         InitStats(100, 100, 25);
         InitBody();
@@ -204,10 +201,7 @@ public partial class PlayerVendor : Mobile
 
         Blessed = false;
 
-        if (Core.AOS && NameHue == 0x35)
-        {
-            NameHue = -1;
-        }
+        NameHue = 0x35;
 
         // Do we have a vendor that may have been orphaned? Let's try to recover them and attach them to their house.
         if (_house == null)
@@ -243,10 +237,7 @@ public partial class PlayerVendor : Mobile
         Hue = Race.Human.RandomSkinHue();
         SpeechHue = 0x3B2;
 
-        if (!Core.AOS)
-        {
-            NameHue = 0x35;
-        }
+        NameHue = 0x35;
 
         if (Female = Utility.RandomBool())
         {
@@ -337,53 +328,21 @@ public partial class PlayerVendor : Mobile
 
         var list = GetItems();
 
-        if (list.Count > 0 || HoldGold > 0) // No case 1
+        if ((list.Count > 0 || HoldGold > 0) && Map != Map.Internal)
         {
-            if ((!toBackpack || Map == Map.Internal) && House?.IsAosRules == true) // Case 2
+            var backpack = new Backpack();
+
+            if (HoldGold > 0)
             {
-                if (House.IsOwner(Owner)) // Move to moving crate
-                {
-                    House.MovingCrate ??= new MovingCrate(House);
-
-                    if (HoldGold > 0)
-                    {
-                        Banker.Deposit(House.MovingCrate, HoldGold);
-                    }
-
-                    foreach (var item in list)
-                    {
-                        House.MovingCrate.DropItem(item);
-                    }
-                }
-                else // Move to vendor inventory
-                {
-                    var inventory = new VendorInventory(House, Owner, Name, ShopName);
-                    inventory.Gold = HoldGold;
-
-                    foreach (var item in list)
-                    {
-                        inventory.AddItem(item);
-                    }
-
-                    House.VendorInventories.Add(inventory);
-                }
+                Banker.Deposit(backpack, HoldGold);
             }
-            else if ((toBackpack || House?.IsAosRules != true) && Map != Map.Internal) // Case 3 - Move to backpack
+
+            foreach (var item in list)
             {
-                var backpack = new Backpack();
-
-                if (HoldGold > 0)
-                {
-                    Banker.Deposit(backpack, HoldGold);
-                }
-
-                foreach (var item in list)
-                {
-                    backpack.DropItem(item);
-                }
-
-                backpack.MoveToWorld(Location, Map);
+                backpack.DropItem(item);
             }
+
+            backpack.MoveToWorld(Location, Map);
         }
 
         Delete();

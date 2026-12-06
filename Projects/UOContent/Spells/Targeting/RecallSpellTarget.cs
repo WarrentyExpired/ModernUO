@@ -46,10 +46,6 @@ public class RecallSpellTarget : Target
         {
             _spell.Effect(boat.GetMarkedLocation(), boat.Map, false);
         }
-        else if (o is HouseRaffleDeed deed && deed.ValidLocation())
-        {
-            _spell.Effect(deed.PlotLocation, deed.PlotFacet, true);
-        }
         else
         {
             from.NetState.SendMessageLocalized(

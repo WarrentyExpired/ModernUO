@@ -60,11 +60,8 @@ namespace Server.Spells
             }
         }
 
-        public static Dictionary<int, SpecialMove> SpecialMoves { get; } = new();
 
         public static int GetRegistryNumber(ISpell s) => GetRegistryNumber(s.GetType());
-
-        public static int GetRegistryNumber(SpecialMove s) => GetRegistryNumber(s.GetType());
 
         public static int GetRegistryNumber(Type type) => m_IDsFromTypes.GetValueOrDefault(type, -1);
 
@@ -84,42 +81,6 @@ namespace Server.Spells
 
             m_IDsFromTypes.TryAdd(type, spellID);
 
-            if (type.IsSubclassOf(typeof(SpecialMove)))
-            {
-                SpecialMove spm = null;
-
-                try
-                {
-                    spm = type.CreateInstance<SpecialMove>();
-                }
-                catch
-                {
-                    // ignored
-                }
-
-                if (spm != null)
-                {
-                    SpecialMoves.Add(spellID, spm);
-                }
-            }
-        }
-
-        public static SpecialMove GetSpecialMove(int spellID)
-        {
-            if (spellID < 0 || spellID >= m_Types.Length)
-            {
-                return null;
-            }
-
-            var t = m_Types[spellID];
-
-            if (t?.IsSubclassOf(typeof(SpecialMove)) != true)
-            {
-                return null;
-            }
-
-            SpecialMoves.TryGetValue(spellID, out var move);
-            return move;
         }
 
         public static Spell NewSpell(int spellID, Mobile caster, Item scroll)
@@ -130,21 +91,6 @@ namespace Server.Spells
             }
 
             var t = m_Types[spellID];
-
-            if (t?.IsSubclassOf(typeof(SpecialMove)) == false)
-            {
-                m_Params[0] = caster;
-                m_Params[1] = scroll;
-
-                try
-                {
-                    return t.CreateInstance<Spell>(m_Params);
-                }
-                catch
-                {
-                    // ignored
-                }
-            }
 
             return null;
         }
@@ -158,21 +104,6 @@ namespace Server.Spells
                 var t = name.InsensitiveEndsWith("spell") ?
                     AssemblyHandler.FindTypeByFullName($"Server.Spells.{m_CircleNames[i]}.{name}") :
                     AssemblyHandler.FindTypeByFullName($"Server.Spells.{m_CircleNames[i]}.{name}Spell");
-
-                if (t?.IsSubclassOf(typeof(SpecialMove)) == false)
-                {
-                    m_Params[0] = caster;
-                    m_Params[1] = scroll;
-
-                    try
-                    {
-                        return t.CreateInstance<Spell>(m_Params);
-                    }
-                    catch
-                    {
-                        // ignored
-                    }
-                }
             }
 
             return null;

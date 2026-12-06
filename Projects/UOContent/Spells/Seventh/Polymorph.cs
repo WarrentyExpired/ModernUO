@@ -65,21 +65,13 @@ namespace Server.Spells.Seventh
 
             if (!caster.CanBeginAction<PolymorphSpell>())
             {
-                if (Core.ML)
-                {
-                    EndPolymorph(caster);
-                }
-                else
-                {
-                    caster.SendLocalizedMessage(1005559); // This spell is already in effect.
-                }
-
+                caster.SendLocalizedMessage(1005559); // This spell is already in effect.
                 return false;
             }
 
             if (m_NewBody == 0)
             {
-                caster.SendGump(Core.SE ? new NewPolymorphGump(Scroll) : new PolymorphGump(Scroll));
+                caster.SendGump(new PolymorphGump(Scroll));
                 return false;
             }
 
@@ -104,15 +96,7 @@ namespace Server.Spells.Seventh
 
             if (!caster.CanBeginAction<PolymorphSpell>())
             {
-                if (Core.ML)
-                {
-                    EndPolymorph(caster);
-                }
-                else
-                {
-                    caster.SendLocalizedMessage(1005559); // This spell is already in effect.
-                }
-
+                caster.SendLocalizedMessage(1005559); // This spell is already in effect.
                 return;
             }
 
@@ -167,19 +151,12 @@ namespace Server.Spells.Seventh
                     BaseArmor.ValidateMobile(caster);
                     BaseClothing.ValidateMobile(caster);
 
-                    if (!Core.ML)
-                    {
-                        StopTimer(caster);
 
-                        var duration = Core.Expansion switch
-                        {
-                            Expansion.None => TimeSpan.FromSeconds(6 * caster.Skills.Magery.Value / 5.0),
-                            _              => TimeSpan.FromSeconds(Math.Max(caster.Skills.Magery.Value, 120))
-                        };
+                    StopTimer(caster);
 
-                        Timer.StartTimer(duration, () => EndPolymorph(caster), out var timerToken);
-                        _table[caster] = timerToken;
-                    }
+                    var duration = TimeSpan.FromSeconds(Math.Max(caster.Skills.Magery.Value, 120));
+                    Timer.StartTimer(duration, () => EndPolymorph(caster), out var timerToken);
+                    _table[caster] = timerToken;
                 }
             }
 

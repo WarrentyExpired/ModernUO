@@ -10,14 +10,6 @@ namespace Server.Items
         public BattleAxe() : base(0xF47) => Layer = Layer.TwoHanded;
 
         public override double DefaultWeight => 4.0;
-        public override WeaponAbility PrimaryAbility => WeaponAbility.BleedAttack;
-        public override WeaponAbility SecondaryAbility => WeaponAbility.ConcussionBlow;
-
-        public override int AosStrengthReq => 35;
-        public override int AosMinDamage => 15;
-        public override int AosMaxDamage => 17;
-        public override int AosSpeed => 31;
-        public override float MlSpeed => 3.50f;
 
         public override int OldStrengthReq => 40;
         public override int OldMinDamage => 6;

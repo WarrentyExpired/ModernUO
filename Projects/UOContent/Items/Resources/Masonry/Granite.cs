@@ -8,12 +8,12 @@ public abstract partial class BaseGranite : Item
     public BaseGranite(CraftResource resource) : base(0x1779)
     {
         Hue = CraftResources.GetHue(resource);
-        Stackable = Core.ML;
+        Stackable = true;
 
         _resource = resource;
     }
 
-    public override double DefaultWeight => Core.ML ? 1.0 : 10.0;
+    public override double DefaultWeight => 10.0;
 
     [SerializableField(0, fieldChanged: nameof(OnResourceChanged))]
     [SerializedCommandProperty(AccessLevel.GameMaster)]

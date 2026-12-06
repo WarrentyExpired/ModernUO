@@ -302,7 +302,7 @@ public partial class Cookies : Food
     [Constructible]
     public Cookies() : base(0x160b)
     {
-        Stackable = Core.ML;
+        Stackable = true;
         FillFactor = 4;
     }
 
@@ -427,7 +427,7 @@ public partial class Quiche : Food
     [Constructible]
     public Quiche() : base(0x1041)
     {
-        Stackable = Core.ML;
+        Stackable = true;
         FillFactor = 5;
     }
 

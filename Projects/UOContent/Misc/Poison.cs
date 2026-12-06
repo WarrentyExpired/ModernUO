@@ -3,8 +3,6 @@ using Server.Engines.Virtues;
 using Server.Items;
 using Server.Mobiles;
 using Server.Spells;
-using Server.Spells.Necromancy;
-using Server.Spells.Ninjitsu;
 
 namespace Server;
 
@@ -61,40 +59,22 @@ public class PoisonImpl : Poison
 
         protected override void OnTick()
         {
-            if ((Core.AOS && _poison.Level < 4 &&
-                 TransformationSpellHelper.UnderTransformation(_mobile, typeof(VampiricEmbraceSpell)) ||
-                 _poison.Level < 3 && OrangePetals.UnderEffect(_mobile) ||
-                 AnimalForm.UnderTransformation(_mobile, typeof(Unicorn))) && _mobile.CurePoison(_mobile))
+            if (_poison.Level < 3 && OrangePetals.UnderEffect(_mobile) && _mobile.CurePoison(_mobile))
             {
-                if (Core.SA)
-                {
-                    // * You feel yourself resisting the effects of the poison *
-                    _mobile.LocalOverheadMessage(MessageType.Emote, 0x3F, 1114441);
-                }
-                else
-                {
-                    _mobile.LocalOverheadMessage(
-                        MessageType.Emote,
-                        0x3F,
-                        true,
-                        "* You feel yourself resisting the effects of the poison *"
-                    );
-                }
 
-                if (Core.SA)
-                {
-                    // * ~1_NAME~ seems resistant to the poison *
-                    _mobile.NonlocalOverheadMessage(MessageType.Emote, 0x3F, 1114442, _mobile.Name);
-                }
-                else
-                {
-                    _mobile.LocalOverheadMessage(
-                        MessageType.Emote,
-                        0x3F,
-                        true,
-                        $"* {_mobile.Name} seems resistant to the poison *"
-                    );
-                }
+                _mobile.LocalOverheadMessage(
+                    MessageType.Emote,
+                    0x3F,
+                    true,
+                    "* You feel yourself resisting the effects of the poison *"
+                );
+
+                _mobile.LocalOverheadMessage(
+                    MessageType.Emote,
+                    0x3F,
+                    true,
+                    $"* {_mobile.Name} seems resistant to the poison *"
+                );
 
                 Stop();
                 return;
@@ -111,7 +91,7 @@ public class PoisonImpl : Poison
 
             int damage;
 
-            if (!Core.AOS && _lastDamage != 0 && Utility.RandomBool())
+            if (_lastDamage != 0 && Utility.RandomBool())
             {
                 damage = _lastDamage;
             }

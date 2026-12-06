@@ -381,7 +381,6 @@ namespace Server.Gumps
                     SkillName.Inscribe,
                     SkillName.Tailoring,
                     SkillName.Tinkering,
-                    SkillName.Imbuing
                 ]
             ),
             new(
@@ -396,17 +395,11 @@ namespace Server.Gumps
             new(
                 "Magical",
                 [
-                    SkillName.Chivalry,
                     SkillName.EvalInt,
                     SkillName.Magery,
                     SkillName.MagicResist,
                     SkillName.Meditation,
-                    SkillName.Necromancy,
                     SkillName.SpiritSpeak,
-                    SkillName.Ninjitsu,
-                    SkillName.Bushido,
-                    SkillName.Spellweaving,
-                    SkillName.Mysticism
                 ]
             ),
             new(
@@ -414,7 +407,6 @@ namespace Server.Gumps
                 [
                     SkillName.Camping,
                     SkillName.Fishing,
-                    SkillName.Focus,
                     SkillName.Healing,
                     SkillName.Herding,
                     SkillName.Lockpicking,
@@ -434,7 +426,6 @@ namespace Server.Gumps
                     SkillName.Swords,
                     SkillName.Tactics,
                     SkillName.Wrestling,
-                    SkillName.Throwing
                 ]
             ),
             new(

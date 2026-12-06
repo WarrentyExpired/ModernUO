@@ -883,7 +883,7 @@ public partial class ConditionTeleporter : Teleporter
             }
 
             if (GetFlag(ConditionFlag.DenyPackEthereals) &&
-                pack.FindItemByType(new[] { typeof(EtherealMount), typeof(BaseImprisonedMobile) }) != null)
+                pack.FindItemByType<EtherealMount>() != null)
             {
                 m.SendMessage("You must empty your backpack of ethereal mounts before proceeding.");
                 return false;

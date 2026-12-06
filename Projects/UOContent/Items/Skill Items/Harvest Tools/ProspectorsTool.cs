@@ -20,14 +20,6 @@ public partial class ProspectorsTool : BaseBashing, IUsesRemaining
 
     public override int LabelNumber => 1049065; // prospector's tool
 
-    public override WeaponAbility PrimaryAbility => WeaponAbility.CrushingBlow;
-    public override WeaponAbility SecondaryAbility => WeaponAbility.ShadowStrike;
-
-    public override int AosStrengthReq => 40;
-    public override int AosMinDamage => 13;
-    public override int AosMaxDamage => 15;
-    public override int AosSpeed => 33;
-
     public override int OldStrengthReq => 10;
     public override int OldMinDamage => 6;
     public override int OldMaxDamage => 8;

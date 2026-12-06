@@ -19,7 +19,7 @@ namespace Server.Multis
             Register(DecayLevel.IDOC, TimeSpan.FromHours(12), TimeSpan.FromHours(24));
         }
 
-        public static bool Enabled => Core.ML;
+        public static bool Enabled => false;
 
         public static void Register(DecayLevel level, TimeSpan min, TimeSpan max)
         {

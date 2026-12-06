@@ -1,5 +1,4 @@
 using ModernUO.Serialization;
-using Server.Engines.VeteranRewards;
 using Server.Gumps;
 using Server.Multis;
 
@@ -129,7 +128,7 @@ public class MonsterStatuetteInfo
 }
 
 [SerializationGenerator(0, false)]
-public partial class MonsterStatuette : Item, IRewardItem, IGumpToggleItem
+public partial class MonsterStatuette : Item, IGumpToggleItem
 {
     [InvalidateProperties]
     [SerializableField(1)]
@@ -200,13 +199,6 @@ public partial class MonsterStatuette : Item, IRewardItem, IGumpToggleItem
     public override void GetProperties(IPropertyList list)
     {
         base.GetProperties(list);
-
-        if (Core.ML && IsRewardItem)
-        {
-            _typeArgs[0] = _type;
-            list.Add(RewardSystem.GetRewardYearLabel(this, _typeArgs)); // X Year Veteran Reward
-        }
-
         if (_turnedOn)
         {
             list.Add(502695); // turned on

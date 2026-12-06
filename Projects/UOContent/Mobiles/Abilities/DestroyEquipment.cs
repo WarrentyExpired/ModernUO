@@ -1,5 +1,4 @@
-﻿using Server.Collections;
-using Server.Engines.Insurance;
+using Server.Collections;
 using Server.Items;
 
 namespace Server.Mobiles;
@@ -20,17 +19,6 @@ public class DestroyEquipment : MonsterAbilitySingleTarget
         {
             var item = defender.Items[i];
             if (item.Deleted || item.LootType is LootType.Blessed or LootType.Newbied || item.BlessedFor != null)
-            {
-                continue;
-            }
-
-            if (Insurance.Enabled && item.Insured)
-            {
-                continue;
-            }
-
-            // Late publish AOS, do not destroy equipment that mages use
-            if (item is IAosItem { Attributes.SpellChanneling: > 0 })
             {
                 continue;
             }

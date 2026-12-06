@@ -140,7 +140,7 @@ public partial class ParalyzeField : Item
 
     public override bool OnMoveOver(Mobile m)
     {
-        if (Visible && _caster != null && (!Core.AOS || m != _caster) &&
+        if (Visible && _caster != null &&
             SpellHelper.ValidIndirectTarget(_caster, m) && _caster.CanBeHarmful(m, false))
         {
             if (SpellHelper.CanRevealCaster(m))
@@ -152,22 +152,7 @@ public partial class ParalyzeField : Item
 
             double duration;
 
-            if (Core.AOS)
-            {
-                duration = Math.Max(
-                    2.0 + ((int)(_caster.Skills.EvalInt.Value / 10) - (int)(m.Skills.MagicResist.Value / 10)),
-                    0.0
-                );
-
-                if (!m.Player)
-                {
-                    duration *= 3.0;
-                }
-            }
-            else
-            {
-                duration = 7.0 + _caster.Skills.Magery.Value / 5;
-            }
+            duration = 7.0 + _caster.Skills.Magery.Value / 5;
 
             m.Paralyze(TimeSpan.FromSeconds(duration));
 

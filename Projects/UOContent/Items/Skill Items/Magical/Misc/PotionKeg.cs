@@ -51,14 +51,9 @@ public partial class PotionKeg : Item
             {
                 return 1041641;
             }
-
             return _type switch
             {
-                < PotionEffect.Nightsight or > PotionEffect.FlintsPungentBrew => 1041619,
-                PotionEffect.FlintsPungentBrew => 1113608,
-                >= PotionEffect.Parasitic => 1080069 + (int)_type - (int)PotionEffect.Parasitic,
-                PotionEffect.Invisibility => 1080071,
-                >= PotionEffect.Conflagration => 1072658 + (int)_type - (int)PotionEffect.Conflagration,
+                < PotionEffect.Nightsight or > PotionEffect.ExplosionGreater => 1041619,
                 _ => 1041620 + (int)_type
             };
         }
@@ -160,12 +155,6 @@ public partial class PotionKeg : Item
 
         if (_held == 0)
         {
-            if ((int)pot.PotionEffect >= (int)PotionEffect.Invisibility)
-            {
-                from.SendLocalizedMessage(502232); // The keg is not designed to hold that type of object.
-                return false;
-            }
-
             if (GiveBottle(from, toHold))
             {
                 _type = pot.PotionEffect;
@@ -255,13 +244,6 @@ public partial class PotionKeg : Item
             PotionEffect.ExplosionLesser       => new LesserExplosionPotion(),
             PotionEffect.Explosion             => new ExplosionPotion(),
             PotionEffect.ExplosionGreater      => new GreaterExplosionPotion(),
-            PotionEffect.Conflagration         => new ConflagrationPotion(),
-            PotionEffect.ConflagrationGreater  => new GreaterConflagrationPotion(),
-            PotionEffect.ConfusionBlast        => new ConfusionBlastPotion(),
-            PotionEffect.ConfusionBlastGreater => new GreaterConfusionBlastPotion(),
-            PotionEffect.Invisibility          => new InvisibilityPotion(),
-            PotionEffect.Parasitic             => new ParasiticPotion(),
-            PotionEffect.Darkglow              => new DarkglowPotion(),
             _                                  => new NightSightPotion()
         };
 
@@ -288,13 +270,6 @@ public partial class PotionKeg : Item
             _ when type == typeof(LesserExplosionPotion)       => PotionEffect.ExplosionLesser,
             _ when type == typeof(ExplosionPotion)             => PotionEffect.Explosion,
             _ when type == typeof(GreaterExplosionPotion)      => PotionEffect.ExplosionGreater,
-            _ when type == typeof(ConflagrationPotion)         => PotionEffect.Conflagration,
-            _ when type == typeof(GreaterConflagrationPotion)  => PotionEffect.ConflagrationGreater,
-            _ when type == typeof(ConfusionBlastPotion)        => PotionEffect.ConfusionBlast,
-            _ when type == typeof(GreaterConfusionBlastPotion) => PotionEffect.ConfusionBlastGreater,
-            _ when type == typeof(InvisibilityPotion)          => PotionEffect.Invisibility,
-            _ when type ==  typeof(ParasiticPotion)            => PotionEffect.Parasitic,
-            _ when type ==  typeof(DarkglowPotion)             => PotionEffect.Darkglow,
             _                                                  => PotionEffect.Nightsight
         };
 }

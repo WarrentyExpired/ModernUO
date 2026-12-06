@@ -54,7 +54,7 @@ public class ThiefAI : BaseAI
                 _toDisarm = combatant.FindItemOnLayer(Layer.OneHanded) ?? combatant.FindItemOnLayer(Layer.TwoHanded);
             }
 
-            if (!Core.AOS && !Mobile.DisarmReady && Mobile.Skills.Wrestling.Value >= 80.0 &&
+            if (!Mobile.DisarmReady && Mobile.Skills.Wrestling.Value >= 80.0 &&
                 Mobile.Skills.ArmsLore.Value >= 80.0 && _toDisarm != null)
             {
                 Fists.DisarmRequest(Mobile);

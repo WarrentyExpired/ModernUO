@@ -45,21 +45,11 @@ public partial class Rikktor : BaseChampion
 
     public override ChampionSkullType SkullType => ChampionSkullType.Power;
 
-    public override Type[] UniqueList => new[] { typeof(CrownOfTalKeesh) };
+    public override Type[] UniqueList => [];
 
-    public override Type[] SharedList => new[]
-    {
-        typeof(TheMostKnowledgePerson),
-        typeof(BraveKnightOfTheBritannia),
-        typeof(LieutenantOfTheBritannianRoyalGuard)
-    };
+    public override Type[] SharedList => [];
 
-    public override Type[] DecorativeList => new[]
-    {
-        typeof(LavaTile),
-        typeof(MonsterStatuette),
-        typeof(MonsterStatuette)
-    };
+    public override Type[] DecorativeList => [];
 
     public override MonsterStatuetteType[] StatueTypes => new[]
     {

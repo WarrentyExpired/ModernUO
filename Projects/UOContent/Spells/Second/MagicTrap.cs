@@ -35,7 +35,7 @@ namespace Server.Spells.Second
                 SpellHelper.Turn(Caster, item);
 
                 cont.TrapType = TrapType.MagicTrap;
-                cont.TrapPower = Core.AOS ? Utility.RandomMinMax(10, 50) : 1;
+                cont.TrapPower = 1;
                 cont.TrapLevel = 0;
 
                 var loc = item.GetWorldLocation();

@@ -9,7 +9,7 @@ namespace Server.Spells.Fifth
             "Mind Blast",
             "Por Corp Wis",
             218,
-            Core.AOS ? 9002 : 9032,
+            9032,
             Reagent.BlackPearl,
             Reagent.MandrakeRoot,
             Reagent.Nightshade,
@@ -18,38 +18,15 @@ namespace Server.Spells.Fifth
 
         public MindBlastSpell(Mobile caster, Item scroll = null) : base(caster, scroll, _info)
         {
-            if (Core.AOS)
-            {
-                _info.LeftHandEffect = _info.RightHandEffect = 9002;
-            }
         }
 
         public override SpellCircle Circle => SpellCircle.Fifth;
 
-        public override bool DelayedDamage => !Core.AOS;
+        public override bool DelayedDamage => true;
 
         public void Target(Mobile m)
         {
-            if (Core.AOS)
-            {
-                if (Caster.CanBeHarmful(m) && CheckSequence())
-                {
-                    Mobile from = Caster, target = m;
-
-                    SpellHelper.Turn(from, target);
-
-                    SpellHelper.CheckReflect((int)Circle, ref from, ref target);
-
-                    var damage = Math.Min((int)((Caster.Skills.Magery.Value + Caster.Int) / 5), 60);
-
-                    Timer.StartTimer(TimeSpan.FromSeconds(1.0), () =>
-                        {
-                            AosDelay_Callback(Caster, target, m, damage);
-                        }
-                    );
-                }
-            }
-            else if (CheckHSequence(m))
+            if (CheckHSequence(m))
             {
                 Mobile from = Caster, target = m;
 
@@ -91,7 +68,7 @@ namespace Server.Spells.Fifth
                     lowestStat = 150;
                 }
 
-                var damage = Math.Min(GetDamageScalar(m) * (highestStat - lowestStat) / 2, 45); // Many users prefer 3 or 4
+                var damage = Math.Min(GetDamageScalar(m) * (highestStat - lowestStat) / 2, 45);
 
                 if (CheckResisted(target))
                 {
@@ -111,17 +88,6 @@ namespace Server.Spells.Fifth
         public override void OnCast()
         {
             Caster.Target = new SpellTarget<Mobile>(this, TargetFlags.Harmful);
-        }
-
-        private void AosDelay_Callback(Mobile caster, Mobile target, Mobile defender, int damage)
-        {
-            if (caster.HarmfulCheck(defender))
-            {
-                SpellHelper.Damage(this, target, Utility.RandomMinMax(damage, damage + 4), 0, 0, 100, 0, 0);
-
-                target.FixedParticles(0x374A, 10, 15, 5038, 1181, 2, EffectLayer.Head);
-                target.PlaySound(0x213);
-            }
         }
 
         public override double GetSlayerDamageScalar(Mobile target) => 1.0;

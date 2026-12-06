@@ -11,7 +11,7 @@ public partial class Dough : Item, IT2ACombinable
     [Constructible]
     public Dough() : base(0x103d)
     {
-        Stackable = Core.ML;
+        Stackable = true;
     }
 
     public override double DefaultWeight => 1.0;
@@ -81,7 +81,7 @@ public partial class SweetDough : Item, IT2ACombinable
     [Constructible]
     public SweetDough() : base(0x103d)
     {
-        Stackable = Core.ML;
+        Stackable = true;
         Hue = 150;
     }
 

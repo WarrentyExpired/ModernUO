@@ -64,11 +64,6 @@ namespace Server.Mobiles
                 PackItem(new PlagueBeastGland());
             }
 
-            if (Core.ML && Utility.RandomDouble() < 0.33)
-            {
-                PackItem(Seed.RandomPeculiarSeed(4));
-            }
-
             _totalDevoured = 0;
             _devourGoal = Utility.RandomMinMax(15, 25); // How many corpses must be devoured before a metal chest is awarded
         }
@@ -193,7 +188,7 @@ namespace Server.Mobiles
                 maxhits = (int)(maxhits * Paragon.HitsBuff);
             }
 
-            if (hp < 1000 && !Core.AOS)
+            if (hp < 1000)
             {
                 hp = hp * 100 / 60;
             }

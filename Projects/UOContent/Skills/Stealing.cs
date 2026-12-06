@@ -10,7 +10,6 @@ using Server.Mobiles;
 using Server.Network;
 using Server.Spells;
 using Server.Spells.Fifth;
-using Server.Spells.Ninjitsu;
 using Server.Spells.Seventh;
 using Server.Targeting;
 
@@ -28,9 +27,9 @@ public static class Stealing
 
     public static void Configure()
     {
-        ClassicMode = ServerConfiguration.GetSetting("stealing.classicMode", !Core.AOS);
-        SuspendOnMurder = ServerConfiguration.GetSetting("stealing.suspendOnMurder", !Core.AOS);
-        CanStealContainers = ServerConfiguration.GetSetting("stealing.canStealContainers", !Core.AOS);
+        ClassicMode = ServerConfiguration.GetSetting("stealing.classicMode", true);
+        SuspendOnMurder = ServerConfiguration.GetSetting("stealing.suspendOnMurder", true);
+        CanStealContainers = ServerConfiguration.GetSetting("stealing.canStealContainers", true);
         MaxWeightToSteal = ServerConfiguration.GetSetting("stealing.maxWeightToSteal", 10);
     }
 
@@ -165,10 +164,6 @@ public static class Stealing
                 else if (TransformationSpellHelper.UnderTransformation(_thief))
                 {
                     _thief.SendLocalizedMessage(1061622); // You cannot steal the sigil while in that form.
-                }
-                else if (AnimalForm.UnderTransformation(_thief))
-                {
-                    _thief.SendLocalizedMessage(1063222); // You cannot steal the sigil while mimicking an animal.
                 }
                 else if (pl.IsLeaving)
                 {

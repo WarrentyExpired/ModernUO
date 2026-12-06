@@ -34,31 +34,13 @@ namespace Server.Spells.Fifth
             }
             else if (SpellHelper.CheckTown(p, Caster) && CheckSequence())
             {
-                var duration = TimeSpan.FromSeconds(Core.AOS ? 120 : Utility.Random(80, 40));
+                var duration = TimeSpan.FromSeconds(Utility.Random(80, 40));
                 BaseCreature.Summon(new BladeSpirits(), false, Caster, new Point3D(p), 0x212, duration);
             }
         }
 
-        public override TimeSpan GetCastDelay()
-        {
-            var scalar = Core.Expansion switch
-            {
-                >= Expansion.SE  => 3,
-                >= Expansion.AOS => 5,
-                _                => 4
-            };
+        public override TimeSpan GetCastDelay() => base.GetCastDelay() * 4;
 
-            var delay = base.GetCastDelay() * scalar;
-
-            // SA made everything 0.25s slower, but that is applied after the scalar
-            // So remove 0.25 * scalar to compensate
-            if (Core.SA)
-            {
-                delay -= TimeSpan.FromSeconds(0.25 * scalar);
-            }
-
-            return delay;
-        }
 
         public override bool CheckCast()
         {
@@ -67,7 +49,7 @@ namespace Server.Spells.Fifth
                 return false;
             }
 
-            if (Caster.Followers + (Core.SE ? 2 : 1) > Caster.FollowersMax)
+            if (Caster.Followers + 2 > Caster.FollowersMax)
             {
                 Caster.SendLocalizedMessage(1049645); // You have too many followers to summon that creature.
                 return false;

@@ -24,7 +24,7 @@ public partial class Seed : Item
     [Constructible]
     public Seed(PlantType plantType, PlantHue plantHue, bool showType = false) : base(0xDCF)
     {
-        Stackable = Core.SA;
+        Stackable = true;
 
         _plantType = plantType;
         _plantHue = plantHue;

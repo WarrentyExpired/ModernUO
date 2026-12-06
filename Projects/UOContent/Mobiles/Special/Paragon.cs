@@ -18,18 +18,6 @@ public static class Paragon
 
     public static Type[] Artifacts =
     {
-        typeof(GoldBricks), typeof(PhillipsWoodenSteed),
-        typeof(AlchemistsBauble), typeof(ArcticDeathDealer),
-        typeof(BlazeOfDeath), typeof(BowOfTheJukaKing),
-        typeof(BurglarsBandana), typeof(CavortingClub),
-        typeof(EnchantedTitanLegBone), typeof(GwennosHarp),
-        typeof(IolosLute), typeof(LunaLance),
-        typeof(NightsKiss), typeof(NoxRangersHeavyCrossbow),
-        typeof(OrcishVisage), typeof(PolarBearMask),
-        typeof(ShieldOfInvulnerability), typeof(StaffOfPower),
-        typeof(VioletCourage), typeof(HeartOfTheLion),
-        typeof(WrathOfTheDryad), typeof(PixieSwatter),
-        typeof(GlovesOfThePugilist)
     };
 
     public static int Hue = 0x501; // Paragon hue
@@ -162,72 +150,17 @@ public static class Paragon
         }
     }
 
-    public static bool CheckConvert(BaseCreature bc) => CheckConvert(bc, bc.Location, bc.Map);
+    public static bool CheckConvert(BaseCreature bc) => false;
 
-    public static bool CheckConvert(BaseCreature bc, Point3D location, Map m)
-    {
-        if (!Core.AOS)
-        {
-            return false;
-        }
-
-        if (Array.IndexOf(Maps, m) == -1)
-        {
-            return false;
-        }
-
-        if (bc is BaseChampion or Harrower or BaseVendor or BaseEscortable or Clone || bc.IsParagon)
-        {
-            return false;
-        }
-
-        var fame = bc.Fame;
-
-        if (fame > 32000)
-        {
-            fame = 32000;
-        }
-
-        var chance = 1 / Math.Round(20.0 - fame / 3200.0);
-
-        return chance > Utility.RandomDouble();
-    }
+    public static bool CheckConvert(BaseCreature bc, Point3D location, Map m) => false;
 
     public static bool CheckArtifactChance(Mobile m, BaseCreature bc)
     {
-        if (!Core.AOS)
-        {
-            return false;
-        }
-
-        double fame = bc.Fame;
-
-        if (fame > 32000)
-        {
-            fame = 32000;
-        }
-
-        var chance =
-            1 / (Math.Max(10, 100 * (0.83 - Math.Round(Math.Log(Math.Round(fame / 6000, 3) + 0.001, 10), 3))) *
-                (100 - Math.Sqrt(m.Luck)) / 100.0);
-
-        return chance > Utility.RandomDouble();
+        return false;
     }
 
     public static void GiveArtifactTo(Mobile m)
     {
-        var item = Artifacts.RandomElement().CreateInstance<Item>();
-
-        if (m.AddToBackpack(item))
-        {
-            m.SendMessage("As a reward for slaying the mighty paragon, an artifact has been placed in your backpack.");
-        }
-        else
-        {
-            m.SendMessage(
-                "As your backpack is full, your reward for destroying the legendary paragon has been placed at your feet."
-            );
-        }
     }
 
     private class ParagonStamRegen : Timer

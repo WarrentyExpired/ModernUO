@@ -35,20 +35,12 @@ namespace Server.Spells.Seventh
 
                 if (map != null)
                 {
-                    var pvp = false;
                     using var pool = PooledRefQueue<Mobile>.Create();
                     foreach (var m in map.GetMobilesInRange(loc, 2))
                     {
-                        if (Core.AOS && (m == Caster || !Caster.InLOS(m)) ||
-                            !SpellHelper.ValidIndirectTarget(Caster, m) ||
-                            !Caster.CanBeHarmful(m, false))
+                        if (!SpellHelper.ValidIndirectTarget(Caster, m) || !Caster.CanBeHarmful(m, false))
                         {
                             continue;
-                        }
-
-                        if (m.Player)
-                        {
-                            pvp = true;
                         }
 
                         pool.Enqueue(m);
@@ -56,17 +48,10 @@ namespace Server.Spells.Seventh
 
                     if (pool.Count > 0)
                     {
-                        double damage = Core.AOS
-                            ? GetNewAosDamage(51, 1, 5, pvp)
-                            : Utility.Random(27, 22);
+                        double damage = Utility.Random(27, 22);
 
                         if (pool.Count > 2)
                         {
-                            if (Core.AOS)
-                            {
-                                damage *= 2;
-                            }
-
                             damage /= pool.Count;
                         }
 
@@ -75,7 +60,7 @@ namespace Server.Spells.Seventh
                             var toDeal = damage;
                             var m = pool.Dequeue();
 
-                            if (!Core.AOS && CheckResisted(m))
+                            if (CheckResisted(m))
                             {
                                 toDeal *= 0.5;
 

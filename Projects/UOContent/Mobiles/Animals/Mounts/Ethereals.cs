@@ -1,14 +1,13 @@
 using ModernUO.Serialization;
 using System;
 using System.Runtime.CompilerServices;
-using Server.Engines.VeteranRewards;
 using Server.Multis;
 using Server.Spells;
 
 namespace Server.Mobiles
 {
     [SerializationGenerator(4, false)]
-    public partial class EtherealMount : Item, IMount, IMountItem, IRewardItem
+    public partial class EtherealMount : Item, IMount, IMountItem
     {
         [SerializableField(0)]
         [SaveFlag(nameof(ShouldSerializeIsDonationItem))]
@@ -138,17 +137,6 @@ namespace Server.Mobiles
         public override void GetProperties(IPropertyList list)
         {
             base.GetProperties(list);
-
-            if (_isDonationItem)
-            {
-                list.Add("Donation Ethereal");
-                list.Add("7.5 sec slower cast time if not a 9mo. Veteran");
-            }
-
-            if (Core.ML && IsRewardItem)
-            {
-                list.Add(RewardSystem.GetRewardYearLabel(this, Array.Empty<object>())); // X Year Veteran Reward
-            }
         }
 
         public void RemoveFollowers()
@@ -175,7 +163,7 @@ namespace Server.Mobiles
                 return false;
             }
 
-            if (IsRewardItem && !RewardSystem.CheckIsUsableBy(from, this) || !BaseMount.CheckMountAllowed(from))
+            if (!BaseMount.CheckMountAllowed(from))
             {
                 return false;
             }
@@ -332,10 +320,7 @@ namespace Server.Mobiles
 
             public override double CastDelayFastScalar => 0;
 
-            public override TimeSpan CastDelayBase => TimeSpan.FromSeconds(
-                m_Mount.IsDonationItem && RewardSystem.GetRewardLevel(m_Rider) < 3 ? 7.5 + (Core.AOS ? 3.0 : 2.0) :
-                Core.AOS ? 3.0 : 2.0
-            );
+            public override TimeSpan CastDelayBase => TimeSpan.FromSeconds(2.0);
 
             public override TimeSpan GetCastRecovery() => TimeSpan.Zero;
 

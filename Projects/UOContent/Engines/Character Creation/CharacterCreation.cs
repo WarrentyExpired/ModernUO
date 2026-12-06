@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using ModernUO.CodeGeneratedEvents;
 using Server.Accounting;
 using Server.Items;
@@ -16,7 +15,6 @@ public static partial class CharacterCreation
 {
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(CharacterCreation));
 
-    // Allowed skills that are not race or era specific
     private static readonly HashSet<SkillName> _allowedStartingSkills =
     [
         SkillName.Alchemy,
@@ -28,23 +26,19 @@ public static partial class CharacterCreation
         SkillName.Begging,
         SkillName.Blacksmith,
         SkillName.Fletching,
-        SkillName.Bushido,
         SkillName.Camping,
         SkillName.Carpentry,
         SkillName.Cartography,
-        SkillName.Chivalry,
         SkillName.Cooking,
         SkillName.DetectHidden,
         SkillName.Discordance,
         SkillName.EvalInt,
         SkillName.Fencing,
         SkillName.Fishing,
-        SkillName.Focus,
         SkillName.Forensics,
         SkillName.Healing,
         SkillName.Herding,
         SkillName.Hiding,
-        SkillName.Imbuing,
         SkillName.Inscribe,
         SkillName.ItemID,
         SkillName.Lockpicking,
@@ -54,9 +48,6 @@ public static partial class CharacterCreation
         SkillName.Meditation,
         SkillName.Mining,
         SkillName.Musicianship,
-        SkillName.Mysticism,
-        SkillName.Necromancy,
-        SkillName.Ninjitsu,
         SkillName.Parry,
         SkillName.Peacemaking,
         SkillName.Poisoning,
@@ -69,14 +60,11 @@ public static partial class CharacterCreation
         SkillName.Tactics,
         SkillName.Tailoring,
         SkillName.TasteID,
-        SkillName.Throwing,
         SkillName.Tinkering,
         SkillName.Tracking,
         SkillName.Veterinary,
         SkillName.Wrestling
     ];
-
-    private static readonly TimeSpan BadStartMessageDelay = TimeSpan.FromSeconds(3.5);
 
     public static readonly CityInfo[] OldHavenStartingCities =
     [
@@ -109,18 +97,6 @@ public static partial class CharacterCreation
         new("Vesper", "The Ironwood Inn", 1075080, 2771, 976, 0, Map.Trammel),
     ];
 
-    public static readonly CityInfo[] NewHavenStartingCities =
-    [
-        new("New Haven", "The Bountiful Harvest Inn", 1150168, 3503, 2574, 14, Map.Trammel),
-        new("Britain", "The Wayfarer's Inn", 1075074, 1602, 1591, 20, Map.Trammel)
-        // Magincia removed because it burned down.
-    ];
-
-    public static readonly CityInfo[] StartingCitiesSA =
-    [
-        new("Royal City", "Royal City Inn", 1150169, 738, 3486, -19, Map.TerMur)
-    ];
-
     private static CityInfo[] _availableStartingCities;
 
     public static CityInfo[] GetStartingCities() =>
@@ -128,24 +104,11 @@ public static partial class CharacterCreation
 
     private static CityInfo[] ConstructAvailableStartingCities()
     {
-        var pre6000ClientSupport = TileMatrix.Pre6000ClientSupport;
         var availableMaps = ExpansionInfo.CoreExpansion.MapSelectionFlags;
-        var trammelAvailable = availableMaps.Includes(MapSelectionFlags.Trammel);
-        var terMerAvailable = availableMaps.Includes(MapSelectionFlags.TerMur);
 
-        if (trammelAvailable)
+        if (availableMaps.Includes(MapSelectionFlags.Trammel))
         {
-            if (pre6000ClientSupport)
-            {
-                return [..OldHavenStartingCities, ..TrammelStartingCities];
-            }
-
-            if (terMerAvailable)
-            {
-                return [..NewHavenStartingCities, ..TrammelStartingCities, ..StartingCitiesSA];
-            }
-
-            return [..NewHavenStartingCities, ..TrammelStartingCities];
+            return [..OldHavenStartingCities, ..TrammelStartingCities];
         }
 
         if (availableMaps.Includes(MapSelectionFlags.Felucca))
@@ -225,9 +188,7 @@ public static partial class CharacterCreation
         newChar.AccessLevel = args.Account.AccessLevel;
         newChar.Female = args.Female;
 
-        var race = newChar.AccessLevel == AccessLevel.Player && Core.Expansion >= args.Race.RequiredExpansion
-            ? args.Race
-            : Race.DefaultRace;
+        var race = Race.Human;
 
         newChar.Race = race;
         newChar.Hue = race.ClipSkinHue(args.Hue & 0x3FFF) | 0x8000;
@@ -318,84 +279,6 @@ public static partial class CharacterCreation
             }
         }
 
-        if (Core.SA)
-        {
-            return args.City;
-        }
-
-        var flags = args.State?.Flags ?? ClientFlags.None;
-        if (ProfessionInfo.GetProfession(args.Profession, out var profession))
-        {
-            switch (profession.Name.ToLowerInvariant())
-            {
-                case "necromancer":
-                    {
-                        if ((flags & ClientFlags.Malas) != 0 && availableMaps.Includes(MapSelectionFlags.Malas))
-                        {
-                            return new CityInfo("Umbra", "Mardoth's Tower", 2114, 1301, -50, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Age-Of-Shadows* game
-                         * installation and cannot be transported to Malas.
-                         * You will not be able to take your new player quest in Malas
-                         * without an AOS client.  You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1062205));
-                        return GetStartingCities()[0];
-                    }
-                case "paladin":
-                    {
-                        return GetStartingCities()[0];
-                    }
-                case "samurai":
-                    {
-                        var haotisAndTokunoAccessible =
-                            (flags & ClientFlags.Tokuno) == ClientFlags.Tokuno &&
-                            (flags & ClientFlags.Malas) == ClientFlags.Malas &&
-                            availableMaps.Includes(MapSelectionFlags.Malas | MapSelectionFlags.Tokuno);
-
-                        if (haotisAndTokunoAccessible)
-                        {
-                            return new CityInfo("Samurai DE", "Haoti's Grounds", 368, 780, -1, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Samurai-Empire* game
-                         * installation and cannot be transported to Tokuno.
-                         * You will not be able to take your new player quest in Tokuno
-                         * without an SE client. You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1063487));
-                        return GetStartingCities()[0];
-                    }
-                case "ninja":
-                    {
-                        var enimosAndTokunoAccessible =
-                            (flags & ClientFlags.Tokuno) == ClientFlags.Tokuno &&
-                            (flags & ClientFlags.Malas) == ClientFlags.Malas &&
-                            availableMaps.Includes(MapSelectionFlags.Malas | MapSelectionFlags.Tokuno);
-
-                        if (enimosAndTokunoAccessible)
-                        {
-                            return new CityInfo("Ninja DE", "Enimo's Residence", 414, 823, -1, Map.Malas);
-                        }
-
-                        /*
-                         * Unfortunately you are playing on a *NON-Samurai-Empire* game
-                         * installation and cannot be transported to Tokuno.
-                         * You will not be able to take your new player quest in Tokuno
-                         * without an SE client. You are now being taken to the city of
-                         * Haven on the Trammel facet.
-                         */
-                        Timer.StartTimer(BadStartMessageDelay, () => m.SendLocalizedMessage(1063487));
-                        return GetStartingCities()[0];
-                    }
-            }
-        }
-
         return args.City;
     }
 
@@ -429,60 +312,8 @@ public static partial class CharacterCreation
         m.Name = name;
     }
 
-    private static bool ValidateSkills(int raceFlag, (SkillName, byte)[] skills)
-    {
-        var total = 0;
-
-        for (var i = 0; i < skills.Length; ++i)
-        {
-            var (name, value) = skills[i];
-
-            if (value > 50 || !_allowedStartingSkills.Contains(name))
-            {
-                return false;
-            }
-
-            /**
-             * Note: Change to Alchemy @ 0 skill if something invalid is chosen.
-             * To avoid this, modify the client to only show the skills allowed by your shard.
-             */
-            switch (name)
-            {
-                case SkillName.Necromancy or SkillName.Chivalry or SkillName.Focus when !Core.AOS:
-                case SkillName.Ninjitsu or SkillName.Bushido when !Core.SE:
-                case SkillName.Throwing or SkillName.Imbuing when !Core.SA:
-                case SkillName.Archery when raceFlag == Race.AllowGargoylesOnly:
-                case SkillName.Throwing when raceFlag != Race.AllowGargoylesOnly:
-                    {
-                        skills[i] = default;
-                        break;
-                    }
-            }
-
-            total += value;
-
-            // Do not allow a skill to be listed twice
-            for (var j = i + 1; j < skills.Length; ++j)
-            {
-                var (nameCheck, valueCheck) = skills[j];
-
-                if (valueCheck > 0 && nameCheck == name)
-                {
-                    return false;
-                }
-            }
-        }
-
-        return total is 100 or 120;
-    }
-
     private static void SetSkills(Mobile m, (SkillName, byte)[] skills)
     {
-        if (!ValidateSkills(m.Race.RaceFlag, skills))
-        {
-            return;
-        }
-
         for (var i = 0; i < skills.Length; ++i)
         {
             var (name, value) = skills[i];
@@ -503,218 +334,26 @@ public static partial class CharacterCreation
 
     private static void GiveProfessionItems(Mobile m, ProfessionInfo profession, int shirtHue, int pantsHue)
     {
-        var elf = m.Race == Race.Elf;
-        var gargoyle = m.Race == Race.Gargoyle;
-
         switch (profession?.Name.ToLowerInvariant())
         {
-            case "necromancer":
-                {
-                    Container regs = new BagOfNecroReagents { LootType = LootType.Regular };
-
-                    if (!Core.AOS)
-                    {
-                        foreach (var item in regs.Items)
-                        {
-                            item.LootType = LootType.Newbied;
-                        }
-                    }
-
-                    m.PackItem(regs);
-
-                    EquipItem(m, new BoneHelm());
-
-                    if (elf)
-                    {
-                        EquipItem(m, new ElvenMachete());
-                        EquipItem(m, NecroHue(new LeafChest()));
-                        EquipItem(m, NecroHue(new LeafArms()));
-                        EquipItem(m, NecroHue(new LeafGloves()));
-                        EquipItem(m, NecroHue(new LeafGorget()));
-                        EquipItem(m, NecroHue(new LeafLegs()));
-                        EquipItem(m, new ElvenBoots());
-                    }
-                    else if (gargoyle)
-                    {
-                        EquipItem(m, new GlassSword());
-                        EquipItem(m, NecroHue(m.Female ? new GargishLeatherChestType2() : new GargishLeatherChestType1()));
-                        EquipItem(m, NecroHue(m.Female ? new GargishLeatherArmsType2() : new GargishLeatherArmsType1()));
-                        EquipItem(m, NecroHue(m.Female ? new GargishLeatherKiltType2() : new GargishLeatherKiltType1()));
-                        EquipItem(m, NecroHue(m.Female ? new GargishLeatherLegsType2() : new GargishLeatherLegsType1()));
-                    }
-                    else
-                    {
-                        EquipItem(m, new BoneHarvester());
-                        EquipItem(m, NecroHue(new LeatherChest()));
-                        EquipItem(m, NecroHue(new LeatherArms()));
-                        EquipItem(m, NecroHue(new LeatherGloves()));
-                        EquipItem(m, NecroHue(new LeatherGorget()));
-                        EquipItem(m, NecroHue(new LeatherLegs()));
-                        EquipItem(m, NecroHue(new Skirt()));
-                        EquipItem(m, new Sandals(0x8FD));
-                    }
-
-                    // animate dead, evil omen, pain spike, summon familiar, wraith form
-                    m.PackItem(new NecromancerSpellbook(0x8981ul));
-                    return;
-                }
-            case "paladin":
-                {
-                    if (elf)
-                    {
-                        EquipItem(m, new ElvenMachete());
-                        EquipItem(m, new WingedHelm());
-                        EquipItem(m, new LeafGorget());
-                        EquipItem(m, new LeafArms());
-                        EquipItem(m, new LeafChest());
-                        EquipItem(m, new LeafLegs());
-                        EquipItem(m, new LeafGloves());
-                        EquipItem(m, new ElvenBoots()); // Verify hue
-                    }
-                    else if (gargoyle)
-                    {
-                        EquipItem(m, new GlassSword());
-                        EquipItem(m, m.Female ? new GargishStoneChestType2() : new GargishStoneChestType1());
-                        EquipItem(m, m.Female ? new GargishStoneArmsType2() : new GargishStoneArmsType1());
-                        EquipItem(m, m.Female ? new GargishStoneKiltType2() : new GargishStoneKiltType1());
-                        EquipItem(m, m.Female ? new GargishStoneLegsType2() : new GargishStoneLegsType1());
-                    }
-                    else
-                    {
-                        EquipItem(m, new Broadsword());
-                        EquipItem(m, new Helmet());
-                        EquipItem(m, new PlateGorget());
-                        EquipItem(m, new RingmailArms());
-                        EquipItem(m, new RingmailChest());
-                        EquipItem(m, new RingmailLegs());
-                        EquipItem(m, new RingmailGloves());
-                        EquipItem(m, new ThighBoots(0x748));
-                        EquipItem(m, new Cloak(0xCF));
-                        EquipItem(m, new BodySash(0xCF));
-                    }
-
-                    m.PackItem(new BookOfChivalry());
-                    return;
-                }
-            case "samurai":
-                {
-                    if (elf)
-                    {
-                        EquipItem(m, new RavenHelm());
-                        EquipItem(m, new HakamaShita(0x2C3));
-                        EquipItem(m, new Hakama(0x2C3));
-                        EquipItem(m, new SamuraiTabi(0x2C3));
-                        EquipItem(m, new TattsukeHakama(0x22D));
-                        EquipItem(m, new Bokuto());
-                    }
-                    else if (gargoyle)
-                    {
-                        EquipItem(m, new GargishTalwar());
-                        EquipItem(m, m.Female ? new GargishLeatherChestType2() : new GargishLeatherChestType1());
-                        EquipItem(m, m.Female ? new GargishLeatherArmsType2() : new GargishLeatherArmsType1());
-                        EquipItem(m, m.Female ? new GargishLeatherKiltType2() : new GargishLeatherKiltType1());
-                        EquipItem(m, m.Female ? new GargishLeatherLegsType2() : new GargishLeatherLegsType1());
-                    }
-                    else
-                    {
-                        EquipItem(m, new LeatherJingasa());
-                        EquipItem(m, new HakamaShita(0x2C3));
-                        EquipItem(m, new Hakama(0x2C3));
-                        EquipItem(m, new SamuraiTabi(0x2C3));
-                        EquipItem(m, new TattsukeHakama(0x22D));
-                        EquipItem(m, new Bokuto());
-                    }
-
-                    m.PackItem(new Scissors());
-                    m.PackItem(new Bandage(50));
-                    m.PackItem(new BookOfBushido());
-
-                    return;
-                }
-            case "ninja":
-                {
-                    ReadOnlySpan<int> hues = [0x1A8, 0xEC, 0x99, 0x90, 0xB5, 0x336, 0x89];
-                    // TODO: Verify that's ALL the hues for that above.
-
-                    if (elf)
-                    {
-                        EquipItem(m, new AssassinSpike());
-                        EquipItem(m, new TattsukeHakama(hues.RandomElement()));
-                        EquipItem(m, new HakamaShita(0x2C3));
-                        EquipItem(m, new NinjaTabi(0x2C3));
-                        EquipItem(m, new Kasa());
-                    }
-                    else if (gargoyle)
-                    {
-                        EquipItem(m, new DualPointedSpear());
-                        EquipItem(m, m.Female ? new GargishLeatherChestType2() : new GargishLeatherChestType1());
-                        EquipItem(m, m.Female ? new GargishLeatherArmsType2() : new GargishLeatherArmsType1());
-                        EquipItem(m, m.Female ? new GargishLeatherKiltType2() : new GargishLeatherKiltType1());
-                        EquipItem(m, m.Female ? new GargishLeatherLegsType2() : new GargishLeatherLegsType1());
-                    }
-                    else
-                    {
-                        EquipItem(m, new Tekagi());
-                        EquipItem(m, new TattsukeHakama(hues.RandomElement()));
-                        EquipItem(m, new HakamaShita(0x2C3));
-                        EquipItem(m, new NinjaTabi(0x2C3));
-                        EquipItem(m, new Kasa());
-                    }
-
-                    m.PackItem(new SmokeBomb());
-                    m.PackItem(new SmokeBomb());
-                    m.PackItem(new SmokeBomb());
-                    m.PackItem(new SmokeBomb());
-                    m.PackItem(new SmokeBomb());
-                    m.PackItem(new BookOfNinjitsu());
-
-                    return;
-                }
             case "swordsman":
             case "fencer":
             case "warrior":
             case "mace fighter":
                 {
-                    if (elf)
-                    {
-                        EquipItem(m, new Circlet());
-                        EquipItem(m, new HideGorget());
-                        EquipItem(m, new HideChest());
-                        EquipItem(m, new HidePauldrons());
-                        EquipItem(m, new HideGloves());
-                        EquipItem(m, new HidePants());
-                        EquipItem(m, new ElvenBoots());
-                    }
-                    else if (gargoyle)
-                    {
-                        EquipItem(m, m.Female ? new GargishLeatherChestType2() : new GargishLeatherChestType1());
-                        EquipItem(m, m.Female ? new GargishLeatherArmsType2() : new GargishLeatherArmsType1());
-                        EquipItem(m, m.Female ? new GargishLeatherKiltType2() : new GargishLeatherKiltType1());
-                        EquipItem(m, m.Female ? new GargishLeatherLegsType2() : new GargishLeatherLegsType1());
-                    }
-                    else
-                    {
-                        EquipItem(m, new Bascinet());
-                        EquipItem(m, new StuddedGorget());
-                        EquipItem(m, new StuddedChest());
-                        EquipItem(m, new StuddedArms());
-                        EquipItem(m, new StuddedGloves());
-                        EquipItem(m, new StuddedLegs());
-                        EquipItem(m, new ThighBoots());
-                    }
+                    EquipItem(m, new Bascinet());
+                    EquipItem(m, new StuddedGorget());
+                    EquipItem(m, new StuddedChest());
+                    EquipItem(m, new StuddedArms());
+                    EquipItem(m, new StuddedGloves());
+                    EquipItem(m, new StuddedLegs());
+                    EquipItem(m, new ThighBoots());
                     break;
                 }
         }
 
         m.AddShirt(shirtHue);
         m.AddPants(pantsHue);
-        m.AddShoes();
-
-        // All elves get a wild staff
-        if (elf)
-        {
-            EquipItem(m, new WildStaff());
-        }
     }
 
     private static void EquipItem(Mobile m, Item item, bool mustEquip = false)
@@ -724,7 +363,7 @@ public static partial class CharacterCreation
             return;
         }
 
-        if (!Core.AOS && item.LootType == LootType.Regular)
+        if (item.LootType == LootType.Regular)
         {
             item.LootType = LootType.Newbied;
         }
@@ -748,7 +387,7 @@ public static partial class CharacterCreation
 
     private static void PackItem(this Mobile m, Item item)
     {
-        if (!Core.AOS && item.LootType == LootType.Regular)
+        if (item.LootType == LootType.Regular)
         {
             item.LootType = LootType.Newbied;
         }
@@ -768,20 +407,12 @@ public static partial class CharacterCreation
     private static void AddShirt(this Mobile m, int shirtHue)
     {
         var hue = Utility.ClipDyedHue(shirtHue & 0x3FFF);
-        var raceFlag = m.Race.RaceFlag;
 
-        var shirt = raceFlag switch
+        Item shirt = Utility.Random(3) switch
         {
-            Race.AllowElvesOnly                   => new ElvenShirt(hue),
-            Race.AllowGargoylesOnly when m.Female => new GargishClothChestType2 { Hue = hue },
-            Race.AllowGargoylesOnly               => new GargishClothChestType1 { Hue = hue },
-            // Humans
-            _ => (Item)(Utility.Random(3) switch
-            {
-                0 => new Shirt(hue),
-                1 => new FancyShirt(hue),
-                _ => new Doublet(hue)
-            })
+            0 => new Shirt(hue),
+            1 => new FancyShirt(hue),
+            _ => new Doublet(hue)
         };
 
         EquipItem(m, shirt);
@@ -790,37 +421,17 @@ public static partial class CharacterCreation
     private static void AddPants(this Mobile m, int pantsHue)
     {
         var hue = Utility.ClipDyedHue(pantsHue & 0x3FFF);
-        var raceFlag = m.Race.RaceFlag;
         var female = m.Female;
 
-        var pants = raceFlag switch
+        Item pants = Utility.RandomBool() switch
         {
-            Race.AllowElvesOnly                 => new ElvenPants(hue),
-            Race.AllowGargoylesOnly when female => new GargishClothLegsType2 { Hue = hue },
-            Race.AllowGargoylesOnly             => new GargishClothLegsType1 { Hue = hue },
-            // Humans
-            _ => (Item)(Utility.RandomBool() switch
-            {
-                true when female  => new Skirt(hue),
-                true              => new LongPants(hue),
-                false when female => new Kilt(hue),
-                false             => new ShortPants(hue)
-            })
+            true when female  => new Skirt(hue),
+            true              => new LongPants(hue),
+            false when female => new Kilt(hue),
+            false             => new ShortPants(hue)
         };
 
         EquipItem(m, pants);
-    }
-
-    private static void AddShoes(this Mobile m)
-    {
-        if (m.Race == Race.Elf)
-        {
-            EquipItem(m, new ElvenBoots());
-        }
-        else if (m.Race == Race.Human)
-        {
-            EquipItem(m, new Shoes(Utility.RandomYellowHue()));
-        }
     }
 
     private static void PackInstrument(this Mobile m)
@@ -878,144 +489,54 @@ public static partial class CharacterCreation
             0 => new Axle(),
             1 => new Gears(),
             2 => new Hinge(),
-            3 => new Springs()
+            _ => new Springs()
         };
 
         m.PackItem(item);
     }
 
-    private static Item NecroHue(Item item)
-    {
-        item.Hue = 0x2C3;
-
-        return item;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Item Robe(int raceFlag, bool female, int hue) =>
-        raceFlag switch
-        {
-            Race.AllowElvesOnly when female => new FemaleElvenRobe(hue),
-            Race.AllowElvesOnly             => new MaleElvenRobe(hue),
-            _                               => new Robe(hue)
-        };
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Item SwordsWeapon(int raceFlag) =>
-        raceFlag switch
-        {
-            Race.AllowElvesOnly     => new RuneBlade(),
-            Race.AllowGargoylesOnly => new DreadSword(),
-            _                       => new Katana()
-        };
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Item MacingWeapon(int raceFlag) =>
-        raceFlag switch
-        {
-            Race.AllowElvesOnly     => new DiamondMace(),
-            Race.AllowGargoylesOnly => new DiscMace(),
-            _                       => new Club()
-        };
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Item FencingWeapon(int raceFlag) =>
-        raceFlag switch
-        {
-            Race.AllowElvesOnly     => new Leafblade(),
-            Race.AllowGargoylesOnly => new BloodBlade(),
-            _                       => new Kryss()
-        };
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static Item RangedWeapon(int raceFlag) =>
-        raceFlag switch
-        {
-            Race.AllowElvesOnly     => new ElvenCompositeLongbow(),
-            Race.AllowGargoylesOnly => new SerpentstoneStaff(),
-            _                       => new Bow()
-        };
-
     private static void AddSkillItems(this Mobile m, SkillName skill)
     {
-        var raceFlag = m.Race.RaceFlag;
-        var elf = m.Race == Race.Elf;
-        var human = m.Race == Race.Human;
-        var gargoyle = m.Race == Race.Gargoyle;
-        var elfOrHuman = Race.IsAllowedRace(m.Race, Race.AllowHumanOrElves);
-        var female = m.Female;
-
         switch (skill)
         {
             case SkillName.Alchemy:
                 {
                     m.PackItem(new Bottle(4));
                     m.PackItem(new MortarPestle());
-                    EquipItem(m, Robe(raceFlag, female, Utility.RandomPinkHue()));
-
+                    EquipItem(m, new Robe(Utility.RandomPinkHue()));
                     break;
                 }
             case SkillName.Anatomy:
                 {
                     m.PackItem(new Bandage(3));
-                    EquipItem(m, Robe(raceFlag, female, Utility.RandomYellowHue()));
-
+                    EquipItem(m, new Robe(Utility.RandomYellowHue()));
                     break;
                 }
             case SkillName.AnimalLore:
                 {
-                    if (elf)
-                    {
-                        EquipItem(m, new WildStaff());
-                    }
-                    else
-                    {
-                        EquipItem(m, new ShepherdsCrook());
-                    }
-
-                    EquipItem(m, Robe(raceFlag, female, Utility.RandomGreenHue()));
-
+                    EquipItem(m, new ShepherdsCrook());
+                    EquipItem(m, new Robe(Utility.RandomGreenHue()));
                     break;
                 }
             case SkillName.AnimalTaming:
                 {
-                    if (human)
-                    {
-                        EquipItem(m, new ShepherdsCrook());
-                    }
-
+                    EquipItem(m, new ShepherdsCrook());
                     break;
                 }
             case SkillName.Archery:
                 {
                     m.PackItem(new Arrow(25));
-
-                    EquipItem(m, RangedWeapon(raceFlag));
-
+                    EquipItem(m, new Bow());
                     break;
                 }
             case SkillName.ArmsLore:
                 {
-                    var item = Utility.Random(3) switch
-                    {
-                        0 => FencingWeapon(raceFlag),
-                        1 => MacingWeapon(raceFlag),
-                        _ => SwordsWeapon(raceFlag)
-                    };
-                    EquipItem(m, item);
-
+                    EquipItem(m, new Dagger());
                     break;
                 }
             case SkillName.Begging:
                 {
-                    Item staff = raceFlag switch
-                    {
-                        Race.AllowElvesOnly     => new WildStaff(),
-                        Race.AllowGargoylesOnly => new GlassStaff(),
-                        _                       => new GnarledStaff()
-                    };
-
-                    EquipItem(m, staff);
+                    EquipItem(m, new GnarledStaff());
                     break;
                 }
             case SkillName.Blacksmith:
@@ -1025,20 +546,6 @@ public static partial class CharacterCreation
                     m.PackItem(new Pickaxe());
                     m.PackItem(new IronIngot(50));
                     EquipItem(m, new HalfApron(Utility.RandomYellowHue()));
-                    break;
-                }
-            case SkillName.Bushido:
-                {
-                    if (elfOrHuman)
-                    {
-                        // Delete pants
-                        m.FindItemOnLayer(Layer.OuterLegs)?.Delete();
-
-                        EquipItem(m, new Hakama());
-                        EquipItem(m, new Kasa());
-                    }
-
-                    EquipItem(m, new BookOfBushido());
                     break;
                 }
             case SkillName.Fletching:
@@ -1058,12 +565,7 @@ public static partial class CharacterCreation
                 {
                     m.PackItem(new Board(10));
                     m.PackItem(new Saw());
-
-                    if (elfOrHuman)
-                    {
-                        EquipItem(m, new HalfApron(Utility.RandomYellowHue()));
-                    }
-
+                    EquipItem(m, new HalfApron(Utility.RandomYellowHue()));
                     break;
                 }
             case SkillName.Cartography:
@@ -1085,18 +587,9 @@ public static partial class CharacterCreation
                     m.PackItem(new Pitcher(BeverageType.Water));
                     break;
                 }
-            case SkillName.Chivalry:
-                {
-                    m.PackItem(new BookOfChivalry());
-                    break;
-                }
             case SkillName.DetectHidden:
                 {
-                    if (elfOrHuman)
-                    {
-                        EquipItem(m, new Cloak(0x455));
-                    }
-
+                    EquipItem(m, new Cloak(0x455));
                     break;
                 }
             case SkillName.Discordance:
@@ -1106,23 +599,14 @@ public static partial class CharacterCreation
                 }
             case SkillName.Fencing:
                 {
-                    EquipItem(m, FencingWeapon(raceFlag));
+                    EquipItem(m, new Kryss());
                     break;
                 }
             case SkillName.Fishing:
                 {
                     EquipItem(m, new FishingPole());
-
                     var hue = Utility.RandomYellowHue();
-                    if (elf)
-                    {
-                        EquipItem(m, new Circlet { Hue = hue });
-                    }
-                    else if (human)
-                    {
-                        EquipItem(m, new FloppyHat(hue));
-                    }
-
+                    EquipItem(m, new FloppyHat(hue));
                     break;
                 }
             case SkillName.Healing:
@@ -1138,11 +622,7 @@ public static partial class CharacterCreation
                 }
             case SkillName.Hiding:
                 {
-                    if (elfOrHuman)
-                    {
-                        EquipItem(m, new Cloak(0x455));
-                    }
-
+                    EquipItem(m, new Cloak(0x455));
                     break;
                 }
             case SkillName.Inscribe:
@@ -1153,14 +633,7 @@ public static partial class CharacterCreation
                 }
             case SkillName.ItemID:
                 {
-                    Item staff = raceFlag switch
-                    {
-                        Race.AllowElvesOnly     => new WildStaff(),
-                        Race.AllowGargoylesOnly => new SerpentstoneStaff(),
-                        _                       => new GnarledStaff()
-                    };
-
-                    EquipItem(m, staff);
+                    EquipItem(m, new GnarledStaff());
                     break;
                 }
             case SkillName.Lockpicking:
@@ -1170,24 +643,21 @@ public static partial class CharacterCreation
                 }
             case SkillName.Lumberjacking:
                 {
-                    EquipItem(m, elfOrHuman ? new Hatchet() : new DualShortAxes());
+                    EquipItem(m, new Hatchet());
                     break;
                 }
             case SkillName.Macing:
                 {
-                    EquipItem(m, MacingWeapon(raceFlag));
+                    EquipItem(m, new Club());
                     break;
                 }
             case SkillName.Magery:
                 {
                     var regs = new BagOfReagents(30) { LootType = LootType.Regular };
 
-                    if (!Core.AOS)
+                    foreach (var item in regs.Items)
                     {
-                        foreach (var item in regs.Items)
-                        {
-                            item.LootType = LootType.Newbied;
-                        }
+                        item.LootType = LootType.Newbied;
                     }
 
                     m.PackItem(regs);
@@ -1196,17 +666,9 @@ public static partial class CharacterCreation
                     m.PackScroll(2);
 
                     EquipItem(m, new Spellbook(0x382A8C38ul));
-                    EquipItem(m, Robe(raceFlag, female, Utility.RandomBlueHue()));
-
-                    if (elf)
-                    {
-                        EquipItem(m, new Circlet());
-                    }
-                    else if (human)
-                    {
-                        EquipItem(m, new WizardsHat());
-                    }
-
+                    var hue = Utility.RandomYellowHue();
+                    EquipItem(m, new Robe(hue));
+                    EquipItem(m, new WizardsHat());
                     break;
                 }
             case SkillName.Mining:
@@ -1219,38 +681,9 @@ public static partial class CharacterCreation
                     m.PackInstrument();
                     break;
                 }
-            case SkillName.Necromancy:
-                {
-                    if (Core.ML)
-                    {
-                        m.PackItem(new BagOfNecroReagents { LootType = LootType.Regular });
-                    }
-
-                    break;
-                }
-            case SkillName.Ninjitsu:
-                {
-                    if (elfOrHuman)
-                    {
-                        // Delete pants
-                        m.FindItemOnLayer(Layer.OuterLegs)?.Delete();
-
-                        EquipItem(m, new Hakama(0x2C3)); // Only ninjas get the hued one.
-                        EquipItem(m, new Kasa());
-                    }
-
-                    EquipItem(m, new BookOfNinjitsu());
-                    break;
-                }
             case SkillName.Parry:
                 {
-                    Item shield = raceFlag switch
-                    {
-                        Race.AllowGargoylesOnly => new GargishWoodenShield(),
-                        _                       => new WoodenShield()
-                    };
-                    EquipItem(m, shield);
-
+                    EquipItem(m, new WoodenShield());
                     break;
                 }
             case SkillName.Peacemaking:
@@ -1283,8 +716,7 @@ public static partial class CharacterCreation
             case SkillName.Tactics:
             case SkillName.Swords:
                 {
-                    EquipItem(m, SwordsWeapon(raceFlag));
-
+                    EquipItem(m, new Katana());
                     break;
                 }
             case SkillName.Tailoring:
@@ -1295,26 +727,17 @@ public static partial class CharacterCreation
                 }
             case SkillName.Tinkering:
                 {
-                    if (!Core.AOS)
-                    {
-                        m.PackTinkerPart();
-                        m.PackTinkerPart();
-                        m.PackTinkerPart();
-                    }
+                    m.PackTinkerPart();
+                    m.PackTinkerPart();
+                    m.PackTinkerPart();
                     m.PackItem(new TinkerTools());
                     break;
                 }
             case SkillName.Tracking:
                 {
-                    if (elfOrHuman)
-                    {
-                        // Delete shoes
-                        m.FindItemOnLayer(Layer.Shoes)?.Delete();
-
-                        var hue = Utility.RandomYellowHue();
-                        EquipItem(m, elf ? new ElvenBoots(hue) : new Boots(hue));
-                    }
-
+                    m.FindItemOnLayer(Layer.Shoes)?.Delete();
+                    var hue = Utility.RandomYellowHue();
+                    EquipItem(m, new Boots(hue));
                     EquipItem(m, new SkinningKnife());
                     break;
                 }
@@ -1326,28 +749,7 @@ public static partial class CharacterCreation
                 }
             case SkillName.Wrestling:
                 {
-                    Item item = raceFlag switch
-                    {
-                        Race.AllowElvesOnly                   => new LeafGloves(),
-                        Race.AllowGargoylesOnly when m.Female => new GargishLeatherArmsType2(),
-                        Race.AllowGargoylesOnly               => new GargishLeatherArmsType1(),
-                        _                                     => new LeatherGloves()
-                    };
-                    EquipItem(m, item);
-                    break;
-                }
-            case SkillName.Throwing:
-                {
-                    if (gargoyle)
-                    {
-                        EquipItem(m, new Boomerang());
-                    }
-
-                    break;
-                }
-            case SkillName.Mysticism:
-                {
-                    // PackItem(new MysticBook(0xAB));
+                    EquipItem(m, new LeatherGloves());
                     break;
                 }
         }

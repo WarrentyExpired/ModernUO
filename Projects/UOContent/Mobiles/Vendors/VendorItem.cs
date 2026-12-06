@@ -33,8 +33,7 @@ public partial class VendorItem
         Valid = true;
     }
 
-    public string FormattedPrice =>
-        Core.ML ? Price.ToString("N0", CultureInfo.GetCultureInfo("en-US")) : Price.ToString();
+    public string FormattedPrice => Price.ToString();
 
     [SerializableField(2, fieldChanged: nameof(OnDescriptionChanged), allowFieldChange: nameof(AllowDescriptionChange))]
     private string _description;

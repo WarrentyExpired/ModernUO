@@ -253,11 +253,6 @@ public partial class Backpack : BaseContainer, IDyable
     {
         get
         {
-            if (Core.ML && Parent is Mobile m && m.Player && m.Backpack == this)
-            {
-                return 550;
-            }
-
             return base.DefaultMaxWeight;
         }
     }

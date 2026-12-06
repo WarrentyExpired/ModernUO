@@ -36,43 +36,21 @@ namespace Server.Spells.Fourth
 
                 m.Paralyzed = false;
 
-                if (Core.AOS)
+
+                if (CheckResisted(m))
                 {
-                    var toDrain = Math.Clamp(40 + (int)(GetDamageSkill(Caster) - GetResistSkill(m)), 0, m.Mana);
-
-                    if (_table.Contains(m))
-                    {
-                        toDrain = 0;
-                    }
-
-                    m.FixedParticles(0x3789, 10, 25, 5032, EffectLayer.Head);
-                    m.PlaySound(0x1F8);
-
-                    if (toDrain > 0)
-                    {
-                        m.Mana -= toDrain;
-
-                        _table.Add(m);
-                        Timer.StartTimer(TimeSpan.FromSeconds(5.0), () => AosDelay_Callback(m, toDrain));
-                    }
+                    m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
                 }
-                else
+                else if (m.Mana > 0)
                 {
-                    if (CheckResisted(m))
-                    {
-                        m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
-                    }
-                    else if (m.Mana > 0)
-                    {
-                        m.Mana -= Utility.Random(1, Math.Min(m.Mana, 100));
-                    }
-
-                    m.FixedParticles(0x374A, 10, 15, 5032, EffectLayer.Head);
-                    m.PlaySound(0x1F8);
+                    m.Mana -= Utility.Random(1, Math.Min(m.Mana, 100));
                 }
 
-                HarmfulSpell(m);
+                m.FixedParticles(0x374A, 10, 15, 5032, EffectLayer.Head);
+                m.PlaySound(0x1F8);
             }
+
+            HarmfulSpell(m);
         }
 
         public override void OnCast()

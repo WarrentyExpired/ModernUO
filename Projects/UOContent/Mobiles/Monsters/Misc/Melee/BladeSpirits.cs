@@ -16,7 +16,7 @@ namespace Server.Mobiles
             SetDex(150);
             SetInt(100);
 
-            SetHits(Core.SE ? 160 : 80);
+            SetHits(80);
             SetStam(250);
             SetMana(0);
 
@@ -40,13 +40,13 @@ namespace Server.Mobiles
             Karma = 0;
 
             VirtualArmor = 40;
-            ControlSlots = Core.SE ? 2 : 1;
+            ControlSlots = 2;
         }
 
         public override string CorpseName => "a blade spirit corpse";
         public override string DefaultName => "a blade spirit";
 
-        public override bool DeleteCorpseOnDeath => Core.AOS;
+        public override bool DeleteCorpseOnDeath => true;
         public override bool IsHouseSummonable => true;
 
         public override double DispelDifficulty => 0.0;
@@ -55,7 +55,7 @@ namespace Server.Mobiles
         public override bool BleedImmune => true;
         public override Poison PoisonImmune => Poison.Lethal;
 
-        public override bool FollowsAcquireRules => Core.AOS || SummonMaster?.Player != true ||
+        public override bool FollowsAcquireRules => SummonMaster?.Player != true ||
                                                     (Map?.Rules & MapRules.HarmfulRestrictions) != 0;
 
         public override double GetFightModeRanking(Mobile m, FightMode acqType, bool bPlayerOnly) =>
@@ -69,7 +69,7 @@ namespace Server.Mobiles
 
         public override void OnThink()
         {
-            if (Core.SE && Summoned)
+            if (Summoned)
             {
                 using var list = PooledRefList<Mobile>.Create();
                 foreach (var m in GetMobilesInRange(5))

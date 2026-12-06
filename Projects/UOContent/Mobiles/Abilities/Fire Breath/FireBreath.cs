@@ -1,5 +1,4 @@
-﻿using System;
-using Server.Spells.Bushido;
+using System;
 
 namespace Server.Mobiles;
 
@@ -14,7 +13,7 @@ public class FireBreath : MonsterAbility
     public override TimeSpan MaxTriggerCooldown => TimeSpan.FromSeconds(45.0);
 
     // Base damage given is: CurrentHitPoints * BreathDamageScalar
-    public virtual double BreathDamageScalar => Core.AOS ? 0.16 : 0.05;
+    public virtual double BreathDamageScalar => 0.05;
 
     // Creature stops moving for 1.0 seconds while breathing
     public virtual double BreathStallTime => 1.0;
@@ -144,74 +143,12 @@ public class FireBreath : MonsterAbility
 
     public virtual void BreathDealDamage(BaseCreature source, Mobile target)
     {
-        if (!Evasion.CheckSpellEvasion(target))
-        {
-            var physDamage = PhysicalDamage;
-            var fireDamage = FireDamage;
-            var coldDamage = ColdDamage;
-            var poisDamage = PoisonDamage;
-            var nrgyDamage = EnergyDamage;
-
-            if (ChaosDamage > 0)
-            {
-                switch (Utility.Random(5))
-                {
-                    case 0:
-                        {
-                            physDamage += ChaosDamage;
-                            break;
-                        }
-                    case 1:
-                        {
-                            fireDamage += ChaosDamage;
-                            break;
-                        }
-                    case 2:
-                        {
-                            coldDamage += ChaosDamage;
-                            break;
-                        }
-                    case 3:
-                        {
-                            poisDamage += ChaosDamage;
-                            break;
-                        }
-                    case 4:
-                        {
-                            nrgyDamage += ChaosDamage;
-                            break;
-                        }
-                }
-            }
-
-            if (physDamage == 0 && fireDamage == 0 && coldDamage == 0 && poisDamage == 0 && nrgyDamage == 0)
-            {
-                target.Damage(BreathComputeDamage(source), source); // Unresistable damage even in AOS
-            }
-            else
-            {
-                AOS.Damage(
-                    target,
-                    source,
-                    BreathComputeDamage(source),
-                    physDamage,
-                    fireDamage,
-                    coldDamage,
-                    poisDamage,
-                    nrgyDamage
-                );
-            }
-        }
+        target.Damage(BreathComputeDamage(source), source);
     }
 
     public virtual int BreathComputeDamage(BaseCreature source)
     {
         var damage = (int)(source.Hits * BreathDamageScalar);
-
-        if (source.IsParagon)
-        {
-            damage = (int)(damage / Paragon.HitsBuff);
-        }
 
         return Math.Min(damage, 200);
     }

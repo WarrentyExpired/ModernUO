@@ -17,11 +17,12 @@ public class DefGlassblowing : CraftSystem
 
     public override SkillName MainSkill => SkillName.Alchemy;
 
+    public override double GetChanceAtMin(CraftItem item) => 0.0;
+
     public override TextDefinition GumpTitle { get; } = 1044622;
 
     public static CraftSystem CraftSystem { get; private set; }
 
-    public override double GetChanceAtMin(CraftItem item) => item.ItemType == typeof(HollowPrism) ? 0.5 : 0.0;
 
     public override int CanCraft(Mobile from, BaseTool tool, Type itemType)
     {
@@ -110,7 +111,6 @@ public class DefGlassblowing : CraftSystem
         AddCraft(typeof(CurvedFlask), 1044050, 1044612, 55.0, 105.0, typeof(Sand), 1044625, 2, 1044627);
         AddCraft(typeof(LongFlask), 1044050, 1044613, 57.5, 107.5, typeof(Sand), 1044625, 4, 1044627);
         AddCraft(typeof(LargeFlask), 1044050, 1044623, 60.0, 110.0, typeof(Sand), 1044625, 5, 1044627);
-        AddCraft(typeof(EmptyOilFlask), 1044050, 1150866, 70.0, 120.0, typeof(Sand), 1044625, 5, 1044627);
         AddCraft(typeof(AniSmallBlueFlask), 1044050, 1044614, 60.0, 110.0, typeof(Sand), 1044625, 5, 1044627);
         AddCraft(typeof(AniLargeVioletFlask), 1044050, 1044615, 60.0, 110.0, typeof(Sand), 1044625, 5, 1044627);
         AddCraft(typeof(AniRedRibbedFlask), 1044050, 1044624, 60.0, 110.0, typeof(Sand), 1044625, 7, 1044627);
@@ -118,10 +118,5 @@ public class DefGlassblowing : CraftSystem
         AddCraft(typeof(FullVialsWRack), 1044050, 1044617, 65.0, 115.0, typeof(Sand), 1044625, 9, 1044627);
         AddCraft(typeof(SpinningHourglass), 1044050, 1044618, 75.0, 125.0, typeof(Sand), 1044625, 10, 1044627);
 
-        if (Core.ML)
-        {
-            index = AddCraft(typeof(HollowPrism), 1044050, 1072895, 100.0, 150.0, typeof(Sand), 1044625, 8, 1044627);
-            SetNeededExpansion(index, Expansion.ML);
-        }
     }
 }

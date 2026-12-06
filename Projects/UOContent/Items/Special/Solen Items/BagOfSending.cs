@@ -217,11 +217,7 @@ public partial class BagOfSending : Item, TranslocationItem
                 // The bag of sending rejects that item.
                 _bag.SendLocalizedMessageTo(from, 1054109, 0x59);
             }
-            else if (SpellHelper.IsDoomGauntlet(from.Map, from.Location))
-            {
-                from.SendLocalizedMessage(1062089); // You cannot use that here.
-            }
-            else if (Core.ML && reqCharges > _bag.Charges)
+            else if (reqCharges > _bag.Charges)
             {
                 from.SendLocalizedMessage(1079932); // You don't have enough charges to send that much weight
             }
@@ -245,7 +241,7 @@ public partial class BagOfSending : Item, TranslocationItem
 
                 if (sent)
                 {
-                    _bag.Charges -= Core.ML ? reqCharges : 1;
+                    _bag.Charges -= 1;
 
                     // The item was placed in your bank box.
                     _bag.SendLocalizedMessageTo(from, 1054150, 0x59);

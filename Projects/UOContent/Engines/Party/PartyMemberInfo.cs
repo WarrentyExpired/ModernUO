@@ -5,7 +5,7 @@ namespace Server.Engines.PartySystem
         public PartyMemberInfo(Mobile m)
         {
             Mobile = m;
-            CanLoot = !Core.ML;
+            CanLoot = true;
         }
 
         public Mobile Mobile { get; }

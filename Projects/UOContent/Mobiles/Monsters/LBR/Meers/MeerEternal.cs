@@ -49,10 +49,10 @@ namespace Server.Mobiles
         public override string DefaultName => "a meer eternal";
 
         public override bool AutoDispel => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => true;
         public override bool CanRummageCorpses => true;
         public override Poison PoisonImmune => Poison.Lethal;
-        public override int TreasureMapLevel => Core.AOS ? 5 : 4;
+        public override int TreasureMapLevel => 4;
 
         public override bool InitialInnocent => true;
 
@@ -147,7 +147,7 @@ namespace Server.Mobiles
 
                 PlaySound(0x209);
                 DoHarmful(combatant);
-                Hits += AOS.Damage(combatant, this, Utility.RandomMinMax(30, 40) - (Core.AOS ? 0 : 10), 100, 0, 0, 0, 0);
+                Hits += AOS.Damage(combatant, this, Utility.RandomMinMax(30, 40) - 10, 100, 0, 0, 0, 0);
             }
         }
 

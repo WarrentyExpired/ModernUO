@@ -34,10 +34,9 @@ namespace Server.Mobiles
             VirtualArmor = 65;
 
             PackItem(new PowerCrystal());
-            PackItem(new ArcaneGem());
             PackItem(new ClockworkAssembly());
 
-            switch (Utility.Random(3))
+            switch (Utility.Random(2))
             {
                 case 0:
                     {
@@ -45,11 +44,6 @@ namespace Server.Mobiles
                         break;
                     }
                 case 1:
-                    {
-                        PackItem(new ArcaneGem());
-                        break;
-                    }
-                case 2:
                     {
                         PackItem(new ClockworkAssembly());
                         break;
@@ -64,7 +58,7 @@ namespace Server.Mobiles
         public override string DefaultName => "an exodus minion";
 
         public override bool AutoDispel => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => true;
         public override Poison PoisonImmune => Poison.Lethal;
 
         public override void GenerateLoot()
@@ -85,8 +79,7 @@ namespace Server.Mobiles
 
         private static MonsterAbility[] _abilities =
         {
-            // OSI changed the ability some time around UOML
-            Core.ML ? MonsterAbilities.EnergyBoltCounter : MonsterAbilities.MagicalBarrier
+            MonsterAbilities.MagicalBarrier
         };
 
         public override MonsterAbility[] GetMonsterAbilities() => _abilities;

@@ -32,26 +32,20 @@ namespace Server.Spells.Third
 
                 double damage;
 
-                if (Core.AOS)
+
+                damage = Utility.Random(10, 7);
+
+                if (CheckResisted(m))
                 {
-                    damage = GetNewAosDamage(19, 1, 5, m);
+                    damage *= 0.75;
+
+                    m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
                 }
-                else
-                {
-                    damage = Utility.Random(10, 7);
 
-                    if (CheckResisted(m))
-                    {
-                        damage *= 0.75;
-
-                        m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
-                    }
-
-                    damage *= GetDamageScalar(m);
-                }
+                damage *= GetDamageScalar(m);
 
                 source.MovingParticles(m, 0x36D4, 7, 0, false, true, 0, 0, 9502, 4019, 0x160, EffectLayer.RightHand, 0);
-                source.PlaySound(Core.AOS ? 0x15E : 0x44B);
+                source.PlaySound(0x44B);
 
                 SpellHelper.Damage(this, m, damage, 0, 100, 0, 0, 0);
             }

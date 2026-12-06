@@ -7,7 +7,7 @@ namespace Server.Items;
 public partial class FireballWand : BaseWand
 {
     [Constructible]
-    public FireballWand() : base(WandEffect.Fireball, 5, Core.ML ? 109 : 15)
+    public FireballWand() : base(WandEffect.Fireball, 5, 15)
     {
     }
 

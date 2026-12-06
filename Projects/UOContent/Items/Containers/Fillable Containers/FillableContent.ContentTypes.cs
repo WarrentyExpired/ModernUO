@@ -342,7 +342,6 @@ public partial class FillableContent
         1,
         [typeof(Scribe)],
         [
-            new FillableEntry(8, Loot.LibraryBookTypes),
             new FillableEntry(1, typeof(RedBook)),
             new FillableEntry(1, typeof(BlueBook))
         ]

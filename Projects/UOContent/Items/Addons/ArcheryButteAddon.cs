@@ -52,10 +52,6 @@ namespace Server.Items
             {
                 Gather(from);
             }
-            else if (from.Weapon is not BaseThrown || inRange)
-            {
-                Fire(from);
-            }
         }
 
         public void Gather(Mobile from)

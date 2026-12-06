@@ -66,12 +66,6 @@ public partial class EnchantedSextant : Item
         new(1610, 556)
     };
 
-    private static readonly Point2D[] _malasBanks =
-    {
-        new(996, 519),
-        new(2048, 1345)
-    };
-
     [Constructible]
     public EnchantedSextant() : base(0x1058)
     {
@@ -112,11 +106,6 @@ public partial class EnchantedSextant : Item
 
             return;
 #endif
-        }
-        else if (from.Map == Map.Malas)
-        {
-            banks = _malasBanks;
-            moongates = PMList.Malas;
         }
         else
         {

@@ -39,7 +39,7 @@ public class NightSightSpell : MagerySpell, ITargetingSpell<Mobile>
             {
                 new LightCycle.NightSightTimer(m).Start();
 
-                var skill = (Core.AOS ? m.Skills.Magery.Value : Caster.Skills.Magery.Value) / 100;
+                var skill = (Caster.Skills.Magery.Value) / 100;
                 var level = (int)(LightCycle.DungeonLevel * skill);
 
                 m.LightLevel = Math.Max(level, 0);

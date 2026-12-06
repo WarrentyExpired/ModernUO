@@ -155,7 +155,7 @@ public abstract partial class BaseTool : Item, IUsesRemaining, ICraftable
             var num = system.CanCraft(from, this, null);
 
             // Blacksmithing shows the gump regardless of proximity of an anvil and forge after SE
-            if (num > 0 && (num != 1044267 || !Core.SE))
+            if (num > 0 && num != 1044267)
             {
                 from.SendLocalizedMessage(num);
             }

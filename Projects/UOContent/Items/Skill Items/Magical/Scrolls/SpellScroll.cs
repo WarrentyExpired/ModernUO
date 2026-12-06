@@ -24,7 +24,7 @@ public partial class SpellScroll : Item, ICommodity
     public override double DefaultWeight => 1.0;
 
     int ICommodity.DescriptionNumber => LabelNumber;
-    bool ICommodity.IsDeedable => Core.ML;
+    bool ICommodity.IsDeedable => true;
 
     public override void GetContextMenuEntries(Mobile from, ref PooledRefList<ContextMenuEntry> list)
     {

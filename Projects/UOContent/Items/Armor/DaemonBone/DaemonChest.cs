@@ -10,8 +10,6 @@ public partial class DaemonChest : BaseArmor
     public DaemonChest() : base(0x144F)
     {
         Hue = 0x648;
-
-        ArmorAttributes.SelfRepair = 1;
     }
 
     public override double DefaultWeight => 6.0;

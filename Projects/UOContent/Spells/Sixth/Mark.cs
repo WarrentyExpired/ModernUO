@@ -39,7 +39,7 @@ namespace Server.Spells.Sixth
             {
                 failureMessage.SendMessageTo(Caster);
             }
-            else if (SpellHelper.CheckMulti(Caster.Location, Caster.Map, !Core.AOS))
+            else if (SpellHelper.CheckMulti(Caster.Location, Caster.Map, true))
             {
                 Caster.SendLocalizedMessage(501942); // That location is blocked.
             }

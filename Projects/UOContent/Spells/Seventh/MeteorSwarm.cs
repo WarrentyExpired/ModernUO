@@ -36,8 +36,6 @@ namespace Server.Spells.Seventh
                 }
 
                 var map = Caster.Map;
-
-                var playerVsPlayer = false;
                 var loc = new Point3D(p);
 
                 if (map != null)
@@ -46,22 +44,15 @@ namespace Server.Spells.Seventh
                     foreach (var m in map.GetMobilesInRange(loc, 2))
                     {
                         if (Caster == m || !SpellHelper.ValidIndirectTarget(Caster, m) ||
-                            !Caster.CanBeHarmful(m, false) || Core.AOS && !Caster.InLOS(m))
+                            !Caster.CanBeHarmful(m, false))
                         {
                             continue;
-                        }
-
-                        if (m.Player)
-                        {
-                            playerVsPlayer = true;
                         }
 
                         queue.Enqueue(m);
                     }
 
-                    double damage = Core.AOS
-                        ? GetNewAosDamage(51, 1, 5, playerVsPlayer)
-                        : Utility.Random(27, 22);
+                    double damage = Utility.Random(27, 22);
 
                     var count = queue.Count;
 
@@ -69,14 +60,7 @@ namespace Server.Spells.Seventh
                     {
                         Effects.PlaySound(loc, Caster.Map, 0x160);
 
-                        if (Core.AOS && count > 2)
-                        {
-                            damage = damage * 2 / count;
-                        }
-                        else if (!Core.AOS)
-                        {
-                            damage /= count;
-                        }
+                        damage /= count;
 
                         while (queue.Count > 0)
                         {
@@ -84,7 +68,7 @@ namespace Server.Spells.Seventh
 
                             var toDeal = damage;
 
-                            if (!Core.AOS && CheckResisted(m))
+                            if (CheckResisted(m))
                             {
                                 toDeal *= 0.5;
 
@@ -101,7 +85,6 @@ namespace Server.Spells.Seventh
                 }
             }
         }
-
         public override void OnCast()
         {
             Caster.Target = new SpellTarget<IPoint3D>(this, allowGround: true);

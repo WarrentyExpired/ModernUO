@@ -217,16 +217,6 @@ public partial class TrophyAddon : Item, IAddon
     public override void GetProperties(IPropertyList list)
     {
         base.GetProperties(list);
-
-        if (Core.SE && _animalWeight >= 20)
-        {
-            if (!string.IsNullOrWhiteSpace(_hunter))
-            {
-                list.Add(1070857, _hunter); // Caught by ~1_fisherman~
-            }
-
-            list.Add(1070858, _animalWeight); // ~1_weight~ stones
-        }
     }
 
     private void Deserialize(IGenericReader reader, int version)
@@ -345,16 +335,6 @@ public partial class TrophyDeed : Item
     public override void GetProperties(IPropertyList list)
     {
         base.GetProperties(list);
-
-        if (Core.SE && _animalWeight >= 20)
-        {
-            if (!string.IsNullOrWhiteSpace(_hunter))
-            {
-                list.Add(1070857, _hunter); // Caught by ~1_fisherman~
-            }
-
-            list.Add(1070858, _animalWeight); // ~1_weight~ stones
-        }
     }
 
     private void Deserialize(IGenericReader reader, int version)

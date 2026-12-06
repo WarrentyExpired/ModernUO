@@ -1,4 +1,4 @@
-﻿/*************************************************************************
+/*************************************************************************
  * ModernUO                                                              *
  * Copyright 2019-2026 - ModernUO Development Team                       *
  * Email: hi@modernuo.com                                                *
@@ -353,20 +353,6 @@ public static class Core
     public static bool UOTD => Expansion >= Expansion.UOTD;
 
     public static bool LBR => Expansion >= Expansion.LBR;
-
-    public static bool AOS => Expansion >= Expansion.AOS;
-
-    public static bool SE => Expansion >= Expansion.SE;
-
-    public static bool ML => Expansion >= Expansion.ML;
-
-    public static bool SA => Expansion >= Expansion.SA;
-
-    public static bool HS => Expansion >= Expansion.HS;
-
-    public static bool TOL => Expansion >= Expansion.TOL;
-
-    public static bool EJ => Expansion >= Expansion.EJ;
 
     public static string FindDataFile(string path, bool throwNotFound = true)
     {

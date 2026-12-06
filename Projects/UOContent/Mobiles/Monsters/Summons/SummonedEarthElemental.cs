@@ -11,30 +11,6 @@ namespace Server.Mobiles
             Body = 14;
             BaseSoundID = 268;
 
-            if (Core.AOS)
-            {
-                SetStr(200);
-                SetDex(70);
-                SetInt(70);
-
-                SetHits(180);
-
-                SetDamage(14, 21);
-
-                SetDamageType(ResistanceType.Physical, 100);
-
-                SetResistance(ResistanceType.Physical, 65, 75);
-                SetResistance(ResistanceType.Fire, 40, 50);
-                SetResistance(ResistanceType.Cold, 40, 50);
-                SetResistance(ResistanceType.Poison, 40, 50);
-                SetResistance(ResistanceType.Energy, 40, 50);
-
-                SetSkill(SkillName.MagicResist, 65.0);
-                SetSkill(SkillName.Tactics, 100.0);
-                SetSkill(SkillName.Wrestling, 90.0);
-            }
-            else 
-            {
                 SetStr(126, 155);
                 SetDex(66, 85);
                 SetInt(71, 92);
@@ -54,7 +30,6 @@ namespace Server.Mobiles
                 SetSkill(SkillName.MagicResist, 50.1, 95.0);
                 SetSkill(SkillName.Tactics, 60.1, 100.0);
                 SetSkill(SkillName.Wrestling, 60.1, 100.0);
-            }
 
             VirtualArmor = 34;
             ControlSlots = 2;
@@ -66,7 +41,7 @@ namespace Server.Mobiles
         public override string DefaultName => "an earth elemental";
 
         public override bool BleedImmune => true;
-        
+
         public override double DispelDifficulty => 117.5;
         public override double DispelFocus => 45.0;
     }

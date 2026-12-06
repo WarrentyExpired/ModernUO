@@ -31,7 +31,7 @@ namespace Server.Spells.First
 
                 SpellHelper.Turn(source, m);
 
-                if (Core.SA && HasDelayedDamageContext(m))
+                if (HasDelayedDamageContext(m))
                 {
                     DoHurtFizzle();
                     return;
@@ -39,26 +39,16 @@ namespace Server.Spells.First
 
                 SpellHelper.CheckReflect((int)Circle, ref source, ref m);
 
-                double damage;
+                double damage = Utility.Random(4, 4);
 
-                if (Core.AOS)
+                if (CheckResisted(m))
                 {
-                    damage = GetNewAosDamage(10, 1, 4, m);
-                }
-                else
-                {
-                    damage = Utility.Random(4, 4);
+                    damage *= 0.75;
 
-                    if (CheckResisted(m))
-                    {
-                        damage *= 0.75;
-
-                        m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
-                    }
-
-                    damage *= GetDamageScalar(m);
+                    m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
                 }
 
+                damage *= GetDamageScalar(m);
                 source.MovingParticles(m, 0x36E4, 5, 0, false, false, 0, 0, 3006, 0, 0, EffectLayer.RightHand, 0);
                 source.PlaySound(0x1E5);
 

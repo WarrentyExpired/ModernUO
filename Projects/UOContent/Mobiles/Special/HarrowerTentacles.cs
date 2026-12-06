@@ -54,7 +54,6 @@ public partial class HarrowerTentacles : BaseCreature
         _timer.Start();
 
         PackReg(50);
-        PackNecroReg(15, 75);
     }
 
     public override string CorpseName => "a tentacles corpse";

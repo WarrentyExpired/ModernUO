@@ -96,9 +96,9 @@ public partial class Harrower : BaseCreature
         Instances.Add(this);
     }
 
-    public static Type[] UniqueList => new[] { typeof(AcidProofRobe) };
-    public static Type[] SharedList => new[] { typeof(TheRobeOfBritanniaAri) };
-    public static Type[] DecorativeList => new[] { typeof(EvilIdolSkull), typeof(SkullPole) };
+    public static Type[] UniqueList => [];
+    public static Type[] SharedList => [];
+    public static Type[] DecorativeList => [];
 
     public static List<Harrower> Instances { get; } = new();
 
@@ -271,7 +271,6 @@ public partial class Harrower : BaseCreature
             var m = toGive[i % toGive.Count];
 
             m.SendLocalizedMessage(1049524); // You have received a scroll of power!
-            m.AddToBackpack(new StatCapScroll(225 + level));
 
             if (m is not PlayerMobile pm)
             {
@@ -297,7 +296,6 @@ public partial class Harrower : BaseCreature
             if (chance > 0 && chance > Utility.Random(100))
             {
                 prot.SendLocalizedMessage(1049368); // You have been rewarded for your dedication to Justice!
-                prot.AddToBackpack(new StatCapScroll(225 + level));
             }
         }
     }

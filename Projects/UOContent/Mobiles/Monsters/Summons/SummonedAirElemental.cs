@@ -12,35 +12,6 @@ namespace Server.Mobiles
             Hue = 0x4001;
             BaseSoundID = 655;
 
-            if (Core.AOS)
-            {
-                SetStr(200);
-                SetDex(200);
-                SetInt(100);
-
-                SetHits(150);
-                SetStam(50);
-
-                SetDamage(6, 9);
-
-                SetDamageType(ResistanceType.Physical, 50);
-                SetDamageType(ResistanceType.Energy, 50);
-
-                SetResistance(ResistanceType.Physical, 40, 50);
-                SetResistance(ResistanceType.Fire, 30, 40);
-                SetResistance(ResistanceType.Cold, 35, 45);
-                SetResistance(ResistanceType.Poison, 50, 60);
-                SetResistance(ResistanceType.Energy, 70, 80);
-
-                SetSkill(SkillName.Meditation, 90.0);
-                SetSkill(SkillName.EvalInt, 70.0);
-                SetSkill(SkillName.Magery, 70.0);
-                SetSkill(SkillName.MagicResist, 60.0);
-                SetSkill(SkillName.Tactics, 100.0);
-                SetSkill(SkillName.Wrestling, 80.0);
-            }
-            else
-            {
                 SetStr(126, 155);
                 SetDex(166, 185);
                 SetInt(101, 125);
@@ -64,7 +35,6 @@ namespace Server.Mobiles
                 SetSkill(SkillName.MagicResist, 60.1, 75.0);
                 SetSkill(SkillName.Tactics, 60.1, 80.0);
                 SetSkill(SkillName.Wrestling, 60.1, 80.0);
-            }
 
             VirtualArmor = 40;
             ControlSlots = 2;
@@ -76,7 +46,7 @@ namespace Server.Mobiles
         public override string DefaultName => "an air elemental";
 
         public override bool BleedImmune => true;
-        
+
         public override double DispelDifficulty => 117.5;
         public override double DispelFocus => 45.0;
 

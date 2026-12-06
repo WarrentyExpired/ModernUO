@@ -35,12 +35,6 @@ namespace Server.Spells.Fourth
                 return false;
             }
 
-            // Allow curse duration to refresh if the new curse is longer
-            if (_table.TryGetValue(m, out var existingTimer) && existingTimer.Next - Core.Now > duration && Core.AOS)
-            {
-                return false;
-            }
-
             var newStrOffset = SpellHelper.GetOffset(caster, m, StatType.Str, true);
             var newDexOffset = SpellHelper.GetOffset(caster, m, StatType.Dex, true);
             var newIntOffset = SpellHelper.GetOffset(caster, m, StatType.Int, true);
@@ -67,8 +61,11 @@ namespace Server.Spells.Fourth
             {
                 return false;
             }
+            if (_table.TryGetValue(m, out var existingTimer))
+            {
+                existingTimer?.Stop();
+            }
 
-            existingTimer?.Stop();
             m.UpdateResistances();
             _table[m] = Timer.DelayCall(duration, mob => RemoveEffect(mob), m);
 

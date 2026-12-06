@@ -7,7 +7,7 @@ namespace Server.Items;
 public partial class HealWand : BaseWand
 {
     [Constructible]
-    public HealWand() : base(WandEffect.Healing, 10, Core.ML ? 109 : 25)
+    public HealWand() : base(WandEffect.Healing, 10, 25)
     {
     }
 

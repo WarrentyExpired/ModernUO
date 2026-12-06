@@ -203,22 +203,19 @@ namespace Server.Engines.Harvest
             OreAndStone.Resources = res;
             OreAndStone.Veins = veins;
 
-            if (Core.ML)
+            OreAndStone.BonusResources = new[]
             {
-                OreAndStone.BonusResources = new[]
-                {
-                    new BonusHarvestResource(0, 99.4, null, null), // Nothing
-                    new BonusHarvestResource(100, .1, 1072562, typeof(BlueDiamond)),
-                    new BonusHarvestResource(100, .1, 1072567, typeof(DarkSapphire)),
-                    new BonusHarvestResource(100, .1, 1072570, typeof(EcruCitrine)),
-                    new BonusHarvestResource(100, .1, 1072564, typeof(FireRuby)),
-                    new BonusHarvestResource(100, .1, 1072566, typeof(PerfectEmerald)),
-                    new BonusHarvestResource(100, .1, 1072568, typeof(Turquoise))
-                };
-            }
+                new BonusHarvestResource(0, 99.4, null, null), // Nothing
+                new BonusHarvestResource(100, .1, 1072562, typeof(BlueDiamond)),
+                new BonusHarvestResource(100, .1, 1072567, typeof(DarkSapphire)),
+                new BonusHarvestResource(100, .1, 1072570, typeof(EcruCitrine)),
+                new BonusHarvestResource(100, .1, 1072564, typeof(FireRuby)),
+                new BonusHarvestResource(100, .1, 1072566, typeof(PerfectEmerald)),
+                new BonusHarvestResource(100, .1, 1072568, typeof(Turquoise))
+            };
 
-            OreAndStone.RaceBonus = Core.ML;
-            OreAndStone.RandomizeVeins = Core.ML;
+            OreAndStone.RaceBonus = false;
+            OreAndStone.RandomizeVeins = false;
 
             Sand = new HarvestDefinition
             {
@@ -451,11 +448,7 @@ namespace Server.Engines.Harvest
         public override void OnHarvestStarted(Mobile from, Item tool, HarvestDefinition def, object toHarvest)
         {
             base.OnHarvestStarted(from, tool, def, toHarvest);
-
-            if (Core.ML)
-            {
-                from.RevealingAction();
-            }
+            from.RevealingAction();
         }
 
         public override void OnBadHarvestTarget(Mobile from, Item tool, object toHarvest)

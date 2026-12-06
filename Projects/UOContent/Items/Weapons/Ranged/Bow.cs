@@ -19,15 +19,6 @@ namespace Server.Items
         public override Type AmmoType => typeof(Arrow);
         public override Item Ammo => new Arrow();
 
-        public override WeaponAbility PrimaryAbility => WeaponAbility.ParalyzingBlow;
-        public override WeaponAbility SecondaryAbility => WeaponAbility.MortalStrike;
-
-        public override int AosStrengthReq => 30;
-        public override int AosMinDamage => Core.ML ? 15 : 16;
-        public override int AosMaxDamage => Core.ML ? 19 : 18;
-        public override int AosSpeed => 25;
-        public override float MlSpeed => 4.25f;
-
         public override int OldStrengthReq => 20;
         public override int OldMinDamage => 9;
         public override int OldMaxDamage => 41;

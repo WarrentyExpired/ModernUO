@@ -14,8 +14,6 @@ namespace Server.Engines.Craft
     public abstract class CraftSystem
     {
         private readonly Dictionary<Mobile, CraftContext> m_ContextTable = new();
-        private readonly List<int> m_RareRecipes;
-        private readonly List<int> m_Recipes;
 
         public CraftSystem(int minCraftEffect, int maxCraftEffect, double delay)
         {
@@ -27,9 +25,6 @@ namespace Server.Engines.Craft
             CraftGroups = new List<CraftGroup>();
             CraftSubRes = new CraftSubResCol();
             CraftSubRes2 = new CraftSubResCol();
-
-            m_Recipes = new List<int>();
-            m_RareRecipes = new List<int>();
 
             InitCraftList();
         }
@@ -114,26 +109,6 @@ namespace Server.Engines.Craft
             {
                 realCraftItem.Craft(from, this, typeRes, tool, hue);
             }
-        }
-
-        public int RandomRecipe()
-        {
-            if (m_Recipes.Count == 0)
-            {
-                return -1;
-            }
-
-            return m_Recipes.RandomElement();
-        }
-
-        public int RandomRareRecipe()
-        {
-            if (m_RareRecipes.Count == 0)
-            {
-                return -1;
-            }
-
-            return m_RareRecipes.RandomElement();
         }
 
         public int AddCraft(
@@ -258,11 +233,6 @@ namespace Server.Engines.Craft
             CraftItems[index].NeedMill = needMill;
         }
 
-        public void SetNeededExpansion(int index, Expansion expansion)
-        {
-            CraftItems[index].RequiredExpansion = expansion;
-        }
-
         public void AddRes(int index, Type type, TextDefinition name, int amount, TextDefinition message)
         {
             CraftItems[index].AddRes(type, name, amount, message);
@@ -276,28 +246,6 @@ namespace Server.Engines.Craft
         public void SetUseSubRes2(int index, bool val)
         {
             CraftItems[index].UseSubRes2 = val;
-        }
-
-        private void AddRecipeBase(int index, int id)
-        {
-            CraftItems[index].AddRecipe(id, this);
-        }
-
-        public void AddRecipe(int index, int id)
-        {
-            AddRecipeBase(index, id);
-            m_Recipes.Add(id);
-        }
-
-        public void AddRareRecipe(int index, int id)
-        {
-            AddRecipeBase(index, id);
-            m_RareRecipes.Add(id);
-        }
-
-        public void AddQuestRecipe(int index, int id)
-        {
-            AddRecipeBase(index, id);
         }
 
         public void ForceNonExceptional(int index)

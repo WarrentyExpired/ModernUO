@@ -8,7 +8,7 @@ namespace Server.Spells.Second
             "Harm",
             "An Mani",
             212,
-            Core.AOS ? 9001 : 9041,
+            9041,
             Reagent.Nightshade,
             Reagent.SpidersSilk
         );
@@ -29,48 +29,28 @@ namespace Server.Spells.Second
 
                 SpellHelper.CheckReflect((int)Circle, Caster, ref m);
 
-                double damage;
+                double damage = Utility.Random(1, 15);
 
-                if (Core.AOS)
+                if (CheckResisted(m))
                 {
-                    damage = GetNewAosDamage(17, 1, 5, m);
-                }
-                else
-                {
-                    damage = Utility.Random(1, 15);
+                    damage *= 0.75;
 
-                    if (CheckResisted(m))
-                    {
-                        damage *= 0.75;
-
-                        m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
-                    }
-
-                    damage *= GetDamageScalar(m);
+                    m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
                 }
 
-                if (Core.UOTD)
+                damage *= GetDamageScalar(m);
+
+                if (!m.InRange(Caster, 2))
                 {
-                    if (!m.InRange(Caster, 2))
-                    {
-                        damage *= 0.25; // 1/4 damage at > 2 tile range
-                    }
-                    else if (!m.InRange(Caster, 1))
-                    {
-                        damage *= 0.50; // 1/2 damage at 2 tile range
-                    }
+                    damage *= 0.25; // 1/4 damage at > 2 tile range
+                }
+                else if (!m.InRange(Caster, 1))
+                {
+                    damage *= 0.50; // 1/2 damage at 2 tile range
                 }
 
-                if (Core.AOS)
-                {
-                    m.FixedParticles(0x374A, 10, 30, 5013, 1153, 2, EffectLayer.Waist);
-                    m.PlaySound(0x0FC);
-                }
-                else
-                {
-                    m.FixedParticles(0x374A, 10, 15, 5013, EffectLayer.Waist);
-                    m.PlaySound(0x1F1);
-                }
+                m.FixedParticles(0x374A, 10, 15, 5013, EffectLayer.Waist);
+                m.PlaySound(0x1F1);
 
                 SpellHelper.Damage(this, m, damage, 0, 0, 100, 0, 0);
             }

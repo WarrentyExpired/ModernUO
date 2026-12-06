@@ -293,11 +293,7 @@ public sealed class HelpGump : DynamicGump
                 {
                     var house = BaseHouse.FindHouseAt(from);
 
-                    if (house?.IsAosRules == true && !from.Region.IsPartOf<SafeZone>()) // Dueling
-                    {
-                        from.Location = house.BanLocation;
-                    }
-                    else if (from.Region.IsPartOf<JailRegion>())
+                if (from.Region.IsPartOf<JailRegion>())
                     {
                         from.SendLocalizedMessage(1114345, "", 0x35); // You'll need a better jailbreak plan than that!
                     }
@@ -307,7 +303,7 @@ public sealed class HelpGump : DynamicGump
                     }
                     else if (from is PlayerMobile mobile && mobile.CanUseStuckMenu() &&
                              mobile.Region.CanUseStuckMenu(mobile) && !CheckCombat(mobile) && !mobile.Frozen &&
-                             !mobile.Criminal && (Core.AOS || !mobile.Murderer))
+                             !mobile.Criminal && !mobile.Murderer)
                     {
                         var menu = new StuckMenu(mobile, mobile, true);
 

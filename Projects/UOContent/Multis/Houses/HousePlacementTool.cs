@@ -77,7 +77,7 @@ public class HousePlacementCategoryGump : StaticGump<HousePlacementCategoryGump>
         {
             case 1: // Classic Houses
                 {
-                    var entry = Core.EJ ? HousePlacementEntry.HousesEJ : HousePlacementEntry.ClassicHouses;
+                    var entry = HousePlacementEntry.ClassicHouses;
                     from.SendGump(new HousePlacementListGump(from, entry));
 
                     break;
@@ -256,10 +256,6 @@ public class NewHousePlacementTarget : MultiTarget
             // The house could not be created here.  Either something is blocking the house, or the house would not be on valid terrain.
             from.SendLocalizedMessage(1043287);
         }
-        else if (reg.IsPartOf<HouseRaffleRegion>())
-        {
-            from.SendLocalizedMessage(1150493); // You must have a deed for this plot of land in order to build here.
-        }
         else
         {
             from.SendLocalizedMessage(501265); // Housing can not be created in this area.
@@ -292,7 +288,7 @@ public class HousePlacementEntry
     {
         _table = new Dictionary<Type, object>();
 
-        FillTable(Core.EJ ? HousesEJ : ClassicHouses);
+        FillTable(ClassicHouses);
         FillTable(TwoStoryFoundations);
         FillTable(ThreeStoryFoundations);
     }

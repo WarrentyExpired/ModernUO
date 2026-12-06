@@ -40,7 +40,6 @@ public partial class DarkGuardian : BaseCreature
         Karma = -5000;
 
         VirtualArmor = 50;
-        PackNecroReg(15, 25);
         PackItem(new DaemonBone(30));
     }
 

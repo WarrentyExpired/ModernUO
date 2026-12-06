@@ -27,7 +27,7 @@ public sealed partial class VirtualCheck : Item
 
     public static unsafe void Configure()
     {
-        UseEditGump = ServerConfiguration.GetSetting("virtualChecks.useEditGump", Core.TOL);
+        UseEditGump = ServerConfiguration.GetSetting("virtualChecks.useEditGump", Core.UOR);
 
         if (UseEditGump && GumpActivator is null)
         {

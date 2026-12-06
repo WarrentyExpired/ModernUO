@@ -32,13 +32,13 @@ public class GuardedRegion : BaseRegion
 
     public bool GuardsDisabled { get; set; }
 
-    public virtual bool AllowReds => Core.AOS;
+    public virtual bool AllowReds => false;
 
     public virtual Type DefaultGuardType
     {
         get
         {
-            if (Map == Map.Ilshenar || Map == Map.Malas)
+            if (Map == Map.Ilshenar)
             {
                 return typeof(ArcherGuard);
             }

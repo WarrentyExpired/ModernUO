@@ -23,8 +23,8 @@ namespace Server.Misc
             { "Adept", "Adept", "Adept" },
             { "Master", "Master", "Master" },
             { "Grandmaster", "Grandmaster", "Grandmaster" },
-            { "Elder", "Tatsujin", "Shinobi" },
-            { "Legendary", "Kengo", "Ka-ge" }
+            { "Elder", "Elder", "Elder" },
+            { "Legendary", "Legendary", "Legendary" }
         };
 
         private static readonly FameEntry[] m_FameEntries =
@@ -219,7 +219,7 @@ namespace Server.Misc
 
             if (offset > 0)
             {
-                if (Core.UOTD && !Core.AOS && pm?.KarmaLocked == true)
+                if (pm?.KarmaLocked == true)
                 {
                     return;
                 }
@@ -284,7 +284,7 @@ namespace Server.Misc
 
         private static void CheckKarmaLock(Mobile m, bool wasPositiveKarma)
         {
-            if (Core.UOTD && !Core.AOS && wasPositiveKarma && m.Karma < 0 && m is PlayerMobile { KarmaLocked: false } pm)
+            if (wasPositiveKarma && m.Karma < 0 && m is PlayerMobile { KarmaLocked: false } pm)
             {
                 pm.KarmaLocked = true;
                 // Karma is locked.  A mantra spoken at a shrine will unlock it again.
@@ -397,34 +397,7 @@ namespace Server.Misc
             return null;
         }
 
-        private static Skill GetHighestSkill(Mobile m)
-        {
-            var skills = m.Skills;
-
-            if (!Core.AOS)
-            {
-                return skills.Highest;
-            }
-
-            Skill highest = null;
-
-            for (var i = 0; i < m.Skills.Length; ++i)
-            {
-                var check = m.Skills[i];
-
-                if (highest == null || check.BaseFixedPoint > highest.BaseFixedPoint)
-                {
-                    highest = check;
-                }
-                else if (highest.Lock != SkillLock.Up && check.Lock == SkillLock.Up &&
-                         check.BaseFixedPoint == highest.BaseFixedPoint)
-                {
-                    highest = check;
-                }
-            }
-
-            return highest;
-        }
+        private static Skill GetHighestSkill(Mobile m) => m.Skills.Highest;
 
         private static string GetSkillLevel(Skill skill) => m_Levels[GetTableIndex(skill), GetTableType(skill)];
 

@@ -108,11 +108,9 @@ namespace Server.Multis
 
         public Mobile Customizer { get; set; }
 
-        public override bool IsAosRules => true;
-
         public override bool IsActive => Customizer == null;
 
-        public virtual int CustomizationCost => Core.AOS ? 0 : 10000;
+        public virtual int CustomizationCost => 10000;
 
         public override MultiComponentList Components
         {
@@ -1839,7 +1837,7 @@ namespace Server.Multis
             var from = state.Mobile;
             var context = DesignContext.Find(from);
 
-            if (context == null || !Core.SE && from.AccessLevel < AccessLevel.GameMaster)
+            if (context == null || from.AccessLevel < AccessLevel.GameMaster)
             {
                 return;
             }

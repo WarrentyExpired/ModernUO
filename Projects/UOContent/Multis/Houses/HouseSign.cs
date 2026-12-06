@@ -115,25 +115,11 @@ public partial class HouseSign : Item
 
         if (Owner.IsFriend(m) && m.AccessLevel < AccessLevel.GameMaster)
         {
-            if (Core.ML && Owner.IsOwner(m) || !Core.ML)
-            {
-                Owner.RefreshDecay();
-            }
-
-            if (!Core.AOS)
-            {
-                m.SendLocalizedMessage(501293); // Welcome back to the house, friend!
-            }
+            Owner.RefreshDecay();
+            m.SendLocalizedMessage(501293); // Welcome back to the house, friend!
         }
 
-        if (Owner.IsAosRules)
-        {
-            HouseGumpAOS.DisplayTo(m, Owner, HouseGumpPageAOS.Information);
-        }
-        else
-        {
-            HouseGump.DisplayTo(m, Owner);
-        }
+        HouseGump.DisplayTo(m, Owner);
     }
 
     public void ClaimGump_Callback(Mobile from, bool okay)
@@ -197,26 +183,6 @@ public partial class HouseSign : Item
         }
     }
 
-    public override void GetContextMenuEntries(Mobile from, ref PooledRefList<ContextMenuEntry> list)
-    {
-        base.GetContextMenuEntries(from, ref list);
-
-        if (!BaseHouse.NewVendorSystem || !from.Alive || Owner?.IsAosRules != true)
-        {
-            return;
-        }
-
-        if (Owner.AreThereAvailableVendorsFor(from))
-        {
-            list.Add(new VendorsEntry());
-        }
-
-        if (Owner.VendorInventories.Count > 0)
-        {
-            list.Add(new ReclaimVendorInventoryEntry());
-        }
-    }
-
     private class VendorsEntry : ContextMenuEntry
     {
         public VendorsEntry() : base(6211, 5)
@@ -234,10 +200,6 @@ public partial class HouseSign : Item
             {
                 // You must be within five paces of the house sign to use this option.
                 from.SendLocalizedMessage(1062429);
-            }
-            else
-            {
-                HouseGumpAOS.DisplayTo(from, sign.Owner, HouseGumpPageAOS.Vendors);
             }
         }
     }

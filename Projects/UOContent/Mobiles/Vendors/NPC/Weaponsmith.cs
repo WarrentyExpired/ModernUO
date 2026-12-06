@@ -29,11 +29,6 @@ namespace Server.Mobiles
         public override void InitSBInfo()
         {
             m_SBInfos.Add(new SBWeaponSmith());
-
-            if (IsTokunoVendor)
-            {
-                m_SBInfos.Add(new SBSEWeapons());
-            }
         }
 
         public override int GetShoeHue() => 0;
@@ -79,7 +74,7 @@ namespace Server.Mobiles
         public override bool IsValidBulkOrder(Item item) => item is SmallSmithBOD or LargeSmithBOD;
 
         public override bool SupportsBulkOrders(Mobile from) =>
-            from is PlayerMobile && Core.AOS && from.Skills.Blacksmith.Base > 0;
+            from is PlayerMobile && from.Skills.Blacksmith.Base > 0;
 
         public override TimeSpan GetNextBulkOrder(Mobile from)
         {
@@ -93,10 +88,6 @@ namespace Server.Mobiles
 
         public override void OnSuccessfulBulkOrderReceive(Mobile from)
         {
-            if (Core.SE && from is PlayerMobile mobile)
-            {
-                mobile.NextSmithBulkOrder = TimeSpan.Zero;
-            }
         }
     }
 }

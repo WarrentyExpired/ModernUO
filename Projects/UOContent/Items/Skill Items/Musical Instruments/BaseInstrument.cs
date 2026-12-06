@@ -256,7 +256,7 @@ public abstract partial class BaseInstrument : Item, ICraftable, ISlayer
         // Before LBR, the success rate is actually your skill rate.
         // We are going to fudge the numbers so it feels right without having two separate provocation calculations
         // To do this, we should *undo* the 1.6x multiplier on HitsMaxSeed
-        var val = targ.HitsMax * (Core.LBR ? 1.6 : 0.625) + targ.StamMax + targ.ManaMax;
+        var val = targ.HitsMax * 0.625 + targ.StamMax + targ.ManaMax;
 
         val += targ.SkillsTotal / 10.0;
 
@@ -282,24 +282,9 @@ public abstract partial class BaseInstrument : Item, ICraftable, ISlayer
             val += 100;
         }
 
-        if (targ is VampireBat or VampireBatFamiliar)
-        {
-            val += 100;
-        }
-
         val += GetPoisonLevel(bc) * 20;
 
         val /= 10;
-
-        if (bc?.IsParagon == true)
-        {
-            val += 40.0;
-        }
-
-        if (Core.SE && val > 160.0)
-        {
-            val = 160.0;
-        }
 
         return val;
     }
@@ -506,7 +491,7 @@ public abstract partial class BaseInstrument : Item, ICraftable, ISlayer
             SetInstrument(from, this);
 
             // Delay of 6 second before being able to play another instrument again
-            Timer.StartTimer(TimeSpan.FromSeconds(6), from.EndAction<BaseInstrument>);
+            Timer.StartTimer(TimeSpan.FromSeconds(2), from.EndAction<BaseInstrument>);
 
             if (CheckMusicianship(from))
             {

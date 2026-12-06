@@ -11,27 +11,11 @@ namespace Server.Mobiles
         [Constructible]
         public Nightmare() : base(0x74, 0x3EA7, AIType.AI_Mage)
         {
-            BaseSoundID = Core.AOS ? 0xA8 : 0x16A;
+            BaseSoundID = 0x16A;
 
-            // Publish 97
-            if (Core.TOL)
-            {
-                if (Utility.RandomDouble() < 0.3)
-                {
-                    SetStr(296, 315);
-                    ControlSlots = 2;
-                }
-                else
-                {
-                    SetStr(496, 525);
-                    ControlSlots = 3;
-                }
-            }
-            else
-            {
-                SetStr(496, 525);
-                ControlSlots = 2;
-            }
+
+            SetStr(496, 525);
+            ControlSlots = 2;
 
             SetDex(86, 105);
             SetInt(86, 125);

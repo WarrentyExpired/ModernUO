@@ -11,9 +11,6 @@ using Server.Engines.CannedEvil;
 using Server.Engines.ConPVP;
 using Server.Engines.Craft;
 using Server.Engines.Help;
-using Server.Engines.Insurance;
-using Server.Engines.MLQuests;
-using Server.Engines.MLQuests.Gumps;
 using Server.Engines.PartySystem;
 using Server.Engines.PlayerMurderSystem;
 using Server.Engines.Quests;
@@ -30,17 +27,11 @@ using Server.Network;
 using Server.Regions;
 using Server.SkillHandlers;
 using Server.Spells;
-using Server.Spells.Bushido;
 using Server.Spells.Fourth;
-using Server.Spells.Necromancy;
-using Server.Spells.Ninjitsu;
 using Server.Spells.Sixth;
-using Server.Spells.Spellweaving;
 using Server.Systems.FeatureFlags;
 using Server.Targeting;
-using BaseMLQuestGump = Server.Engines.MLQuests.Gumps.BaseMLQuestGump;
 using CalcMoves = Server.Movement.Movement;
-using QuestOfferGump = Server.Engines.MLQuests.Gumps.QuestOfferGump;
 using RankDefinition = Server.Guilds.RankDefinition;
 
 namespace Server.Mobiles
@@ -146,8 +137,6 @@ namespace Server.Mobiles
             new(268, 624, 15)
         };
 
-        private HashSet<int> _acquiredRecipes;
-
         private HashSet<Mobile> _allFollowers;
         private int m_BeardModID = -1, m_BeardModHue;
 
@@ -229,7 +218,7 @@ namespace Server.Mobiles
 
         public BlockMountType MountBlockReason => _mountBlock?.MountBlockReason ?? BlockMountType.None;
 
-        public override int MaxWeight => (Core.ML && Race == Race.Human ? 100 : 40) + (int)(3.5 * Str);
+        public override int MaxWeight => 40 + (int)(3.5 * Str);
 
         public override double ArmorRating
         {
@@ -247,27 +236,6 @@ namespace Server.Mobiles
                 AddArmorRating(ref rating, ShieldArmor);
 
                 return VirtualArmor + VirtualArmorMod + rating;
-            }
-        }
-
-        public SkillName[] AnimalFormRestrictedSkills { get; } =
-        {
-            SkillName.ArmsLore, SkillName.Begging, SkillName.Discordance, SkillName.Forensics,
-            SkillName.Inscribe, SkillName.ItemID, SkillName.Meditation, SkillName.Peacemaking,
-            SkillName.Provocation, SkillName.RemoveTrap, SkillName.SpiritSpeak, SkillName.Stealing,
-            SkillName.TasteID
-        };
-
-        public override double RacialSkillBonus
-        {
-            get
-            {
-                if (Core.ML && Race == Race.Human)
-                {
-                    return 20.0;
-                }
-
-                return 0;
             }
         }
 
@@ -325,8 +293,6 @@ namespace Server.Mobiles
         public List<Mobile> VisibilityList { get; }
 
         public List<Mobile> PermaFlags { get; private set; }
-
-        public override int Luck => AosAttributes.GetValue(this, AosAttribute.Luck);
 
         public BOBFilter BOBFilter { get; private set; }
 
@@ -538,89 +504,7 @@ namespace Server.Mobiles
         public SkillName AcceleratedSkill { get; set; }
 
         [CommandProperty(AccessLevel.GameMaster)]
-        public override int HitsMax
-        {
-            get
-            {
-                int strBase;
-                var strOffs = GetStatOffset(StatType.Str);
-
-                if (Core.AOS)
-                {
-                    strBase = Str; // this.Str already includes GetStatOffset/str
-                    strOffs = AosAttributes.GetValue(this, AosAttribute.BonusHits);
-
-                    if (Core.ML && strOffs > 25 && AccessLevel <= AccessLevel.Player)
-                    {
-                        strOffs = 25;
-                    }
-
-                    if (AnimalForm.UnderTransformation(this, typeof(BakeKitsune)) ||
-                        AnimalForm.UnderTransformation(this, typeof(GreyWolf)))
-                    {
-                        strOffs += 20;
-                    }
-                }
-                else
-                {
-                    strBase = RawStr;
-                }
-
-                return strBase / 2 + 50 + strOffs;
-            }
-        }
-
-        [CommandProperty(AccessLevel.GameMaster)]
-        public override int StamMax => base.StamMax + AosAttributes.GetValue(this, AosAttribute.BonusStam);
-
-        [CommandProperty(AccessLevel.GameMaster)]
-        public override int ManaMax => base.ManaMax + AosAttributes.GetValue(this, AosAttribute.BonusMana) +
-                                       (Core.ML && Race == Race.Elf ? 20 : 0);
-
-        [CommandProperty(AccessLevel.GameMaster)]
-        public override int Str
-        {
-            get
-            {
-                if (Core.ML && AccessLevel == AccessLevel.Player)
-                {
-                    return Math.Min(base.Str, 150);
-                }
-
-                return base.Str;
-            }
-            set => base.Str = value;
-        }
-
-        [CommandProperty(AccessLevel.GameMaster)]
-        public override int Int
-        {
-            get
-            {
-                if (Core.ML && AccessLevel == AccessLevel.Player)
-                {
-                    return Math.Min(base.Int, 150);
-                }
-
-                return base.Int;
-            }
-            set => base.Int = value;
-        }
-
-        [CommandProperty(AccessLevel.GameMaster)]
-        public override int Dex
-        {
-            get
-            {
-                if (Core.ML && AccessLevel == AccessLevel.Player)
-                {
-                    return Math.Min(base.Dex, 150);
-                }
-
-                return base.Dex;
-            }
-            set => base.Dex = value;
-        }
+        public override int HitsMax => RawStr / 2 + 50 +GetStatOffset(StatType.Str);
 
         public DuelContext DuelContext { get; private set; }
 
@@ -723,9 +607,6 @@ namespace Server.Mobiles
                 ? Core.Now + (context.LongTermElapse - GameTime)
                 : DateTime.MinValue;
 
-        [CommandProperty(AccessLevel.GameMaster)]
-        public int KnownRecipes => _acquiredRecipes?.Count ?? 0;
-
         [CommandProperty(AccessLevel.Counselor, canModify: true)]
         public VirtueContext Virtues => VirtueSystem.GetOrCreateVirtues(this);
 
@@ -802,24 +683,6 @@ namespace Server.Mobiles
             {
                 SendLocalizedMessage(1112454); // You must heal before flying.
             }
-            else
-            {
-                if (!Flying)
-                {
-                    // No message?
-                    if (Spell is FlySpell spell)
-                    {
-                        spell.Stop();
-                    }
-
-                    new FlySpell(this).Cast();
-                }
-                else
-                {
-                    Flying = false;
-                    RemoveBuff(BuffIcon.Fly);
-                }
-            }
         }
 
         public static Direction GetDirection4(Point3D from, Point3D to)
@@ -857,17 +720,6 @@ namespace Server.Mobiles
             if (!base.OnDroppedItemToWorld(item, location))
             {
                 return false;
-            }
-
-            if (Core.AOS)
-            {
-                foreach (var m in Map.GetMobilesAt(location))
-                {
-                    if (m.Z >= location.Z && m.Z < location.Z + 16 && (!m.Hidden || m.AccessLevel == AccessLevel.Player))
-                    {
-                        return false;
-                    }
-                }
             }
 
             var bi = item.GetBounce();
@@ -944,11 +796,6 @@ namespace Server.Mobiles
             EventSink.Logout += OnLogout;
             EventSink.Connected += EventSink_Connected;
             EventSink.Disconnected += EventSink_Disconnected;
-
-            if (Core.SE)
-            {
-                Timer.StartTimer(CheckPets);
-            }
 
             var stableMigrations = StableMigrations;
             if (stableMigrations?.Count > 0)
@@ -1061,28 +908,6 @@ namespace Server.Mobiles
             }
         }
 
-        private static void CheckPets()
-        {
-            foreach (var m in World.Mobiles.Values)
-            {
-                if (m is not PlayerMobile pm || pm.AllFollowers == null || pm.AllFollowers.Count == 0)
-                {
-                    continue;
-                }
-
-                var autoStabledCount = pm.AutoStabled?.Count ?? 0;
-                if (pm.Mounted && pm.Mount is not EtherealMount)
-                {
-                    autoStabledCount++;
-                }
-
-                if (pm.AllFollowers.Count > autoStabledCount)
-                {
-                    pm.AutoStablePets();
-                }
-            }
-        }
-
         public void SetMountBlock(BlockMountType type, bool dismount) =>
             SetMountBlock(type, TimeSpan.MaxValue, dismount);
 
@@ -1093,10 +918,6 @@ namespace Server.Mobiles
                 if (Mount != null)
                 {
                     Mount.Rider = null;
-                }
-                else if (AnimalForm.UnderTransformation(this))
-                {
-                    AnimalForm.RemoveContext(this);
                 }
             }
 
@@ -1109,32 +930,6 @@ namespace Server.Mobiles
 
         public override void OnSkillInvalidated(Skill skill)
         {
-            if (Core.AOS && skill.SkillName == SkillName.MagicResist)
-            {
-                UpdateResistances();
-            }
-        }
-
-        public override int GetMaxResistance(ResistanceType type)
-        {
-            if (AccessLevel > AccessLevel.Player)
-            {
-                return 100;
-            }
-
-            var max = base.GetMaxResistance(type);
-
-            if (type != ResistanceType.Physical && CurseSpell.UnderEffect(this))
-            {
-                max -= 10;
-            }
-
-            if (Core.ML && Race == Race.Elf && type == ResistanceType.Energy)
-            {
-                max += 5; // Intended to go after the 60 max from curse
-            }
-
-            return max;
         }
 
         protected override void OnRaceChange(Race oldRace)
@@ -1152,17 +947,7 @@ namespace Server.Mobiles
         public override void ComputeBaseLightLevels(out int global, out int personal)
         {
             global = LightCycle.ComputeLevelFor(this);
-
-            var racialNightSight = Core.ML && Race == Race.Elf;
-
-            if (LightLevel < 21 && (AosAttributes.GetValue(this, AosAttribute.NightSight) > 0 || racialNightSight))
-            {
-                personal = 21;
-            }
-            else
-            {
-                personal = LightLevel;
-            }
+            personal = LightLevel;
         }
 
         public override void CheckLightLevels(bool forceResend)
@@ -1217,14 +1002,6 @@ namespace Server.Mobiles
         public override void OnManaChange(int oldValue)
         {
             base.OnManaChange(oldValue);
-            if (ExecutesLightningStrike > 0)
-            {
-                if (Mana < ExecutesLightningStrike)
-                {
-                    SpecialMove.ClearCurrentMove(this);
-                }
-            }
-
             if (!Meditating)
             {
                 RemoveBuff(BuffIcon.ActiveMeditation);
@@ -1273,8 +1050,6 @@ namespace Server.Mobiles
             }
 
             VirtueSystem.CheckAtrophies(from);
-            from.ClaimAutoStabledPets();
-            AnimalForm.GetContext(from)?.Timer.Start();
             from.ResendBuffs();
         }
 
@@ -1356,15 +1131,11 @@ namespace Server.Mobiles
                         {
                             drop = true;
                         }
-                        else if (str < AOS.Scale(weapon.StrRequirement, 100 - weapon.GetLowerStatReq()))
+                        else if (str < weapon.StrRequirement)
                         {
                             drop = true;
                         }
                         else if (intel < weapon.IntRequirement)
-                        {
-                            drop = true;
-                        }
-                        else if (!weapon.CheckRace(Race))
                         {
                             drop = true;
                         }
@@ -1526,27 +1297,8 @@ namespace Server.Mobiles
             }
         }
 
-        protected override void OnShownNotorietyChanged(Mobile m)
-        {
-            // In ML a controlled pet shows its master's notoriety unless the aggression is with the pet itself.
-            if (!Core.ML || m is not PlayerMobile { _allFollowers: { } followers })
-            {
-                return;
-            }
-
-            foreach (var follower in followers)
-            {
-                if (follower is BaseCreature { Controlled: true } pet && pet.ControlMaster == m && CanSee(pet) &&
-                    Utility.InUpdateRange(Location, pet.Location))
-                {
-                    NetState.SendMobileMoving(this, pet);
-                }
-            }
-        }
-
         private static void OnLogout(Mobile m)
         {
-            (m as PlayerMobile)?.AutoStablePets();
         }
 
         private static void EventSink_Connected(Mobile m)
@@ -1562,8 +1314,6 @@ namespace Server.Mobiles
             }
 
             DisguisePersistence.StartTimer(m);
-
-            Timer.StartTimer(() => SpecialMove.ClearAllMoves(m));
         }
 
         private static void EventSink_Disconnected(Mobile from)
@@ -1735,7 +1485,7 @@ namespace Server.Mobiles
 
         private void AddArmorRating(ref double rating, Item armor)
         {
-            if (armor is BaseArmor ar && (!Core.AOS || ar.ArmorAttributes.MageArmor == 0))
+            if (armor is BaseArmor ar )
             {
                 rating += ar.ArmorRatingScaled;
             }
@@ -1816,18 +1566,6 @@ namespace Server.Mobiles
                 return false;
             }
 
-            if (AnimalForm.UnderTransformation(this))
-            {
-                for (var i = 0; i < AnimalFormRestrictedSkills.Length; i++)
-                {
-                    if (AnimalFormRestrictedSkills[i] == skill)
-                    {
-                        SendLocalizedMessage(1070771); // You cannot use that skill in this form.
-                        return false;
-                    }
-                }
-            }
-
             return DuelContext?.AllowSkillUse(this, skill) != false && DesignContext.Check(this);
         }
 
@@ -1881,7 +1619,7 @@ namespace Server.Mobiles
             }
         }
 
-        public override void GetContextMenuEntries(Mobile from, ref PooledRefList<ContextMenuEntry> list)
+       public override void GetContextMenuEntries(Mobile from, ref PooledRefList<ContextMenuEntry> list)
         {
             base.GetContextMenuEntries(from, ref list);
 
@@ -1892,111 +1630,16 @@ namespace Server.Mobiles
                     list.Add(new OpenBackpackEntry());
                 }
 
-                Quest?.GetContextMenuEntries(ref list);
-
-                if (Alive)
-                {
-                    if (Insurance.Enabled)
-                    {
-                        if (Core.SA)
-                        {
-                            list.Add(new CallbackEntry(1114299, OpenItemInsuranceMenu)); // Open Item Insurance Menu
-                        }
-
-                        list.Add(new CallbackEntry(6201, ToggleItemInsurance)); // Toggle Item Insurance
-
-                        if (!Core.SA)
-                        {
-                            if (AutoRenewInsurance)
-                            {
-                                // Cancel Renewing Inventory Insurance
-                                list.Add(new CallbackEntry(6202, CancelRenewInventoryInsurance));
-                            }
-                            else
-                            {
-                                // Auto Renew Inventory Insurance
-                                list.Add(new CallbackEntry(6200, AutoRenewInventoryInsurance));
-                            }
-                        }
-                    }
-
-                    if (MLQuestSystem.Enabled)
-                    {
-                        list.Add(new CallbackEntry(6169, ToggleQuestItem)); // Toggle Quest Item
-                    }
-                }
-
                 var house = BaseHouse.FindHouseAt(this);
 
-                if (house != null)
+                if (house != null && Alive && house.InternalizedVendors.Count > 0 && house.IsOwner(this))
                 {
-                    if (Alive && house.InternalizedVendors.Count > 0 && house.IsOwner(this))
-                    {
-                        list.Add(new CallbackEntry(6204, GetVendor));
-                    }
-
-                    if (house.IsAosRules && !Region.IsPartOf<SafeZone>()) // Dueling
-                    {
-                        list.Add(new CallbackEntry(6207, LeaveHouse));
-                    }
+                    list.Add(new CallbackEntry(6204, GetVendor));
                 }
 
                 if (JusticeVirtue.IsProtected(this))
                 {
                     list.Add(new CallbackEntry(6157, CancelProtection));
-                }
-
-                if (Alive)
-                {
-                    list.Add(new CallbackEntry(6210, ToggleChampionTitleDisplay));
-                }
-
-                if (Core.HS)
-                {
-                    var ns = from.NetState;
-
-                    if (ns?.ExtendedStatus == true)
-                    {
-                        // Allow Trades / Refuse Trades
-                        list.Add(new CallbackEntry(RefuseTrades ? 1154112 : 1154113, ToggleTrades));
-                    }
-                }
-            }
-            else
-            {
-                if (Core.TOL && from.InRange(this, 2))
-                {
-                    list.Add(new CallbackEntry(1077728, () => OpenTrade(from))); // Trade
-                }
-
-                if (Alive && Core.Expansion >= Expansion.AOS)
-                {
-                    var theirParty = from.Party as Party;
-                    var ourParty = Party as Party;
-
-                    if (theirParty == null && ourParty == null)
-                    {
-                        list.Add(new AddToPartyEntry());
-                    }
-                    else if (theirParty != null && theirParty.Leader == from)
-                    {
-                        if (ourParty == null)
-                        {
-                            list.Add(new AddToPartyEntry());
-                        }
-                        else if (ourParty == theirParty)
-                        {
-                            list.Add(new RemoveFromPartyEntry());
-                        }
-                    }
-                }
-
-                var curhouse = BaseHouse.FindHouseAt(this);
-
-                if (curhouse != null && Alive && Core.Expansion >= Expansion.AOS && curhouse.IsAosRules &&
-                    curhouse.IsFriend(from))
-                {
-                    list.Add(new EjectPlayerEntry());
                 }
             }
         }
@@ -2332,9 +1975,7 @@ namespace Server.Mobiles
                  pm.DuelPlayer.Eliminated) || base.OnMoveOver(m);
 
         public override bool CheckShove(Mobile shoved) =>
-            IgnoreMobiles || shoved.IgnoreMobiles ||
-            TransformationSpellHelper.UnderTransformation(shoved, typeof(WraithFormSpell)) ||
-            base.CheckShove(shoved);
+            IgnoreMobiles || shoved.IgnoreMobiles || base.CheckShove(shoved);
 
         protected override void OnMapChange(Map oldMap)
         {
@@ -2373,34 +2014,12 @@ namespace Server.Mobiles
 
         public override void OnDamage(int amount, Mobile from, bool willKill)
         {
-            int disruptThreshold;
-
-            if (!Core.AOS)
+            if (amount > 0)
             {
-                disruptThreshold = 0;
+                BandageContext.GetContext(this)?.Slip();
             }
-            else if (from?.Player == true)
-            {
-                disruptThreshold = 18;
-            }
-            else
-            {
-                disruptThreshold = 25;
-            }
-
-            if (amount > disruptThreshold)
-            {
-                var c = BandageContext.GetContext(this);
-
-                c?.Slip();
-            }
-
-            Confidence.StopRegenerating(this);
 
             StaminaSystem.FatigueOnDamage(this, amount);
-
-            ReceivedHonorContext?.OnTargetDamaged(from, amount);
-            SentHonorContext?.OnSourceDamaged(from, amount);
 
             base.OnDamage(amount, from, willKill);
         }
@@ -2435,19 +2054,7 @@ namespace Server.Mobiles
 
             DropHolding();
 
-            // During AOS+, insured/blessed items are moved out of their child containers and put directly into the backpack.
-            // This fixes a "bug" where players put blessed items in nested bags and they were dropped on death
-            if (Core.AOS && Backpack?.Deleted == false)
-            {
-                using var queue = Backpack.EnumerateItems(true, FindItems_Callback);
-                foreach (var item in queue)
-                {
-                    Backpack.AddItem(item);
-                }
-            }
-
             EquipSnapshot = [..Items];
-            Insurance.CheckInsuranceBeforeDeath(this);
 
             ReceivedHonorContext?.OnTargetKilled();
             SentHonorContext?.OnSourceKilled();
@@ -2461,11 +2068,6 @@ namespace Server.Mobiles
             if (item.QuestItem)
             {
                 item.QuestItem = false;
-            }
-
-            if (Insurance.CheckItemInsuranceOnDeath(this, item))
-            {
-                return DeathMoveResult.MoveToBackpack;
             }
 
             var res = base.GetParentMoveResultFor(item);
@@ -2484,11 +2086,6 @@ namespace Server.Mobiles
             if (item.QuestItem)
             {
                 item.QuestItem = false;
-            }
-
-            if (Insurance.CheckItemInsuranceOnDeath(this, item))
-            {
-                return DeathMoveResult.MoveToBackpack;
             }
 
             var res = base.GetInventoryMoveResultFor(item);
@@ -2574,8 +2171,6 @@ namespace Server.Mobiles
                 }
             }
 
-            Insurance.CheckInsuranceOnDeath(this);
-
             var killer = FindMostRecentDamager(true);
 
             if (killer is BaseCreature bcKiller)
@@ -2625,24 +2220,6 @@ namespace Server.Mobiles
             if (Alive)
             {
                 return false;
-            }
-
-            if (Core.ML && Skills.SpiritSpeak.Value >= 100.0)
-            {
-                return false;
-            }
-
-            if (Core.AOS)
-            {
-                for (var i = 0; i < hears.Count; ++i)
-                {
-                    var m = hears[i];
-
-                    if (m != this && m.Skills.SpiritSpeak.Value >= 100.0)
-                    {
-                        return false;
-                    }
-                }
             }
 
             return base.MutateSpeech(hears, ref text, ref context);
@@ -2718,45 +2295,6 @@ namespace Server.Mobiles
             }
         }
 
-        public override void Damage(int amount, Mobile from = null, bool informMount = true, bool ignoreEvilOmen = false)
-        {
-            var damageBonus = 1.0;
-
-            if (EvilOmenSpell.EndEffect(this) && !ignoreEvilOmen)
-            {
-                damageBonus += 0.25;
-            }
-
-            var hasBloodOath = false;
-
-            if (from != null)
-            {
-                if (Talisman is BaseTalisman talisman &&
-                    talisman.Protection?.Type?.IsInstanceOfType(from) == true)
-                {
-                    damageBonus -= talisman.Protection.Amount / 100.0;
-                }
-
-                // Is the attacker attacking the blood oath caster?
-                if (BloodOathSpell.GetBloodOath(from) == this)
-                {
-                    hasBloodOath = true;
-                    damageBonus += 0.2;
-                }
-            }
-
-            base.Damage((int)(amount * damageBonus), from, informMount);
-
-            // If the blood oath caster will die then damage is not reflected back to the attacker
-            if (hasBloodOath && Alive && !Deleted && !IsDeadBondedPet)
-            {
-                // Reflect the attacker's original damage back to them, attributed to the caster.
-                // The caster is a player, so the Publish 48 resist mitigation does not apply
-                // (it only reduces reflected damage from creature casters).
-                from.Damage(BloodOathSpell.ComputeReflectedDamage(amount, 0, applyResistMitigation: false), this);
-            }
-        }
-
         public override bool IsHarmfulCriminal(Mobile target)
         {
             if (Stealing.ClassicMode && target is PlayerMobile mobile && mobile.PermaFlags.Count > 0)
@@ -2772,11 +2310,6 @@ namespace Server.Mobiles
             var bc = target as BaseCreature;
 
             if (bc?.InitialInnocent == true && !bc.Controlled)
-            {
-                return false;
-            }
-
-            if (Core.ML && bc?.Controlled == true && this == bc.ControlMaster)
             {
                 return false;
             }
@@ -2843,22 +2376,16 @@ namespace Server.Mobiles
 
                         goto case 25;
                     }
-                case 25:
+                    case 25:
                     {
                         var recipeCount = reader.ReadInt();
 
-                        if (recipeCount > 0)
+                        for (var i = 0; i < recipeCount; i++)
                         {
-                            _acquiredRecipes = new HashSet<int>();
-
-                            for (var i = 0; i < recipeCount; i++)
+                            reader.ReadInt();
+                            if (version <= 33)
                             {
-                                var r = reader.ReadInt();
-                                // Don't add in recipes which we haven't gotten or have been removed
-                                if (version > 33 || reader.ReadBool())
-                                {
-                                    _acquiredRecipes.Add(r);
-                                }
+                                reader.ReadBool();
                             }
                         }
 
@@ -3185,19 +2712,7 @@ namespace Server.Mobiles
                 writer.Write(AutoStabled);
             }
 
-            if (_acquiredRecipes == null)
-            {
-                writer.Write(0);
-            }
-            else
-            {
-                writer.Write(_acquiredRecipes.Count);
-
-                foreach (var recipeId in _acquiredRecipes)
-                {
-                    writer.Write(recipeId);
-                }
-            }
+            writer.Write(0); // Removed Recipes
 
             writer.WriteEncodedInt(ToTItemsTurnedIn);
             writer.Write(ToTTotalMonsterFame); // This ain't going to be a small #.
@@ -3265,11 +2780,6 @@ namespace Server.Mobiles
 
         public override bool CanSee(Mobile m)
         {
-            if (m is CharacterStatue statue)
-            {
-                statue.OnRequestedAnimation(this);
-            }
-
             if (m is PlayerMobile mobile && mobile.VisibilityList.Contains(this))
             {
                 return true;
@@ -3374,18 +2884,6 @@ namespace Server.Mobiles
                     list.Add(titleLabel);
                 }
             }
-
-            if (Core.ML && AllFollowers != null)
-            {
-                foreach (var follower in AllFollowers)
-                {
-                    if (follower is BaseCreature { ControlOrder: OrderType.Guard })
-                    {
-                        list.Add(501129); // guarded
-                        break;
-                    }
-                }
-            }
         }
 
         public override void OnSingleClick(Mobile from)
@@ -3432,65 +2930,6 @@ namespace Server.Mobiles
             base.OnSingleClick(from);
         }
 
-        protected override bool OnMove(Direction d)
-        {
-            if (!Core.SE)
-            {
-                return base.OnMove(d);
-            }
-
-            if (AccessLevel != AccessLevel.Player)
-            {
-                return true;
-            }
-
-            if (Hidden && DesignContext.Find(this) == null) // Hidden & NOT customizing a house
-            {
-                if (!Mounted && Skills.Stealth.Value >= 25.0)
-                {
-                    var running = (d & Direction.Running) != 0;
-
-                    if (running)
-                    {
-                        if ((AllowedStealthSteps -= 2) <= 0)
-                        {
-                            RevealingAction();
-                        }
-                    }
-                    else if (AllowedStealthSteps-- <= 0)
-                    {
-                        Stealth.OnUse(this);
-                    }
-                }
-                else
-                {
-                    RevealingAction();
-                }
-            }
-
-            return true;
-        }
-
-        public override void OnMovement(Mobile m, Point3D oldLocation)
-        {
-            base.OnMovement(m, oldLocation);
-
-            // Passive detect hidden: either party moving within range can trigger detection
-            if (m is PlayerMobile && Utility.InRange(Location, m.Location, 4))
-            {
-                if (m.Hidden && AccessLevel == AccessLevel.Player)
-                {
-                    // A hidden mobile (stealther) moved near us — we try to detect them
-                    DetectHidden.TryDetectStealther(this, m);
-                }
-                else if (Hidden && m.AccessLevel == AccessLevel.Player)
-                {
-                    // We're hidden and a potential detector moved near us — they try to detect us
-                    DetectHidden.TryDetectStealther(m, this);
-                }
-            }
-        }
-
         public void AddFollower(Mobile m)
         {
             _allFollowers ??= new HashSet<Mobile>();
@@ -3533,131 +2972,6 @@ namespace Server.Mobiles
             return false;
         }
 
-        public void AutoStablePets()
-        {
-            var allFollowers = _allFollowers;
-
-            if (!Core.SE || !(allFollowers?.Count > 0))
-            {
-                return;
-            }
-
-            foreach (var follower in allFollowers)
-            {
-                if (follower is not BaseCreature { Controlled: true } pet || pet.ControlMaster == null)
-                {
-                    continue;
-                }
-
-                if (pet.Summoned)
-                {
-                    if (pet.Map != Map)
-                    {
-                        pet.PlaySound(pet.GetAngerSound());
-                        Timer.StartTimer(pet.Delete);
-                    }
-
-                    continue;
-                }
-
-                if ((pet as IMount)?.Rider != null)
-                {
-                    continue;
-                }
-
-                if (pet is PackLlama or PackHorse or Beetle && pet.Backpack?.Items.Count > 0)
-                {
-                    continue;
-                }
-
-                if (pet is BaseEscortable)
-                {
-                    continue;
-                }
-
-                pet.ControlTarget = null;
-                pet.ControlOrder = OrderType.Stay;
-                pet.Internalize();
-
-                pet.SetControlMaster(null);
-
-                pet.IsStabled = true;
-                pet.StabledBy = this;
-
-                pet.Loyalty = BaseCreature.MaxLoyalty; // Wonderfully happy
-
-                Stabled ??= new HashSet<Mobile>();
-                Stabled.Add(pet);
-
-                AutoStabled ??= new HashSet<Mobile>();
-                AutoStabled.Add(pet);
-            }
-        }
-
-        public void ClaimAutoStabledPets()
-        {
-            if (!Core.SE || !(AutoStabled?.Count > 0))
-            {
-                return;
-            }
-
-            if (!Alive)
-            {
-                // Your pet was unable to join you while you are a ghost.  Please re-login once you have ressurected to claim your pets.
-                SendLocalizedMessage(1076251);
-                return;
-            }
-
-            foreach (var stabled in AutoStabled)
-            {
-                if (stabled is not BaseCreature pet)
-                {
-                    continue;
-                }
-
-                if (pet.Deleted)
-                {
-                    pet.IsStabled = false;
-                    pet.StabledBy = null;
-
-                    Stabled?.Remove(pet);
-                    continue;
-                }
-
-                if (Followers + pet.ControlSlots <= FollowersMax)
-                {
-                    pet.SetControlMaster(this);
-
-                    pet.ControlTarget = this;
-                    pet.ControlOrder = OrderType.Follow;
-
-                    pet.MoveToWorld(Location, Map);
-
-                    pet.IsStabled = false;
-                    pet.StabledBy = null;
-
-                    pet.Loyalty = BaseCreature.MaxLoyalty; // Wonderfully Happy
-
-                    Stabled?.Remove(pet);
-                }
-                else
-                {
-                    // ~1_NAME~ remained in the stables because you have too many followers.
-                    SendLocalizedMessage(1049612, pet.Name);
-                }
-            }
-
-            AutoStabled = null;
-        }
-
-        private void ToggleItemInsurance() => Insurance.ToggleItemInsurance(this);
-
-        private void OpenItemInsuranceMenu() => Insurance.OpenItemInsuranceMenu(this);
-
-        private void CancelRenewInventoryInsurance() => Insurance.CancelRenewInventoryInsurance(this);
-
-        private void AutoRenewInventoryInsurance() => Insurance.AutoRenewInventoryInsurance(this);
-
         private void ToggleQuestItem()
         {
             if (!CheckAlive())
@@ -3672,10 +2986,7 @@ namespace Server.Mobiles
         {
             if (NetState != null)
             {
-                BaseMLQuestGump.CloseOtherGumps(this);
                 var gumps = this.GetGumps();
-                gumps.Close<QuestLogDetailedGump>();
-                gumps.Close<QuestLogGump>();
                 gumps.Close<QuestOfferGump>();
             }
 
@@ -3704,10 +3015,6 @@ namespace Server.Mobiles
             {
                 item.QuestItem = false;
                 SendLocalizedMessage(1072354); // You remove Quest Item status from the item
-            }
-            else if (MLQuestSystem.MarkQuestItem(this, item))
-            {
-                SendLocalizedMessage(1072353); // You set the item to Quest Item status
             }
             else
             {
@@ -3759,12 +3066,6 @@ namespace Server.Mobiles
             {
                 return ApplyPoisonResult.Immune;
             }
-
-            if (EvilOmenSpell.EndEffect(this))
-            {
-                poison = Poison.IncreaseLevel(poison);
-            }
-
             var result = base.ApplyPoison(from, poison);
 
             if (from != null && result == ApplyPoisonResult.Poisoned && PoisonTimer is PoisonImpl.PoisonTimer timer)
@@ -3843,11 +3144,6 @@ namespace Server.Mobiles
                 // You have successfully obtained a respectable skill level, and have outgrown your status as a young player!
                 ((Account)Account)?.RemoveYoungStatus(1019036);
             }
-
-            if (MLQuestSystem.Enabled)
-            {
-                MLQuestSystem.HandleSkillGain(this, skill);
-            }
         }
 
         public override void OnAccessLevelChanged(AccessLevel oldLevel)
@@ -3888,7 +3184,7 @@ namespace Server.Mobiles
                 foreach (var follower in _allFollowers)
                 {
                     // Escorts and hirelings notice a deleted master and walk off on their own.
-                    if (follower is BaseCreature bc and not (BaseEscortable or BaseHire))
+                    if (follower is BaseCreature bc and not BaseHire)
                     {
                         followers.Enqueue(bc);
                     }
@@ -3917,18 +3213,11 @@ namespace Server.Mobiles
                 return CalcMoves.TurnDelay; // We are NOT actually moving (just a direction change)
             }
 
-            var context = TransformationSpellHelper.GetContext(this);
-
-            if (context?.Type == typeof(ReaperFormSpell))
-            {
-                return CalcMoves.WalkFootDelay;
-            }
-
             var running = (dir & Direction.Running) != 0;
 
             var onHorse = Mount != null;
 
-            if (onHorse || AnimalForm.GetContext(this)?.SpeedBoost == true)
+            if (onHorse)
             {
                 return running ? CalcMoves.RunMountDelay : CalcMoves.WalkMountDelay;
             }
@@ -4038,17 +3327,6 @@ namespace Server.Mobiles
                 }
             }
 
-            if (Core.ML && Map == Faction.Facet)
-            {
-                var faction = Faction.Find(this);
-
-                if (faction != null)
-                {
-                    var adjunct = $"[{faction.Definition.Abbreviation}]";
-                    suffix = suffix.Length == 0 ? adjunct : $"{suffix} {adjunct}";
-                }
-            }
-
             return base.ApplyNameSuffix(suffix);
         }
 
@@ -4141,14 +3419,6 @@ namespace Server.Mobiles
             {
                 list = m_IlshenarDeathDestinations;
             }
-            else if (map == Map.Malas)
-            {
-                list = m_MalasDeathDestinations;
-            }
-            else if (map == Map.Tokuno)
-            {
-                list = m_TokunoDeathDestinations;
-            }
             else
             {
                 return false;
@@ -4218,28 +3488,6 @@ namespace Server.Mobiles
             DisplayChampionTitle = !DisplayChampionTitle;
             InvalidateProperties();
         }
-
-        public bool HasRecipe(Recipe r) => r != null && HasRecipe(r.ID);
-
-        public bool HasRecipe(int recipeID) => _acquiredRecipes?.Contains(recipeID) == true;
-
-        public void AcquireRecipe(Recipe r)
-        {
-            if (r != null)
-            {
-                AcquireRecipe(r.ID);
-            }
-        }
-
-        public void AcquireRecipe(int recipeID)
-        {
-            _acquiredRecipes ??= new HashSet<int>();
-            _acquiredRecipes.Add(recipeID);
-        }
-
-        public void RemoveRecipe(int recipeID) => _acquiredRecipes?.Remove(recipeID);
-
-        public void ResetRecipes() => _acquiredRecipes = null;
 
         public void SendAddBuffPacket(BuffInfo buffInfo)
         {

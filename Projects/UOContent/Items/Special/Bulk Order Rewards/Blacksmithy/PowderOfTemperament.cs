@@ -86,8 +86,7 @@ public partial class PowderOfTemperament : Item, IUsesRemaining
                 return;
             }
 
-            if (!item.IsChildOf(from.Backpack) && (!Core.ML || item.Parent != from) ||
-                !_powder.IsChildOf(from.Backpack))
+            if (!item.IsChildOf(from.Backpack) || !_powder.IsChildOf(from.Backpack))
             {
                 from.SendLocalizedMessage(1042001); // That must be in your pack for you to use it.
                 return;
@@ -102,7 +101,7 @@ public partial class PowderOfTemperament : Item, IUsesRemaining
                 return;
             }
 
-            var initMaxHP = Core.AOS ? 255 : wearable.InitMaxHits;
+            var initMaxHP = wearable.InitMaxHits;
 
             wearable.UnscaleDurability();
 

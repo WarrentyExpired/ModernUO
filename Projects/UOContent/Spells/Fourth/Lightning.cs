@@ -29,28 +29,17 @@ namespace Server.Spells.Fourth
 
                 SpellHelper.CheckReflect((int)Circle, Caster, ref m);
 
-                double damage;
+                double damage = Utility.Random(12, 9);
 
-                if (Core.AOS)
+                if (CheckResisted(m))
                 {
-                    damage = GetNewAosDamage(23, 1, 4, m);
-                }
-                else
-                {
-                    damage = Utility.Random(12, 9);
+                    damage *= 0.75;
 
-                    if (CheckResisted(m))
-                    {
-                        damage *= 0.75;
-
-                        m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
-                    }
-
-                    damage *= GetDamageScalar(m);
+                    m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
                 }
 
+                damage *= GetDamageScalar(m);
                 m.BoltEffect(0);
-
                 SpellHelper.Damage(this, m, damage, 0, 0, 0, 0, 100);
             }
         }

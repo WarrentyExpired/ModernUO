@@ -12,9 +12,7 @@ namespace Server.Spells
          * Mana requirements formula: (14 * (circle - 1)) + 2 = 50% probability
          * Add or subtract 20 for max or min limits
          */
-        private static readonly double[] _requiredSkill = Core.ML ?
-            new[] { -46.0, -32.0, -18.0, -4.0, 10.0, 24.0, 38.0, 52.0, 66.0, 80.0 } :
-            new[] { -50.0, -30.0, 0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0 };
+        private static readonly double[] _requiredSkill = new[] { -50.0, -30.0, 0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0 };
 
         public MagerySpell(Mobile caster, Item scroll, SpellInfo info) : base(caster, scroll, info)
         {
@@ -24,8 +22,7 @@ namespace Server.Spells
 
         public override TimeSpan CastDelayBase => TimeSpan.FromSeconds((3 + (int)Circle) * CastDelaySecondsPerTick);
 
-        public override bool ConsumeReagents() =>
-            base.ConsumeReagents() || ArcaneGem.ConsumeCharges(Caster, Core.SE ? 1 : 1 + (int)Circle);
+        public override bool ConsumeReagents() => base.ConsumeReagents();
 
         public override void GetCastSkills(out double min, out double max)
         {
@@ -100,17 +97,12 @@ namespace Server.Spells
 
         public override TimeSpan GetCastDelay()
         {
-            if (!Core.ML && Scroll is BaseWand)
+            if (Scroll is BaseWand)
             {
                 return TimeSpan.Zero;
             }
 
-            if (!Core.AOS)
-            {
-                return TimeSpan.FromSeconds(0.5 + 0.25 * (int)Circle);
-            }
-
-            return base.GetCastDelay();
+            return TimeSpan.FromSeconds(0.5 + 0.25 * (int)Circle);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using ModernUO.Serialization;
+using ModernUO.Serialization;
 
 namespace Server.Items;
 
@@ -10,5 +10,5 @@ public partial class DragonsBlood : BaseReagent
     {
     }
 
-    public override bool IsDeedable => Core.ML;
+    public override bool IsDeedable => true;
 }

@@ -23,7 +23,7 @@ namespace Server.Spells.Eighth
 
         public override SpellCircle Circle => SpellCircle.Eighth;
 
-        public override bool DelayedDamage => !Core.AOS;
+        public override bool DelayedDamage => true;
 
         public override void OnCast()
         {
@@ -40,8 +40,7 @@ namespace Server.Spells.Eighth
                 using var queue = PooledRefQueue<Mobile>.Create();
                 foreach (var m in Caster.GetMobilesInRange(1 + (int)(Caster.Skills.Magery.Value / 15.0)))
                 {
-                    if (Caster != m && SpellHelper.ValidIndirectTarget(Caster, m) && Caster.CanBeHarmful(m, false) &&
-                        (!Core.AOS || Caster.InLOS(m)))
+                    if (Caster != m && SpellHelper.ValidIndirectTarget(Caster, m) && Caster.CanBeHarmful(m, false))
                     {
                         queue.Enqueue(m);
                     }
@@ -51,33 +50,16 @@ namespace Server.Spells.Eighth
                 {
                     var m = queue.Dequeue();
 
-                    int damage;
+                    int damage = m.Hits * 6 / 10;
 
-                    if (Core.AOS)
+                    if (!m.Player && damage < 10)
                     {
-                        damage = m.Hits / 2;
-
-                        if (!m.Player)
-                        {
-                            damage = Math.Clamp(damage, 15, 100);
-                        }
-
-                        damage += Utility.RandomMinMax(0, 15);
+                        damage = 10;
                     }
-                    else
+                    else if (damage > 75)
                     {
-                        damage = m.Hits * 6 / 10;
-
-                        if (!m.Player && damage < 10)
-                        {
-                            damage = 10;
-                        }
-                        else if (damage > 75)
-                        {
-                            damage = 75;
-                        }
+                        damage = 75;
                     }
-
                     Caster.DoHarmful(m);
                     SpellHelper.Damage(TimeSpan.Zero, m, Caster, damage, 100, 0, 0, 0, 0);
                 }

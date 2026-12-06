@@ -35,7 +35,7 @@ public partial class FireHorn : Item
             return false;
         }
 
-        if (from.Backpack?.GetAmount(typeof(SulfurousAsh)) < (Core.AOS ? 4 : 15))
+        if (from.Backpack?.GetAmount(typeof(SulfurousAsh)) < (15))
         {
             from.SendLocalizedMessage(1049617); // You do not have enough sulfurous ash.
             return false;
@@ -61,7 +61,7 @@ public partial class FireHorn : Item
         }
 
         from.BeginAction<FireHorn>();
-        Timer.StartTimer(Core.AOS ? TimeSpan.FromSeconds(6.0) : TimeSpan.FromSeconds(12.0),
+        Timer.StartTimer(TimeSpan.FromSeconds(12.0),
             () =>
             {
                 from.EndAction<FireHorn>();
@@ -81,7 +81,7 @@ public partial class FireHorn : Item
             return;
         }
 
-        var sulfAsh = Core.AOS ? 4 : 15;
+        var sulfAsh = 15;
         from.Backpack.ConsumeUpTo(typeof(SulfurousAsh), sulfAsh);
 
         from.PlaySound(0x15F);
@@ -100,8 +100,7 @@ public partial class FireHorn : Item
         using var targets = PooledRefQueue<Mobile>.Create();
         foreach (var m in from.Map.GetMobilesInRange(loc, 2))
         {
-            if (from != m && SpellHelper.ValidIndirectTarget(from, m) && from.CanBeHarmful(m, false) &&
-                (!Core.AOS || from.InLOS(m)))
+            if (from != m && SpellHelper.ValidIndirectTarget(from, m) && from.CanBeHarmful(m, false))
             {
                 targets.Enqueue(m);
 
@@ -120,51 +119,19 @@ public partial class FireHorn : Item
 
             int minDamage, maxDamage;
 
-            if (Core.AOS)
+            var total = prov + disc / 5 + peace / 5;
+
+            if (playerVsPlayer)
             {
-                var musicScaled = music + Math.Max(0, music - 900) * 2;
-                var provScaled = prov + Math.Max(0, prov - 900) * 2;
-                var discScaled = disc + Math.Max(0, disc - 900) * 2;
-                var peaceScaled = peace + Math.Max(0, peace - 900) * 2;
-
-                var weightAvg = (musicScaled + provScaled * 3 + discScaled * 3 + peaceScaled) / 80;
-
-                int avgDamage;
-                if (playerVsPlayer)
-                {
-                    avgDamage = weightAvg / 3;
-                }
-                else
-                {
-                    avgDamage = weightAvg / 2;
-                }
-
-                minDamage = avgDamage * 9 / 10;
-                maxDamage = avgDamage * 10 / 9;
+                total /= 3;
             }
-            else
-            {
-                var total = prov + disc / 5 + peace / 5;
 
-                if (playerVsPlayer)
-                {
-                    total /= 3;
-                }
-
-                maxDamage = total * 2 / 30;
-                minDamage = maxDamage * 7 / 10;
-            }
+            maxDamage = total * 2 / 30;
+            minDamage = maxDamage * 7 / 10;
 
             double damage = Utility.RandomMinMax(minDamage, maxDamage);
 
-            if (Core.AOS && targets.Count > 1)
-            {
-                damage = damage * 2 / targets.Count;
-            }
-            else if (!Core.AOS)
-            {
-                damage /= targets.Count;
-            }
+            damage /= targets.Count;
 
             while (targets.Count > 0)
             {
@@ -172,7 +139,7 @@ public partial class FireHorn : Item
 
                 var toDeal = damage;
 
-                if (!Core.AOS && m.CheckSkill(SkillName.MagicResist, 0.0, 120.0))
+                if (m.CheckSkill(SkillName.MagicResist, 0.0, 120.0))
                 {
                     toDeal *= 0.5;
                     m.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
@@ -185,7 +152,7 @@ public partial class FireHorn : Item
             }
         }
 
-        var breakChance = Core.AOS ? 0.01 : 0.16;
+        var breakChance = 0.16;
         if (Utility.RandomDouble() < breakChance)
         {
             from.SendLocalizedMessage(1049619); // The fire horn crumbles in your hands.
@@ -197,7 +164,7 @@ public partial class FireHorn : Item
     {
         private readonly FireHorn m_Horn;
 
-        public InternalTarget(FireHorn horn) : base(Core.AOS ? 3 : 2, true, TargetFlags.Harmful) => m_Horn = horn;
+        public InternalTarget(FireHorn horn) : base(2, true, TargetFlags.Harmful) => m_Horn = horn;
 
         protected override void OnTarget(Mobile from, object targeted)
         {

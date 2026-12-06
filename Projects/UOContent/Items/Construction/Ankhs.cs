@@ -9,22 +9,11 @@ namespace Server.Items
     public static class Ankhs
     {
         public const int ResurrectRange = 2;
-        public const int TitheRange = 2;
         public const int LockRange = 2;
 
         public static void GetContextMenuEntries(Mobile from, Item item, ref PooledRefList<ContextMenuEntry> list)
         {
-            if (Core.UOTD && !Core.AOS && from is PlayerMobile mobile)
-            {
-                list.Add(new LockKarmaEntry(mobile.KarmaLocked));
-            }
-
             list.Add(new ResurrectEntry(from.Alive));
-
-            if (Core.AOS)
-            {
-                list.Add(new TitheEntry(from.Alive));
-            }
         }
 
         public static void Resurrect(Mobile m, Item item)
@@ -89,19 +78,6 @@ namespace Server.Items
                 else
                 {
                     pm.SendLocalizedMessage(1060191); // Your karma has been unlocked. Your karma can be raised again.
-                }
-            }
-        }
-
-        private class TitheEntry : ContextMenuEntry
-        {
-            public TitheEntry(bool enabled) : base(6198, TitheRange) => Enabled = enabled;
-
-            public override void OnClick(Mobile from, IEntity target)
-            {
-                if (from.CheckAlive())
-                {
-                    from.SendGump(new TithingGump(from));
                 }
             }
         }

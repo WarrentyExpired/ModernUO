@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace Server.Mobiles;
 
@@ -35,121 +35,60 @@ public class RuneCorruption : MonsterAbilitySingleTargetDoT
 
         source.DoHarmful(defender);
 
-        if (Core.ML)
+        if (defender.PhysicalResistance > 0)
         {
-            if (defender.PhysicalResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Physical,
-                        Name,
-                        -(defender.PhysicalResistance / 2)
-                    )
-                );
-            }
-
-            if (defender.FireResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Fire,
-                        Name,
-                        -(defender.FireResistance / 2)
-                    )
-                );
-            }
-
-            if (defender.ColdResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Cold,
-                        Name,
-                        -(defender.ColdResistance / 2)
-                    )
-                );
-            }
-
-            if (defender.PoisonResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Poison,
-                        Name,
-                        -(defender.PoisonResistance / 2)
-                    )
-                );
-            }
-
-            if (defender.EnergyResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Energy,
-                        Name,
-                        -(defender.EnergyResistance / 2)
-                    )
-                );
-            }
-        }
-        else
-        {
-            if (defender.PhysicalResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Physical,
-                        Name,
-                        defender.PhysicalResistance > 70 ? -70 : -defender.PhysicalResistance
-                    )
-                );
-            }
-
-            if (defender.FireResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Fire,
-                        Name,
-                        defender.FireResistance > 70 ? -70 : -defender.FireResistance
-                    )
-                );
-            }
-
-            if (defender.ColdResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Cold,
-                        Name,
-                        defender.ColdResistance > 70 ? -70 : -defender.ColdResistance
-                    )
-                );
-            }
-
-            if (defender.PoisonResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Poison,
-                        Name,
-                        defender.PoisonResistance > 70 ? -70 : -defender.PoisonResistance
-                    )
-                );
-            }
-
-            if (defender.EnergyResistance > 0)
-            {
-                defender.AddResistanceMod(
-                    new ResistanceMod(
-                        ResistanceType.Energy,
-                        Name,
-                        defender.EnergyResistance > 70 ? -70 : -defender.EnergyResistance
-                    )
-                );
-            }
+            defender.AddResistanceMod(
+                new ResistanceMod(
+                    ResistanceType.Physical,
+                    Name,
+                    defender.PhysicalResistance > 70 ? -70 : -defender.PhysicalResistance
+                )
+            );
         }
 
+        if (defender.FireResistance > 0)
+        {
+            defender.AddResistanceMod(
+                new ResistanceMod(
+                    ResistanceType.Fire,
+                    Name,
+                    defender.FireResistance > 70 ? -70 : -defender.FireResistance
+                )
+            );
+        }
+
+        if (defender.ColdResistance > 0)
+        {
+            defender.AddResistanceMod(
+                new ResistanceMod(
+                    ResistanceType.Cold,
+                    Name,
+                    defender.ColdResistance > 70 ? -70 : -defender.ColdResistance
+                )
+            );
+        }
+
+        if (defender.PoisonResistance > 0)
+        {
+            defender.AddResistanceMod(
+                new ResistanceMod(
+                    ResistanceType.Poison,
+                    Name,
+                    defender.PoisonResistance > 70 ? -70 : -defender.PoisonResistance
+                )
+            );
+        }
+
+        if (defender.EnergyResistance > 0)
+        {
+            defender.AddResistanceMod(
+                new ResistanceMod(
+                    ResistanceType.Energy,
+                    Name,
+                    defender.EnergyResistance > 70 ? -70 : -defender.EnergyResistance
+                )
+            );
+        }
         defender.FixedEffect(0x37B9, 10, 5);
     }
 

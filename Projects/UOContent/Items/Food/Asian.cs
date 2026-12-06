@@ -69,7 +69,7 @@ public partial class SushiPlatter : Food
     [Constructible]
     public SushiPlatter() : base(0x2840)
     {
-        Stackable = Core.ML;
+        Stackable = true;
         FillFactor = 2;
     }
 

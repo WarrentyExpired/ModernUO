@@ -649,7 +649,7 @@ public partial class Container : Item
 
         if (DisplaysContent) // CheckContentDisplay( from ))
         {
-            if (Core.ML)
+            if (Core.UOR)
             {
                 if (ParentsContain<BankBox>()) // Root Parent is the Mobile. Parent could be another container.
                 {

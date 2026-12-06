@@ -9,10 +9,7 @@ public partial class OrderShield : BaseShield
     [Constructible]
     public OrderShield() : base(0x1BC4)
     {
-        if (!Core.AOS)
-        {
-            LootType = LootType.Newbied;
-        }
+        LootType = LootType.Newbied;
     }
 
     public override double DefaultWeight => 7.0;
@@ -42,7 +39,7 @@ public partial class OrderShield : BaseShield
 
     public virtual bool Validate(Mobile m)
     {
-        if (Core.AOS || m is not { Player: true, AccessLevel: AccessLevel.Player })
+        if (m is not { Player: true, AccessLevel: AccessLevel.Player })
         {
             return true;
         }

@@ -10,7 +10,7 @@ namespace Server.Mobiles
         [Constructible]
         public EnergyVortex() : base(AIType.AI_Melee)
         {
-            if (Core.SE && Utility.Random(500) == 0) // Per OSI FoF, it's a 1/500 chance.
+            if (Utility.Random(500) == 0) // Per OSI FoF, it's a 1/500 chance.
             {
                 // Llama vortex!
                 Body = 0xDC;
@@ -25,7 +25,7 @@ namespace Server.Mobiles
             SetDex(200);
             SetInt(100);
 
-            SetHits(Core.SE ? 140 : 70);
+            SetHits(70);
             SetStam(250);
             SetMana(0);
 
@@ -48,7 +48,7 @@ namespace Server.Mobiles
             Karma = 0;
 
             VirtualArmor = 40;
-            ControlSlots = Core.SE ? 2 : 1;
+            ControlSlots = 2;
         }
 
         public override string CorpseName => "an energy vortex corpse";
@@ -63,7 +63,7 @@ namespace Server.Mobiles
         public override bool BleedImmune => true;
         public override Poison PoisonImmune => Poison.Lethal;
 
-        public override bool FollowsAcquireRules => Core.AOS || SummonMaster?.Player != true ||
+        public override bool FollowsAcquireRules => SummonMaster?.Player != true ||
                                                     (Map?.Rules & MapRules.HarmfulRestrictions) != 0;
 
         public override double GetFightModeRanking(Mobile m, FightMode acqType, bool bPlayerOnly) =>
@@ -75,7 +75,7 @@ namespace Server.Mobiles
 
         public override void OnThink()
         {
-            if (Core.SE && Summoned)
+            if (Summoned)
             {
                 using var list = PooledRefList<Mobile>.Create();
                 foreach (var m in GetMobilesInRange(5))

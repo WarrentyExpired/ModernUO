@@ -108,14 +108,6 @@ public partial class RecallRune : Item
         {
             Hue = House != null ? 0x55F : 1102;
         }
-        else if (_targetMap == Map.Malas)
-        {
-            Hue = House != null ? 0x55F : 1102;
-        }
-        else if (_targetMap == Map.Tokuno)
-        {
-            Hue = House != null ? 0x47F : 1154;
-        }
     }
 
     public void Mark(Mobile m)
@@ -123,44 +115,10 @@ public partial class RecallRune : Item
         _marked = true;
 
         var setDesc = false;
-        if (Core.AOS)
-        {
-            _house = BaseHouse.FindHouseAt(m);
 
-            if (_house == null)
-            {
-                Target = m.Location;
-                _targetMap = m.Map;
-            }
-            else
-            {
-                var sign = _house.Sign;
-
-                _description = (sign?.Name?.Trim()).DefaultIfNullOrEmpty("an unnamed house");
-
-                setDesc = true;
-
-                var x = _house.BanLocation.X;
-                var y = _house.BanLocation.Y + 2;
-                var z = _house.BanLocation.Z;
-
-                var map = _house.Map;
-
-                if (map?.CanFit(x, y, z, 16, false, false) == false)
-                {
-                    z = map.GetAverageZ(x, y);
-                }
-
-                Target = new Point3D(x, y, z);
-                _targetMap = map;
-            }
-        }
-        else
-        {
-            _house = null;
-            Target = m.Location;
-            _targetMap = m.Map;
-        }
+        _house = null;
+        Target = m.Location;
+        _targetMap = m.Map;
 
         if (!setDesc)
         {
@@ -184,15 +142,7 @@ public partial class RecallRune : Item
                 desc = "an unknown location";
             }
 
-            if (_targetMap == Map.Tokuno)
-            {
-                list.Add(House != null ? 1063260 : 1063259, $"a recall rune for {desc}"); // ~1_val~ (Tokuno Islands)[(House)]
-            }
-            else if (_targetMap == Map.Malas)
-            {
-                list.Add(House != null ? 1062454 : 1060804, $"a recall rune for {desc}"); // ~1_val~ (Malas)[(House)]
-            }
-            else if (_targetMap == Map.Felucca)
+            if (_targetMap == Map.Felucca)
             {
                 list.Add(House != null ? 1062452 : 1060805, $"a recall rune for {desc}"); // ~1_val~ (Felucca)[(House)]
             }
@@ -217,23 +167,8 @@ public partial class RecallRune : Item
         {
             var desc = (_description?.Trim()).DefaultIfNullOrEmpty("an unknown location");
 
-            if (_targetMap == Map.Tokuno)
-            {
-                LabelTo(
-                    from,
-                    House != null ? 1063260 : 1063259, // ~1_val~ (Tokuno Islands)[(House)]
-                    $"a recall rune for {desc}"
-                );
-            }
-            else if (_targetMap == Map.Malas)
-            {
-                LabelTo(
-                    from,
-                    House != null ? 1062454 : 1060804, // ~1_val~ (Malas)[(House)]
-                    $"a recall rune for {desc}"
-                );
-            }
-            else if (_targetMap == Map.Felucca)
+
+            if (_targetMap == Map.Felucca)
             {
                 LabelTo(
                     from,

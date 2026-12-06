@@ -6,7 +6,6 @@ using Server.Engines.ConPVP;
 using Server.Mobiles;
 using Server.Regions;
 using Server.Spells;
-using Server.Spells.Ninjitsu;
 using Server.Targeting;
 
 namespace Server.Items;
@@ -125,15 +124,6 @@ public partial class BallOfSummoning : Item, TranslocationItem
             return;
         }
 
-        var animalContext = AnimalForm.GetContext(from);
-
-        if (Core.ML && animalContext != null)
-        {
-            // You cannot use a Crystal Ball of Pet Summoning while in animal form.
-            from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 1080073);
-            return;
-        }
-
         if (Pet == null)
         {
             LinkPet(from);
@@ -197,15 +187,6 @@ public partial class BallOfSummoning : Item, TranslocationItem
         {
             // You cannot summon your pet to this location.
             this.SendLocalizedMessageTo(from, 1080049, 0x22);
-        }
-        else if (Core.ML && from is PlayerMobile mobile && Core.Now < mobile.LastPetBallTime.AddSeconds(15.0))
-        {
-            // You must wait a few seconds before you can summon your pet.
-            this.SendLocalizedMessageTo(mobile, 1080072, 0x22);
-        }
-        else if (Core.ML)
-        {
-            new PetSummoningSpell(this, from).Cast();
         }
         else
         {

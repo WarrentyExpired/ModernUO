@@ -298,7 +298,7 @@ public class PlayerMurderSystem : GenericPersistence
         var wasMurderer = killer.Murderer;
         OnPlayerMurder(pk);
 
-        Titles.SetKarma(pk, pk.Kills * (Core.AOS ? -2000 : -1000), true);
+        Titles.SetKarma(pk, pk.Kills * (-1000), true);
 
         pk.SendLocalizedMessage(1049067); // You have been reported for murder!
 
@@ -336,24 +336,8 @@ public class PlayerMurderSystem : GenericPersistence
 
     public static void ReportKillsToSelf(PlayerMobile player)
     {
-        if (Core.SA)
-        {
-            player.SendLocalizedMessage(1114370, $"{player.ShortTermMurders}\t{player.Kills}");
-        }
-        else if (Core.SE)
-        {
-            player.SendMessage($"Short Term Murders: {player.ShortTermMurders} Long Term Murders: {player.Kills}");
-        }
-        else if (Core.AOS)
-        {
-            player.SendMessage($"Short Term Murders: {player.ShortTermMurders}");
-            player.SendMessage($"Long Term Murders: {player.Kills}");
-            if (PingPongEnabled)
-            {
-                player.SendMessage($"Ping Pongs: {player.PingPongs}");
-            }
-        }
-        else if (!Core.T2A)
+
+        if (!Core.T2A)
         {
             // No "i must consider my sins" before t2a
         }

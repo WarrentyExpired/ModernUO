@@ -56,21 +56,13 @@ namespace Server.SkillHandlers
 
                     var startTimer = false;
 
-                    if (targeted is Food or FukiyaDarts or Shuriken)
+                    if (targeted is Food)
                     {
                         startTimer = true;
                     }
                     else if (targeted is BaseWeapon weapon)
                     {
-                        if (Core.AOS)
-                        {
-                            startTimer = weapon.PrimaryAbility == WeaponAbility.InfectiousStrike ||
-                                         weapon.SecondaryAbility == WeaponAbility.InfectiousStrike;
-                        }
-                        else if (weapon.Layer == Layer.OneHanded)
-                        {
-                            startTimer = weapon.Type is WeaponType.Slashing or WeaponType.Piercing;
-                        }
+                        startTimer = weapon.Type is WeaponType.Slashing or WeaponType.Piercing;
                     }
 
                     if (startTimer)
@@ -87,18 +79,9 @@ namespace Server.SkillHandlers
                     }
                     else // Target can't be poisoned
                     {
-                        if (Core.AOS)
-                        {
-                            from.SendLocalizedMessage(
-                                1060204
-                            ); // You cannot poison that! You can only poison infectious weapons, food or drink.
-                        }
-                        else
-                        {
-                            from.SendLocalizedMessage(
-                                502145
-                            ); // You cannot poison that! You can only poison bladed or piercing weapons, food or drink.
-                        }
+                        from.SendLocalizedMessage(
+                            502145
+                        ); // You cannot poison that! You can only poison bladed or piercing weapons, food or drink.
                     }
                 }
 
@@ -132,23 +115,6 @@ namespace Server.SkillHandlers
                                 weapon.Poison = m_Poison;
                                 weapon.PoisonCharges = 18 - m_Poison.Level * 2;
                             }
-                            else if (m_Target is FukiyaDarts darts)
-                            {
-                                darts.Poison = m_Poison;
-                                darts.PoisonCharges = Math.Min(
-                                    18 - m_Poison.Level * 2,
-                                    darts.UsesRemaining
-                                );
-                            }
-                            else if (m_Target is Shuriken shuriken)
-                            {
-                                shuriken.Poison = m_Poison;
-                                shuriken.PoisonCharges = Math.Min(
-                                    18 - m_Poison.Level * 2,
-                                    shuriken.UsesRemaining
-                                );
-                            }
-
                             m_From.SendLocalizedMessage(1010517); // You apply the poison
 
                             Titles.AwardKarma(m_From, -20, true);

@@ -37,14 +37,12 @@ namespace Server.Mobiles
             SetSkill(SkillName.MagicResist, 175.2, 200.0);
             SetSkill(SkillName.Tactics, 90.1, 100.0);
             SetSkill(SkillName.Wrestling, 75.1, 100.0);
-            SetSkill(SkillName.Necromancy, 120.1, 130.0);
-            SetSkill(SkillName.SpiritSpeak, 120.1, 130.0);
 
             Fame = 23000;
             Karma = -23000;
 
             VirtualArmor = 60;
-            PackNecroReg(30, 275);
+            PackReg(30, 275);
         }
 
         public override string CorpseName => "an ancient lich's corpse";

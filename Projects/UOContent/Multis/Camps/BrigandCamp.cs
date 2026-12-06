@@ -53,19 +53,6 @@ public partial class BrigandCamp : BaseCamp
         {
             AddMobile(Brigands, 6, Utility.RandomMinMax(-7, 7), Utility.RandomMinMax(-7, 7), 0);
         }
-
-        BaseCreature bc = Utility.Random(2) switch
-        {
-            0 => new Noble(),
-            _ => new SeekerOfAdventure()
-        };
-
-        bc.IsPrisoner = true;
-        bc.CantWalk = true;
-        _prisoner = bc;
-
-        _prisoner.YellHue = Utility.RandomList(0x57, 0x67, 0x77, 0x87, 0x117);
-        AddMobile(_prisoner, 2, Utility.RandomMinMax(-2, 2), Utility.RandomMinMax(-2, 2), 0);
     }
 
     private void AddCampChests()

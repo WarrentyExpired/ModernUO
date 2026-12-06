@@ -52,7 +52,7 @@ public abstract class BaseFactionTrap : BaseTrap
 
     public virtual TimeSpan ConcealPeriod => TimeSpan.FromMinutes(1.0);
 
-    public virtual TimeSpan DecayPeriod => Core.AOS ? TimeSpan.FromDays(1.0) : TimeSpan.MaxValue;
+    public virtual TimeSpan DecayPeriod => TimeSpan.MaxValue;
 
     public override void OnTrigger(Mobile from)
     {
@@ -110,17 +110,6 @@ public abstract class BaseFactionTrap : BaseTrap
         if (m == null)
         {
             return 502956; // You cannot place a trap on that.
-        }
-
-        if (Core.ML)
-        {
-            foreach (var item in m.GetItemsAt(p))
-            {
-                if (item is BaseFactionTrap trap && trap.Faction == Faction)
-                {
-                    return 1075263; // There is already a trap belonging to your faction at this location.;
-                }
-            }
         }
 
         switch (AllowedPlacing)

@@ -4,7 +4,6 @@ using Server.Items;
 using Server.Multis;
 using Server.Network;
 using Server.Prompts;
-using Server.Spells.Chivalry;
 using Server.Spells.Fourth;
 using Server.Spells.Seventh;
 
@@ -57,16 +56,6 @@ public class RunebookGump : DynamicGump
         if (map == Map.Ilshenar)
         {
             return 1102;
-        }
-
-        if (map == Map.Malas)
-        {
-            return 1102;
-        }
-
-        if (map == Map.Tokuno)
-        {
-            return 1154;
         }
 
         return 0;
@@ -193,25 +182,11 @@ public class RunebookGump : DynamicGump
             builder.AddButton(160 + half * 140, 20, defButtonID, defButtonID, 2 + index * 6 + 2);
             builder.AddHtmlLocalized(175 + half * 140, 15, 100, 18, 1011300); // Set default
 
-            if (Core.AOS)
-            {
-                builder.AddButton(135 + half * 160, 140, 2103, 2104, 2 + index * 6 + 3);
-                builder.AddHtmlLocalized(150 + half * 160, 136, 110, 20, 1062722); // Recall
+            // Recall button
+            builder.AddButton(135 + half * 160, 140, 2271, 2271, 2 + index * 6 + 3);
 
-                builder.AddButton(135 + half * 160, 158, 2103, 2104, 2 + index * 6 + 4);
-                builder.AddHtmlLocalized(150 + half * 160, 154, 110, 20, 1062723); // Gate Travel
-
-                builder.AddButton(135 + half * 160, 176, 2103, 2104, 2 + index * 6 + 5);
-                builder.AddHtmlLocalized(150 + half * 160, 172, 110, 20, 1062724); // Sacred Journey
-            }
-            else
-            {
-                // Recall button
-                builder.AddButton(135 + half * 160, 140, 2271, 2271, 2 + index * 6 + 3);
-
-                // Gate button
-                builder.AddButton(205 + half * 160, 140, 2291, 2291, 2 + index * 6 + 4);
-            }
+            // Gate button
+            builder.AddButton(205 + half * 160, 140, 2291, 2291, 2 + index * 6 + 4);
 
             // Description label
             builder.AddLabelCropped(145 + half * 160, 60, 115, 17, GetMapHue(e.Map), GetName(e.Description));
@@ -231,7 +206,7 @@ public class RunebookGump : DynamicGump
 
         _book.Openers.Remove(from);
 
-        if (_book.Deleted || !from.InRange(_book.GetWorldLocation(), Core.ML ? 3 : 1) || !DesignContext.Check(from))
+        if (_book.Deleted || !from.InRange(_book.GetWorldLocation(), 1) || !DesignContext.Check(from))
         {
             return;
         }
@@ -288,10 +263,7 @@ public class RunebookGump : DynamicGump
                     {
                         _book.DropRune(from, e, index);
 
-                        if (!Core.ML)
-                        {
-                            _book.SendGumpTo(from);
-                        }
+                        _book.SendGumpTo(from);
                     }
                     else
                     {
@@ -343,24 +315,6 @@ public class RunebookGump : DynamicGump
                     new GateTravelSpell(from, e).Cast();
                     break;
                 }
-            case 5: // Sacred Journey
-                {
-                    if (Core.AOS)
-                    {
-                        if (!HasSpell(from, 209))
-                        {
-                            from.SendLocalizedMessage(500015); // You do not have that spell!
-                            _book.Openers.Remove(from);
-                            break;
-                        }
-
-                        SendTargetCoordinates(from, e.Location, e.Map);
-
-                        _book.OnTravel();
-                        new SacredJourneySpell(from, e).Cast();
-                    }
-                    break;
-                }
         }
     }
 
@@ -397,7 +351,7 @@ public class RunebookGump : DynamicGump
 
         public override void OnResponse(Mobile from, string text)
         {
-            if (_book.Deleted || !from.InRange(_book.GetWorldLocation(), Core.ML ? 3 : 1))
+            if (_book.Deleted || !from.InRange(_book.GetWorldLocation(), 1))
             {
                 return;
             }
@@ -419,7 +373,7 @@ public class RunebookGump : DynamicGump
         {
             from.SendLocalizedMessage(502415); // Request cancelled.
 
-            if (!_book.Deleted && from.InRange(_book.GetWorldLocation(), Core.ML ? 3 : 1))
+            if (!_book.Deleted && from.InRange(_book.GetWorldLocation(), 1))
             {
                 _book.SendGumpTo(from);
             }

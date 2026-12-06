@@ -42,16 +42,6 @@ namespace Server.Mobiles
             Tamable = true;
             ControlSlots = 4;
             MinTameSkill = 98.7;
-
-            if (Utility.RandomDouble() < .33)
-            {
-                PackItem(Seed.RandomBonsaiSeed());
-            }
-
-            if (Core.ML && Utility.RandomDouble() < .33)
-            {
-                PackItem(Seed.RandomPeculiarSeed(3));
-            }
         }
 
         public override int StepsMax => 4480;
@@ -65,11 +55,6 @@ namespace Server.Mobiles
         public override int Hides => 60;
         public override FoodType FavoriteFood => FoodType.Meat;
         public override bool CanAngerOnTame => true;
-
-        private static MonsterAbility[] _abilities = { MonsterAbilities.GraspingClaw };
-        public override MonsterAbility[] GetMonsterAbilities() => _abilities;
-
-        public override WeaponAbility GetWeaponAbility() => WeaponAbility.Dismount;
 
         private static int GetHue()
         {

@@ -34,12 +34,6 @@ namespace Server.Spells.Sixth
                 {
                     foreach (var m in map.GetMobilesInRange(new Point3D(p), 2))
                     {
-                        if (Core.AOS && (m == Caster || !SpellHelper.ValidIndirectTarget(Caster, m) || !Caster.CanSee(m) ||
-                                         !Caster.CanBeHarmful(m, false)))
-                        {
-                            continue;
-                        }
-
                         Caster.DoHarmful(m);
 
                         var length = SpellHelper.GetDuration(Caster, m);

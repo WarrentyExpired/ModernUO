@@ -43,15 +43,7 @@ namespace Server.Mobiles
             ControlSlots = 3;
             MinTameSkill = 98.7;
 
-            if (Utility.RandomDouble() < .33)
-            {
-                PackItem(Seed.RandomBonsaiSeed());
-            }
         }
-
-        public override int StepsMax => 4480;
-        public override string CorpseName => "a hiryu corpse";
-        public override double WeaponAbilityChance => 0.07; /* 1 in 15 chance of using; 1 in 5 chance of success */
 
         public override bool StatLossAfterTame => true;
 
@@ -60,11 +52,6 @@ namespace Server.Mobiles
         public override int Hides => 60;
         public override FoodType FavoriteFood => FoodType.Meat;
         public override bool CanAngerOnTame => true;
-
-        public override WeaponAbility GetWeaponAbility() => WeaponAbility.Dismount;
-
-        private static MonsterAbility[] _abilities = { MonsterAbilities.GraspingClaw };
-        public override MonsterAbility[] GetMonsterAbilities() => _abilities;
 
         private static int GetHue()
         {
@@ -106,21 +93,7 @@ namespace Server.Mobiles
                 return tamingChance;
             }
 
-            var skill = useBaseSkill ? m.Skills.Bushido.Base : m.Skills.Bushido.Value;
-
-            if (skill < 90.0)
-            {
-                return tamingChance;
-            }
-
-            var bushidoChance = (skill - 30.0) / 100;
-
-            if (m.Skills.Bushido.Base >= 120)
-            {
-                bushidoChance += 0.05;
-            }
-
-            return bushidoChance > tamingChance ? bushidoChance : tamingChance;
+            return tamingChance;
         }
     }
 }

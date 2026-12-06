@@ -22,55 +22,15 @@ namespace Server.Items
         int MaxArcaneCharges { get; set; }
     }
 
-    [SerializationGenerator(8, false)]
+    [SerializationGenerator(0)]
     public abstract partial class BaseClothing
-        : Item, IDyable, IScissorable, IFactionItem, ICraftable, IWearableDurability, IAosItem
+        : Item, IDyable, IScissorable, IFactionItem, ICraftable, IWearableDurability
     {
         private bool ShouldSerializeResource() => _resource != DefaultResource;
 
-        [SerializedIgnoreDupe]
-        [SerializableField(1, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeAttributes), nameof(AttributesDefaultValue))]
-        [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-        private AosAttributes _attributes;
-
-        private bool ShouldSerializeAttributes() => !_attributes.IsEmpty;
-
-        private AosAttributes AttributesDefaultValue() => new(this);
-
-        [SerializedIgnoreDupe]
-        [SerializableField(2, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeClothingAttributes), nameof(ClothingAttributesDefaultValue))]
-        [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-        private AosArmorAttributes _clothingAttributes;
-
-        private bool ShouldSerializeClothingAttributes() => !_clothingAttributes.IsEmpty;
-
-        private AosArmorAttributes ClothingAttributesDefaultValue() => new(this);
-
-        [SerializedIgnoreDupe]
-        [SerializableField(3, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeSkillBonuses), nameof(SkillBonusesDefaultValue))]
-        [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-        private AosSkillBonuses _skillBonuses;
-
-        private bool ShouldSerializeSkillBonuses() => !_skillBonuses.IsEmpty;
-
-        private AosSkillBonuses SkillBonusesDefaultValue() => new(this);
-
-        [SerializedIgnoreDupe]
-        [SerializableField(4, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeResistances), nameof(ResistancesDefaultValue))]
-        [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-        private AosElementAttributes _resistances;
-
-        private bool ShouldSerializeResistances() => !_resistances.IsEmpty;
-
-        private AosElementAttributes ResistancesDefaultValue() => new(this);
-
         [EncodedInt]
         [InvalidateProperties]
-        [SerializableField(5)]
+        [SerializableField(0)]
         [SaveFlag(nameof(ShouldSerializeMaxHitPoints))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private int _maxHitPoints;
@@ -78,7 +38,7 @@ namespace Server.Items
         private bool ShouldSerializeMaxHitPoints() => _maxHitPoints != 0;
 
         [InvalidateProperties]
-        [SerializableField(7)]
+        [SerializableField(1)]
         [SaveFlag(nameof(ShouldSerializeCrafter))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private string _crafter;
@@ -86,14 +46,13 @@ namespace Server.Items
         private bool ShouldSerializeCrafter() => !string.IsNullOrEmpty(_crafter);
 
         [InvalidateProperties]
-        [SerializableField(8)]
+        [SerializableField(2)]
         [SaveFlag(nameof(ShouldSerializeQuality))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private ClothingQuality _quality = ClothingQuality.Regular;
 
         private bool ShouldSerializeQuality() => _quality != ClothingQuality.Regular;
 
-        // Field 9
         private int _strReq = -1;
 
         private FactionItem _factionState;
@@ -106,14 +65,9 @@ namespace Server.Items
             _resource = DefaultResource;
 
             _hitPoints = _maxHitPoints = Utility.RandomMinMax(InitMinHits, InitMaxHits);
-
-            Attributes = new AosAttributes(this);
-            ClothingAttributes = new AosArmorAttributes(this);
-            SkillBonuses = new AosSkillBonuses(this);
-            Resistances = new AosElementAttributes(this);
         }
 
-        [SerializableField(0, fieldChanged: nameof(OnResourceChanged))]
+        [SerializableField(3, fieldChanged: nameof(OnResourceChanged))]
         [SaveFlag(nameof(ShouldSerializeResource))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         [InvalidateProperties]
@@ -124,12 +78,12 @@ namespace Server.Items
             Hue = CraftResources.GetHue(_resource);
         }
 
-        [SerializableProperty(9, useField: nameof(_strReq))]
+        [SerializableProperty(4, useField: nameof(_strReq))]
         [SaveFlag(nameof(ShouldSerializeStrReq))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int StrRequirement
         {
-            get => _strReq == -1 ? Core.AOS ? AosStrReq : OldStrReq : _strReq;
+            get => _strReq == -1 ? OldStrReq : _strReq;
             set
             {
                 _strReq = value;
@@ -147,12 +101,6 @@ namespace Server.Items
         public virtual int BaseColdResistance => 0;
         public virtual int BasePoisonResistance => 0;
         public virtual int BaseEnergyResistance => 0;
-
-        public override int PhysicalResistance => BasePhysicalResistance + Resistances.Physical;
-        public override int FireResistance => BaseFireResistance + Resistances.Fire;
-        public override int ColdResistance => BaseColdResistance + Resistances.Cold;
-        public override int PoisonResistance => BasePoisonResistance + Resistances.Poison;
-        public override int EnergyResistance => BaseEnergyResistance + Resistances.Energy;
 
         public virtual int ArtifactRarity => 0;
 
@@ -288,7 +236,7 @@ namespace Server.Items
         public virtual bool CanFortify => true;
 
         [EncodedInt]
-        [SerializableProperty(6)]
+        [SerializableProperty(5)]
         [SaveFlag(nameof(ShouldSerializeHitPoints))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int HitPoints
@@ -325,56 +273,49 @@ namespace Server.Items
             var absorbed = Utility.RandomMinMax(1, 4);
 
             // Don't go below zero
-            damageTaken = Math.Min(absorbed, damageTaken);
+            damageTaken = Math.Max(0, damageTaken - absorbed);
 
-            if (Utility.Random(100) < 25) // 25% chance to lower durability
+            if (25 > Utility.Random(100)) // 25% chance to lower durability
             {
-                if (Core.AOS && ClothingAttributes.SelfRepair > Utility.Random(10))
+                int wear;
+
+                if (weapon.Type == WeaponType.Bashing)
                 {
-                    HitPoints += 2;
+                    wear = absorbed / 2;
                 }
                 else
                 {
-                    int wear;
+                    wear = Utility.Random(2);
+                }
 
-                    if (weapon.Type == WeaponType.Bashing)
+                if (wear > 0 && _maxHitPoints > 0)
+                {
+                    if (_hitPoints >= wear)
                     {
-                        wear = absorbed / 2;
+                        HitPoints -= wear;
+                        wear = 0;
                     }
                     else
                     {
-                        wear = Utility.Random(2);
+                        wear -= HitPoints;
+                        HitPoints = 0;
                     }
 
-                    if (wear > 0 && _maxHitPoints > 0)
+                    if (wear > 0)
                     {
-                        if (_hitPoints >= wear)
+                        if (_maxHitPoints > wear)
                         {
-                            HitPoints -= wear;
-                            wear = 0;
+                            MaxHitPoints -= wear;
+
+                            (Parent as Mobile)?.LocalOverheadMessage(
+                                MessageType.Regular,
+                                0x3B2,
+                                1061121
+                            ); // Your equipment is severely damaged.
                         }
                         else
                         {
-                            wear -= HitPoints;
-                            HitPoints = 0;
-                        }
-
-                        if (wear > 0)
-                        {
-                            if (_maxHitPoints > wear)
-                            {
-                                MaxHitPoints -= wear;
-
-                                (Parent as Mobile)?.LocalOverheadMessage(
-                                    MessageType.Regular,
-                                    0x3B2,
-                                    1061121
-                                ); // Your equipment is severely damaged.
-                            }
-                            else
-                            {
-                                Delete();
-                            }
+                            Delete();
                         }
                     }
                 }
@@ -385,7 +326,7 @@ namespace Server.Items
 
         public void UnscaleDurability()
         {
-            var scale = 100 + ClothingAttributes.DurabilityBonus;
+            var scale = 100;
 
             _hitPoints = (_hitPoints * 100 + (scale - 1)) / scale;
             _maxHitPoints = (_maxHitPoints * 100 + (scale - 1)) / scale;
@@ -396,7 +337,7 @@ namespace Server.Items
 
         public void ScaleDurability()
         {
-            var scale = 100 + ClothingAttributes.DurabilityBonus;
+            var scale = 100;
 
             _hitPoints = (_hitPoints * scale + 99) / 100;
             _maxHitPoints = (_maxHitPoints * scale + 99) / 100;
@@ -470,9 +411,9 @@ namespace Server.Items
         public int ComputeStatBonus(StatType type) =>
             type switch
             {
-                StatType.Str => BaseStrBonus + Attributes.BonusStr,
-                StatType.Dex => BaseDexBonus + Attributes.BonusDex,
-                _            => BaseIntBonus + Attributes.BonusInt
+                StatType.Str => BaseStrBonus,
+                StatType.Dex => BaseDexBonus,
+                _            => BaseIntBonus
             };
 
         public virtual void AddStatBonuses(Mobile parent)
@@ -556,17 +497,12 @@ namespace Server.Items
             }
         }
 
-        public int GetLowerStatReq() => !Core.AOS ? 0 : ClothingAttributes.LowerStatReq;
+        public int GetLowerStatReq() => 0;
 
         public override void OnAdded(IEntity parent)
         {
             if (parent is Mobile mob)
             {
-                if (Core.AOS)
-                {
-                    SkillBonuses.AddTo(mob);
-                }
-
                 AddStatBonuses(mob);
                 mob.CheckStatTimers();
             }
@@ -578,11 +514,6 @@ namespace Server.Items
         {
             if (parent is Mobile mob)
             {
-                if (Core.AOS)
-                {
-                    SkillBonuses.Remove();
-                }
-
                 var serial = Serial;
 
                 mob.RemoveStatMod($"{serial}Str");
@@ -602,11 +533,6 @@ namespace Server.Items
                 return;
             }
 
-            clothing.Attributes = new AosAttributes(newItem, Attributes);
-            clothing.Resistances = new AosElementAttributes(newItem, Resistances);
-            clothing.SkillBonuses = new AosSkillBonuses(newItem, SkillBonuses);
-            clothing.ClothingAttributes = new AosArmorAttributes(newItem, ClothingAttributes);
-
             // Set hue again because of resource
             clothing.Hue = Hue;
             // Set HP/Max again because of durability
@@ -614,8 +540,7 @@ namespace Server.Items
             clothing.MaxHitPoints = MaxHitPoints;
         }
 
-        public override bool AllowEquippedCast(Mobile from) =>
-            base.AllowEquippedCast(from) || Attributes.SpellChanneling != 0;
+        public override bool AllowEquippedCast(Mobile from) => base.AllowEquippedCast(from);
 
         public override bool CheckPropertyConflict(Mobile m)
         {
@@ -698,41 +623,7 @@ namespace Server.Items
                 list.Add(1060636); // exceptional
             }
 
-            if (RequiredRaces == Race.AllowElvesOnly)
-            {
-                list.Add(1075086); // Elves Only
-            }
-
-            if (RequiredRaces == Race.AllowGargoylesOnly)
-            {
-                list.Add(1111709); // Gargoyles Only
-            }
-
-            SkillBonuses?.GetProperties(list);
-
             int prop;
-
-            if ((prop = ArtifactRarity) > 0)
-            {
-                list.Add(1061078, prop); // artifact rarity ~1_val~
-            }
-
-            ClothingAttributes.GetProperties(list);
-
-            Attributes.GetProperties(list);
-
-            AddResistanceProperties(list);
-
-            if ((prop = ClothingAttributes.DurabilityBonus) > 0)
-            {
-                list.Add(1060410, prop); // durability ~1_val~%
-            }
-
-            var lowerStatReq = ClothingAttributes.LowerStatReq;
-            if (lowerStatReq != 0)
-            {
-                list.Add(1060435, lowerStatReq); // lower requirements ~1_val~%
-            }
 
             if ((prop = ComputeStatReq(StatType.Str)) > 0)
             {
@@ -825,33 +716,6 @@ namespace Server.Items
             }
         }
 
-        public void DistributeBonuses(int amount)
-        {
-            for (var i = 0; i < amount; ++i)
-            {
-                switch (Utility.Random(5))
-                {
-                    case 0:
-                        ++Resistances.Physical;
-                        break;
-                    case 1:
-                        ++Resistances.Fire;
-                        break;
-                    case 2:
-                        ++Resistances.Cold;
-                        break;
-                    case 3:
-                        ++Resistances.Poison;
-                        break;
-                    case 4:
-                        ++Resistances.Energy;
-                        break;
-                }
-            }
-
-            InvalidateProperties();
-        }
-
         [AfterDeserialization]
         private void AfterDeserialization()
         {
@@ -862,15 +726,9 @@ namespace Server.Items
 
             if (Parent is Mobile parent)
             {
-                if (Core.AOS)
-                {
-                    SkillBonuses.AddTo(parent);
-                }
-
                 AddStatBonuses(parent);
                 parent.CheckStatTimers();
             }
         }
-
     }
 }

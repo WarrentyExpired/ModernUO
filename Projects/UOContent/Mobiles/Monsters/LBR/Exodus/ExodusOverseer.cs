@@ -40,10 +40,6 @@ namespace Server.Mobiles
             {
                 PackItem(new PowerCrystal());
             }
-            else
-            {
-                PackItem(new ArcaneGem());
-            }
         }
 
         public override string CorpseName => "an overseer's corpse";
@@ -54,7 +50,7 @@ namespace Server.Mobiles
         public override string DefaultName => "an exodus overseer";
 
         public override bool AutoDispel => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => true;
         public override Poison PoisonImmune => Poison.Lethal;
 
         public override void GenerateLoot()
@@ -74,8 +70,7 @@ namespace Server.Mobiles
 
         private static MonsterAbility[] _abilities =
         {
-            // OSI changed the ability some time around UOML
-            Core.ML ? MonsterAbilities.EnergyBoltCounter : MonsterAbilities.MagicalBarrier
+            MonsterAbilities.MagicalBarrier
         };
 
         public override MonsterAbility[] GetMonsterAbilities() => _abilities;

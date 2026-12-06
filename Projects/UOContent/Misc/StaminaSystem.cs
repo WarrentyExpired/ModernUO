@@ -5,14 +5,12 @@ using System.Runtime.InteropServices;
 using ModernUO.CodeGeneratedEvents;
 using Server.Logging;
 using Server.Mobiles;
-using Server.Spells.Ninjitsu;
 
 namespace Server.Misc;
 
 public enum DFAlgorithm
 {
-    Standard,
-    PainSpike
+    Standard
 }
 
 public static class StaminaSystem
@@ -42,15 +40,15 @@ public static class StaminaSystem
 
     public static void Configure()
     {
-        CannotRunWhenFatigued = ServerConfiguration.GetOrUpdateSetting("stamina.cannotRunWhenFatigued", !Core.AOS);
+        CannotRunWhenFatigued = ServerConfiguration.GetOrUpdateSetting("stamina.cannotRunWhenFatigued", true);
         CannotWalkWhenFatigued = ServerConfiguration.GetOrUpdateSetting("stamina.cannotWalkWhenFatigued", false);
         StonesPerOverweightLoss = ServerConfiguration.GetOrUpdateSetting("stamina.stonesPerOverweightLoss", 25);
         StonesOverweightAllowance = ServerConfiguration.GetOrUpdateSetting("stamina.stonesOverweightAllowance", 4);
         BaseOverweightLoss = ServerConfiguration.GetOrUpdateSetting("stamina.baseOverweightLoss", 5);
         AdditionalLossWhenBelow = ServerConfiguration.GetOrUpdateSetting("stamina.additionalLossWhenBelow", 0.10);
-        EnableMountStamina = ServerConfiguration.GetOrUpdateSetting("stamina.enableMountStamina", true);
-        UseMountStaminaOnlyWhenOverloaded = ServerConfiguration.GetSetting("stamina.useMountStaminaOnlyWhenOverloaded", Core.SA);
-        GlobalEtherealMountStamina = ServerConfiguration.GetSetting("stamina.globalEtherealMountStamina", Core.ML);
+        EnableMountStamina = ServerConfiguration.GetOrUpdateSetting("stamina.enableMountStamina", false);
+        UseMountStaminaOnlyWhenOverloaded = ServerConfiguration.GetSetting("stamina.useMountStaminaOnlyWhenOverloaded", false);
+        GlobalEtherealMountStamina = ServerConfiguration.GetSetting("stamina.globalEtherealMountStamina", false);
     }
 
     public static void Initialize()
@@ -278,7 +276,6 @@ public static class StaminaSystem
         var fatigue = DFA switch
         {
             DFAlgorithm.Standard  => damage * (100.0 / m.Hits) * ((double)m.Stam / 100) - 5.0,
-            DFAlgorithm.PainSpike => damage * (100.0 / m.Hits + (50.0 + m.Stam) / 100 - 1.0) - 5.0,
             _                     => 0.0
         };
 
@@ -310,8 +307,6 @@ public static class StaminaSystem
         {
             ProcessPlayerMovement(overweight, e);
         }
-
-        DeathStrike.AddStep(from);
     }
 
     private static void ProcessPlayerMovement(int overweight, MovementEventArgs e)

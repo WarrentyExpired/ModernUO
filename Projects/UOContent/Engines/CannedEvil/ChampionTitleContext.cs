@@ -171,66 +171,6 @@ public partial class ChampionTitleContext
         set => SetLastDecay(ChampionSpawnType.UnholyTerror, value);
     }
 
-    [SerializableField(7)]
-    [SaveFlag(nameof(ShouldSerializeSleepingDragon))]
-    private ChampionTitle _sleepingDragon;
-
-    private bool ShouldSerializeSleepingDragon() => _sleepingDragon != null;
-
-    [CommandProperty(AccessLevel.GameMaster)]
-    public int SleepingDragonValue
-    {
-        get => GetTitle(ChampionSpawnType.SleepingDragon)?.Value ?? 0;
-        set => SetValue(ChampionSpawnType.SleepingDragon, value);
-    }
-
-    [CommandProperty(AccessLevel.GameMaster)]
-    public DateTime SleepingDragonLastDecay
-    {
-        get => GetTitle(ChampionSpawnType.SleepingDragon)?.LastDecay ?? DateTime.MinValue;
-        set => SetLastDecay(ChampionSpawnType.SleepingDragon, value);
-    }
-
-    [SerializableField(8)]
-    [SaveFlag(nameof(ShouldSerializeCorrupt))]
-    private ChampionTitle _corrupt;
-
-    private bool ShouldSerializeCorrupt() => _corrupt != null;
-
-    [CommandProperty(AccessLevel.GameMaster)]
-    public int CorruptValue
-    {
-        get => GetTitle(ChampionSpawnType.Corrupt)?.Value ?? 0;
-        set => SetValue(ChampionSpawnType.Corrupt, value);
-    }
-
-    [CommandProperty(AccessLevel.GameMaster)]
-    public DateTime CorruptLastDecay
-    {
-        get => GetTitle(ChampionSpawnType.Corrupt)?.LastDecay ?? DateTime.MinValue;
-        set => SetLastDecay(ChampionSpawnType.Corrupt, value);
-    }
-
-    [SerializableField(9)]
-    [SaveFlag(nameof(ShouldSerializeGlade))]
-    private ChampionTitle _glade;
-
-    private bool ShouldSerializeGlade() => _glade != null;
-
-    [CommandProperty(AccessLevel.GameMaster)]
-    public int GladeValue
-    {
-        get => GetTitle(ChampionSpawnType.Glade)?.Value ?? 0;
-        set => SetValue(ChampionSpawnType.Glade, value);
-    }
-
-    [CommandProperty(AccessLevel.GameMaster)]
-    public DateTime GladeLastDecay
-    {
-        get => GetTitle(ChampionSpawnType.Glade)?.LastDecay ?? DateTime.MinValue;
-        set => SetLastDecay(ChampionSpawnType.Glade, value);
-    }
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ChampionTitle GetTitle(ChampionSpawnType type) => GetTitleValueRef(type);
 
@@ -263,18 +203,6 @@ public partial class ChampionTitleContext
             case ChampionSpawnType.UnholyTerror:
                 {
                     return ref _unholyTerror;
-                }
-            case ChampionSpawnType.SleepingDragon:
-                {
-                    return ref _sleepingDragon;
-                }
-            case ChampionSpawnType.Glade:
-                {
-                    return ref _glade;
-                }
-            case ChampionSpawnType.Corrupt:
-                {
-                    return ref _corrupt;
                 }
             default:
                 {

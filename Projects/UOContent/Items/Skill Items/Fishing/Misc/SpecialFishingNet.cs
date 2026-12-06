@@ -301,7 +301,7 @@ public partial class SpecialFishingNet : Item
         {
             from.RevealingAction();
             var count = GetSpawnCount();
-    
+
             for (var i = 0; i < count; ++i)
             {
                 var spawn = Utility.Random(4) switch
@@ -312,9 +312,9 @@ public partial class SpecialFishingNet : Item
                     3 => new Kraken(),
                     _ => new SeaSerpent()
                 };
-    
+
                 Spawn(p, map, spawn);
-    
+
                 spawn.Combatant = from;
             }
         }
@@ -397,8 +397,6 @@ public partial class FabledFishingNet : SpecialFishingNet
 
     protected override void FinishEffect(Point3D p, Map map, Mobile from)
     {
-        Spawn(p, map, new Leviathan(from));
-
         base.FinishEffect(p, map, from);
     }
 }

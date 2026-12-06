@@ -66,13 +66,6 @@ namespace Server.Mobiles
 
             PackItem(bag);
 
-            PackItem(new ArcaneGem());
-
-            if (Core.ML && Utility.RandomDouble() < .33)
-            {
-                PackItem(Seed.RandomPeculiarSeed(4));
-            }
-
             m_NextAbilityTime = Core.Now + TimeSpan.FromSeconds(Utility.RandomMinMax(2, 5));
         }
 

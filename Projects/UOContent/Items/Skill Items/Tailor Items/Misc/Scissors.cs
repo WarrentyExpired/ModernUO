@@ -52,18 +52,7 @@ public partial class Scissors : Item
                 return;
             }
 
-            if (Core.AOS && targeted == from)
-            {
-                // "That doesn't seem like the smartest thing to do." / "That was an encounter you don't wish to repeat." / "Ha! You missed!"
-                from.SendLocalizedMessage(1062845 + Utility.Random(3));
-            }
-            else if (Core.SE && Utility.RandomDouble() < 0.80 && (from.Direction & Direction.Running) != 0 &&
-                     Core.TickCount - from.LastMoveTime < from.ComputeMovementSpeed(from.Direction))
-            {
-                // Didn't your parents ever tell you not to run with scissors in your hand?!
-                from.SendLocalizedMessage(1063305);
-            }
-            else if (targeted is Item item and IScissorable scissorable && (targeted is PlagueBeastInnard or PlagueBeastMutationCore || item.Movable))
+            if (targeted is Item item and IScissorable scissorable && (targeted is PlagueBeastInnard or PlagueBeastMutationCore || item.Movable))
             {
                 if (CanScissor(from, scissorable) && scissorable.Scissor(from, m_Item))
                 {

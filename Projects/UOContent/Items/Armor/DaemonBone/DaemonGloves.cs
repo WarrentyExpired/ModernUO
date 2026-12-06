@@ -10,8 +10,6 @@ public partial class DaemonGloves : BaseArmor
     public DaemonGloves() : base(0x1450)
     {
         Hue = 0x648;
-
-        ArmorAttributes.SelfRepair = 1;
     }
 
     public override double DefaultWeight => 2.0;

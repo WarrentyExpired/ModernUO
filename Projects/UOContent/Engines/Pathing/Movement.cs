@@ -280,29 +280,6 @@ public class MovementImpl : IMovementImpl
                 return true;
             }
 
-            // Stygian Dragon
-            if (m.Body == 826 && map == Map.TerMur)
-            {
-                if (x is >= 307 and <= 354 && y is >= 126 and <= 192)
-                {
-                    if (tile.Z > newZ)
-                    {
-                        newZ = tile.Z;
-                    }
-
-                    moveIsOk = true;
-                }
-                else if (x is >= 42 and <= 89 && y is >= 333 and <= 399 or >= 531 and <= 597 or >= 739 and <= 805)
-                {
-                    if (tile.Z > newZ)
-                    {
-                        newZ = tile.Z;
-                    }
-
-                    moveIsOk = true;
-                }
-            }
-
             var notWater = !itemData.Wet;
 
             /*

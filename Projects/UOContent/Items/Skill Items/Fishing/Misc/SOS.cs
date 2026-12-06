@@ -17,8 +17,6 @@ public partial class SOS : Item
     private static Rectangle2D[] IlshRegions =
         { new(1472, 272, 304, 240), new(1240, 1000, 312, 160) };
 
-    private static Rectangle2D[] MalasRegions = { new(1376, 1520, 464, 280) };
-
     private static TextDefinition[] MessageEntries =
     {
         // Help! Ship going do...n heavy storms...precious cargo...st reach dest...current coordinates ~1_SEXTANT~...ve any survivors...ease!
@@ -152,10 +150,6 @@ public partial class SOS : Item
         else if (map == Map.Ilshenar)
         {
             regions = IlshRegions;
-        }
-        else if (map == Map.Malas)
-        {
-            regions = MalasRegions;
         }
         else
         {

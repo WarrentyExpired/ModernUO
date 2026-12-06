@@ -12,84 +12,21 @@ using AMT = Server.Items.ArmorMaterialType;
 
 namespace Server.Items
 {
-    [SerializationGenerator(10, false)]
+    [SerializationGenerator(0)]
     public abstract partial class BaseArmor
-        : Item, IScissorable, IFactionItem, ICraftable, IWearableDurability, IAosItem, IIdentifiable
+        : Item, IScissorable, IFactionItem, ICraftable, IWearableDurability, IIdentifiable
     {
-        [SerializedIgnoreDupe]
-        [SerializableField(0, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeAosAttributes), nameof(AttributesDefaultValue))]
-        [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-        private AosAttributes _attributes;
-
-        private bool ShouldSerializeAosAttributes() => !_attributes.IsEmpty;
-
-        private AosAttributes AttributesDefaultValue() => new(this);
-
-        [SerializedIgnoreDupe]
-        [SerializableField(1, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeArmorAttributes), nameof(ArmorAttributesDefaultValue))]
-        [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-        private AosArmorAttributes _armorAttributes;
-
-        private bool ShouldSerializeArmorAttributes() => !_armorAttributes.IsEmpty;
-
-        private AosArmorAttributes ArmorAttributesDefaultValue() => new(this);
-
-        [EncodedInt]
         [InvalidateProperties]
-        [SerializableField(2)]
-        [SaveFlag(nameof(ShouldSerializePhysicalBonus))]
-        [SerializedCommandProperty(AccessLevel.GameMaster)]
-        private int _physicalBonus;
-
-        private bool ShouldSerializePhysicalBonus() => _physicalBonus != 0;
-
-        [EncodedInt]
-        [InvalidateProperties]
-        [SerializableField(3)]
-        [SaveFlag(nameof(ShouldSerializeFireBonus))]
-        [SerializedCommandProperty(AccessLevel.GameMaster)]
-        private int _fireBonus;
-
-        private bool ShouldSerializeFireBonus() => _fireBonus != 0;
-
-        [EncodedInt]
-        [InvalidateProperties]
-        [SerializableField(4)]
-        [SaveFlag(nameof(ShouldSerializeColdBonus))]
-        [SerializedCommandProperty(AccessLevel.GameMaster)]
-        private int _coldBonus;
-
-        private bool ShouldSerializeColdBonus() => _coldBonus != 0;
-
-        [EncodedInt]
-        [InvalidateProperties]
-        [SerializableField(5)]
-        [SaveFlag(nameof(ShouldSerializePoisonBonus))]
-        [SerializedCommandProperty(AccessLevel.GameMaster)]
-        private int _poisonBonus;
-
-        private bool ShouldSerializePoisonBonus() => _poisonBonus != 0;
-
-        [EncodedInt]
-        [InvalidateProperties]
-        [SerializableField(6)]
-        [SaveFlag(nameof(ShouldSerializeEnergyBonus))]
-        [SerializedCommandProperty(AccessLevel.GameMaster)]
-        private int _energyBonus;
-
-        private bool ShouldSerializeEnergyBonus() => _energyBonus != 0;
-
-        [SerializableField(7)]
+        [SerializableField(0)]
         [SaveFlag(nameof(ShouldSerializeIdentified))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private bool _identified;
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private bool ShouldSerializeIdentified() => _identified;
 
         [EncodedInt]
-        [SerializableField(8)]
+        [SerializableField(1)]
         [SaveFlag(nameof(ShouldSerializeMaxHitPoints))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private int _maxHitPoints;
@@ -97,7 +34,7 @@ namespace Server.Items
         private bool ShouldSerializeMaxHitPoints() => _maxHitPoints != 0;
 
         [InvalidateProperties]
-        [SerializableField(10)]
+        [SerializableField(2)]
         [SaveFlag(nameof(ShouldSerializeCrafter))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         private string _crafter;
@@ -106,39 +43,29 @@ namespace Server.Items
 
         private bool ShouldSerializeResource() => _resource != DefaultResource;
 
-        // Field 15
+        // Field 7
         private int _armorBase = -1;
 
-        // Field 16
+        // Field 8
         private int _strBonus = -1;
 
-        // Field 17
+        // Field 9
         private int _dexBonus = -1;
 
-        // Field 18
+        // Field 10
         private int _intBonus = -1;
 
-        // Field 19
+        // Field 11
         private int _strReq = -1;
 
-        // Field 20
+        // Field 12
         private int _dexReq = -1;
 
-        // Field 21
+        // Field 13
         private int _intReq = -1;
 
-        // Field 22
+        // Field 14
         private AMA _meditate = (AMA)(-1);
-
-        [SerializedIgnoreDupe]
-        [SerializableField(23, setter: "private")]
-        [SaveFlag(nameof(ShouldSerializeSkillBonuses), nameof(SkillBonusesDefaultValue))]
-        [SerializedCommandProperty(AccessLevel.GameMaster, canModify: true)]
-        public AosSkillBonuses _skillBonuses;
-
-        private bool ShouldSerializeSkillBonuses() => !_skillBonuses.IsEmpty;
-
-        private AosSkillBonuses SkillBonusesDefaultValue() => new(this);
 
         private FactionItem m_FactionState;
 
@@ -153,10 +80,6 @@ namespace Server.Items
             _hitPoints = _maxHitPoints = Utility.RandomMinMax(InitMinHits, InitMaxHits);
 
             Layer = (Layer)ItemData.Quality;
-
-            Attributes = new AosAttributes(this);
-            ArmorAttributes = new AosArmorAttributes(this);
-            SkillBonuses = new AosSkillBonuses(this);
         }
 
         public virtual bool AllowMaleWearer => true;
@@ -185,7 +108,7 @@ namespace Server.Items
         public virtual int OldDexReq => 0;
         public virtual int OldIntReq => 0;
 
-        [SerializableProperty(11)]
+        [SerializableProperty(3)]
         [SaveFlag(nameof(ShouldSerializeArmorQuality), nameof(QualityDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public ArmorQuality Quality
@@ -204,7 +127,7 @@ namespace Server.Items
 
         private ArmorQuality QualityDefaultValue() => ArmorQuality.Regular;
 
-        [SerializableProperty(12)]
+        [SerializableProperty(4)]
         [SaveFlag(nameof(ShouldSerializeDurability))]
         [CommandProperty(AccessLevel.GameMaster)]
         public ArmorDurabilityLevel Durability
@@ -221,7 +144,7 @@ namespace Server.Items
 
         private bool ShouldSerializeDurability() => _durability != ArmorDurabilityLevel.Regular;
 
-        [SerializableField(13, fieldChanged: nameof(OnProtectionLevelChanged))]
+        [SerializableField(5, fieldChanged: nameof(OnProtectionLevelChanged))]
         [SaveFlag(nameof(ShouldSerializeProtectionLevel))]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
         [InvalidateProperties]
@@ -235,7 +158,7 @@ namespace Server.Items
 
         private bool ShouldSerializeProtectionLevel() => _protectionLevel != ArmorProtectionLevel.Regular;
 
-        [SerializableProperty(14)]
+        [SerializableProperty(6)]
         [SaveFlag(nameof(ShouldSerializeResource), nameof(ResourceDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public CraftResource Resource
@@ -266,7 +189,7 @@ namespace Server.Items
         private CraftResource ResourceDefaultValue() => DefaultResource;
 
         [EncodedInt]
-        [SerializableProperty(15, useField: nameof(_armorBase))]
+        [SerializableProperty(7, useField: nameof(_armorBase))]
         [SaveFlag(nameof(ShouldSerializeArmorBase), nameof(ArmorBaseDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int BaseArmorRating
@@ -330,12 +253,12 @@ namespace Server.Items
         public double ArmorRatingScaled => ArmorRating * ArmorScalar;
 
         [EncodedInt]
-        [SerializableProperty(16, useField: nameof(_strBonus))]
+        [SerializableProperty(8, useField: nameof(_strBonus))]
         [SaveFlag(nameof(ShouldSerializeStrBonus), nameof(StrBonusDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int StrBonus
         {
-            get => _strBonus == -1 ? Core.AOS ? AosStrBonus : OldStrBonus : _strBonus;
+            get => _strBonus == -1 ? OldStrBonus : _strBonus;
             set
             {
                 _strBonus = value;
@@ -349,12 +272,12 @@ namespace Server.Items
         private int StrBonusDefaultValue() => -1;
 
         [EncodedInt]
-        [SerializableProperty(17, useField: nameof(_dexBonus))]
+        [SerializableProperty(9, useField: nameof(_dexBonus))]
         [SaveFlag(nameof(ShouldSerializeDexBonus), nameof(DexBonusDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int DexBonus
         {
-            get => _dexBonus == -1 ? Core.AOS ? AosDexBonus : OldDexBonus : _dexBonus;
+            get => _dexBonus == -1 ? OldDexBonus : _dexBonus;
             set
             {
                 _dexBonus = value;
@@ -368,12 +291,12 @@ namespace Server.Items
         private int DexBonusDefaultValue() => -1;
 
         [EncodedInt]
-        [SerializableProperty(18, useField: nameof(_intBonus))]
+        [SerializableProperty(10, useField: nameof(_intBonus))]
         [SaveFlag(nameof(ShouldSerializeIntBonus), nameof(IntBonusDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int IntBonus
         {
-            get => _intBonus == -1 ? Core.AOS ? AosIntBonus : OldIntBonus : _intBonus;
+            get => _intBonus == -1 ? OldIntBonus : _intBonus;
             set
             {
                 _intBonus = value;
@@ -387,12 +310,12 @@ namespace Server.Items
         private int IntBonusDefaultValue() => -1;
 
         [EncodedInt]
-        [SerializableProperty(19, useField: nameof(_strReq))]
+        [SerializableProperty(11, useField: nameof(_strReq))]
         [SaveFlag(nameof(ShouldSerializeStrReq), nameof(StrReqDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int StrRequirement
         {
-            get => _strReq == -1 ? Core.AOS ? AosStrReq : OldStrReq : _strReq;
+            get => _strReq == -1 ? OldStrReq : _strReq;
             set
             {
                 _strReq = value;
@@ -406,12 +329,12 @@ namespace Server.Items
         private int StrReqDefaultValue() => -1;
 
         [EncodedInt]
-        [SerializableProperty(20, useField: nameof(_dexReq))]
+        [SerializableProperty(12, useField: nameof(_dexReq))]
         [SaveFlag(nameof(ShouldSerializeDexReq), nameof(DexReqDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int DexRequirement
         {
-            get => _dexReq == -1 ? Core.AOS ? AosDexReq : OldDexReq : _dexReq;
+            get => _dexReq == -1 ? OldDexReq : _dexReq;
             set
             {
                 _dexReq = value;
@@ -425,12 +348,12 @@ namespace Server.Items
         private int DexReqDefaultValue() => -1;
 
         [EncodedInt]
-        [SerializableProperty(21, useField: nameof(_intReq))]
+        [SerializableProperty(13, useField: nameof(_intReq))]
         [SaveFlag(nameof(ShouldSerializeIntReq), nameof(IntReqDefaultValue))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int IntRequirement
         {
-            get => _intReq == -1 ? Core.AOS ? AosIntReq : OldIntReq : _intReq;
+            get => _intReq == -1 ? OldIntReq : _intReq;
             set
             {
                 _intReq = value;
@@ -443,12 +366,12 @@ namespace Server.Items
 
         private int IntReqDefaultValue() => -1;
 
-        [SerializableProperty(22, useField: nameof(_meditate))]
+        [SerializableProperty(14, useField: nameof(_meditate))]
         [SaveFlag(nameof(ShouldSerializeMeditationAllowance))]
         [CommandProperty(AccessLevel.GameMaster)]
         public AMA MeditationAllowance
         {
-            get => _meditate < AMA.All ? Core.AOS ? AosMedAllowance : OldMedAllowance : _meditate;
+            get => _meditate < AMA.All ? OldMedAllowance : _meditate;
             set
             {
                 _meditate = value;
@@ -480,21 +403,6 @@ namespace Server.Items
         public virtual int BaseColdResistance => 0;
         public virtual int BasePoisonResistance => 0;
         public virtual int BaseEnergyResistance => 0;
-
-        public override int PhysicalResistance => BasePhysicalResistance + GetProtOffset() +
-                                                  GetResourceAttrs().ArmorPhysicalResist + _physicalBonus;
-
-        public override int FireResistance =>
-            BaseFireResistance + GetProtOffset() + GetResourceAttrs().ArmorFireResist + _fireBonus;
-
-        public override int ColdResistance =>
-            BaseColdResistance + GetProtOffset() + GetResourceAttrs().ArmorColdResist + _coldBonus;
-
-        public override int PoisonResistance =>
-            BasePoisonResistance + GetProtOffset() + GetResourceAttrs().ArmorPoisonResist + _poisonBonus;
-
-        public override int EnergyResistance =>
-            BaseEnergyResistance + GetProtOffset() + GetResourceAttrs().ArmorEnergyResist + _energyBonus;
 
         [CommandProperty(AccessLevel.GameMaster)]
         public ArmorBodyType BodyPosition =>
@@ -552,63 +460,6 @@ namespace Server.Items
             if (context?.DoNotColor == true)
             {
                 Hue = 0;
-            }
-
-            if (Quality == ArmorQuality.Exceptional)
-            {
-                // Guessed Core.ML removed exceptional resist bonuses from crafted shields
-                if (!(Core.ML && this is BaseShield))
-                {
-                    DistributeBonuses(
-                        tool is BaseRunicTool ? 6 :
-                        // Not sure since when, but right now 15 points are added, not 14.
-                        Core.SE ? 15 : 14
-                    );
-                }
-
-                if (Core.ML && this is not BaseShield)
-                {
-                    var bonus = (int)(from.Skills.ArmsLore.Value / 20);
-
-                    for (var i = 0; i < bonus; i++)
-                    {
-                        switch (Utility.Random(5))
-                        {
-                            case 0:
-                                {
-                                    PhysicalBonus++;
-                                    break;
-                                }
-                            case 1:
-                                {
-                                    FireBonus++;
-                                    break;
-                                }
-                            case 2:
-                                {
-                                    ColdBonus++;
-                                    break;
-                                }
-                            case 3:
-                                {
-                                    EnergyBonus++;
-                                    break;
-                                }
-                            case 4:
-                                {
-                                    PoisonBonus++;
-                                    break;
-                                }
-                        }
-                    }
-
-                    from.CheckSkill(SkillName.ArmsLore, 0, 100);
-                }
-            }
-
-            if (Core.AOS)
-            {
-                (tool as BaseRunicTool)?.ApplyAttributesTo(this);
             }
 
             return quality;
@@ -670,7 +521,7 @@ namespace Server.Items
         public virtual bool CanFortify => true;
 
         [EncodedInt]
-        [SerializableProperty(9)]
+        [SerializableProperty(15)]
         [SaveFlag(nameof(ShouldSerializeHitPoints))]
         [CommandProperty(AccessLevel.GameMaster)]
         public int HitPoints
@@ -734,43 +585,36 @@ namespace Server.Items
             // 25% chance to lower durability
             if (Utility.Random(4) == 0)
             {
-                if (Core.AOS && ArmorAttributes.SelfRepair > Utility.Random(10))
-                {
-                    HitPoints += 2;
-                }
-                else
-                {
-                    var wear = weapon.Type == WeaponType.Bashing ? Math.Max(1, absorbed / 2) : Utility.Random(2);
+                var wear = weapon.Type == WeaponType.Bashing ? Math.Max(1, absorbed / 2) : Utility.Random(2);
 
-                    if (wear > 0 && _maxHitPoints > 0)
+                if (wear > 0 && _maxHitPoints > 0)
+                {
+                    if (_hitPoints >= wear)
                     {
-                        if (_hitPoints >= wear)
+                        HitPoints -= wear;
+                        wear = 0;
+                    }
+                    else
+                    {
+                        wear -= HitPoints;
+                        HitPoints = 0;
+                    }
+
+                    if (wear > 0)
+                    {
+                        if (_maxHitPoints > wear)
                         {
-                            HitPoints -= wear;
-                            wear = 0;
+                            MaxHitPoints -= wear;
+
+                            if (Parent is Mobile mobile)
+                            {
+                                // Your equipment is severely damaged.
+                                mobile.LocalOverheadMessage(MessageType.Regular, 0x3B2, 1061121);
+                            }
                         }
                         else
                         {
-                            wear -= HitPoints;
-                            HitPoints = 0;
-                        }
-
-                        if (wear > 0)
-                        {
-                            if (_maxHitPoints > wear)
-                            {
-                                MaxHitPoints -= wear;
-
-                                if (Parent is Mobile mobile)
-                                {
-                                    // Your equipment is severely damaged.
-                                    mobile.LocalOverheadMessage(MessageType.Regular, 0x3B2, 1061121);
-                                }
-                            }
-                            else
-                            {
-                                Delete();
-                            }
+                            Delete();
                         }
                     }
                 }
@@ -785,10 +629,6 @@ namespace Server.Items
             {
                 return;
             }
-
-            armor.Attributes = new AosAttributes(newItem, Attributes);
-            armor.ArmorAttributes = new AosArmorAttributes(newItem, ArmorAttributes);
-            armor.SkillBonuses = new AosSkillBonuses(newItem, SkillBonuses);
 
             // Set hue again because of resource
             armor.Hue = Hue;
@@ -813,47 +653,10 @@ namespace Server.Items
         {
             return type switch
             {
-                StatType.Str => StrBonus + Attributes.BonusStr,
-                StatType.Dex => DexBonus + Attributes.BonusDex,
-                _            => IntBonus + Attributes.BonusInt
+                StatType.Str => StrBonus,
+                StatType.Dex => DexBonus,
+                _            => IntBonus
             };
-        }
-
-        public void DistributeBonuses(int amount)
-        {
-            for (var i = 0; i < amount; ++i)
-            {
-                switch (Utility.Random(5))
-                {
-                    case 0:
-                        {
-                            ++PhysicalBonus;
-                            break;
-                        }
-                    case 1:
-                        {
-                            ++FireBonus;
-                            break;
-                        }
-                    case 2:
-                        {
-                            ++ColdBonus;
-                            break;
-                        }
-                    case 3:
-                        {
-                            ++PoisonBonus;
-                            break;
-                        }
-                    case 4:
-                        {
-                            ++EnergyBonus;
-                            break;
-                        }
-                }
-            }
-
-            InvalidateProperties();
         }
 
         public CraftAttributeInfo GetResourceAttrs() =>
@@ -887,13 +690,6 @@ namespace Server.Items
                 ArmorDurabilityLevel.Indestructible => 120,
                 _                                   => 0
             };
-
-            if (Core.AOS)
-            {
-                var resInfo = CraftResources.GetInfo(_resource);
-                bonus += ArmorAttributes.DurabilityBonus + (resInfo?.AttributeInfo?.ArmorDurability ?? 0);
-            }
-
             return _quality == ArmorQuality.Exceptional ? bonus + 20 : bonus;
         }
 
@@ -944,41 +740,12 @@ namespace Server.Items
             }
         }
 
-        public int GetLowerStatReq()
-        {
-            if (!Core.AOS)
-            {
-                return 0;
-            }
-
-            var v = ArmorAttributes.LowerStatReq;
-
-            var info = CraftResources.GetInfo(_resource);
-
-            var attrInfo = info?.AttributeInfo;
-
-            if (attrInfo != null)
-            {
-                v += attrInfo.ArmorLowerRequirements;
-            }
-
-            if (v > 100)
-            {
-                v = 100;
-            }
-
-            return v;
-        }
+        public int GetLowerStatReq() => 0;
 
         public override void OnAdded(IEntity parent)
         {
             if (parent is Mobile from)
             {
-                if (Core.AOS)
-                {
-                    SkillBonuses.AddTo(from);
-                }
-
                 from.Delta(MobileDelta.Armor); // Tell them armor rating has changed
             }
         }
@@ -1004,12 +771,6 @@ namespace Server.Items
         private void AfterDeserialization()
         {
             var m = Parent as Mobile;
-
-            if (Core.AOS && m != null)
-            {
-                SkillBonuses.AddTo(m);
-            }
-
             if (_resource == CraftResource.None)
             {
                 _resource = DefaultResource;
@@ -1177,12 +938,6 @@ namespace Server.Items
                 m.RemoveStatMod($"{serial}Str");
                 m.RemoveStatMod($"{serial}Dex");
                 m.RemoveStatMod($"{serial}Int");
-
-                if (Core.AOS)
-                {
-                    SkillBonuses.Remove();
-                }
-
                 m.Delta(MobileDelta.Armor); // Tell them armor rating has changed
                 m.CheckStatTimers();
             }
@@ -1250,66 +1005,54 @@ namespace Server.Items
             }
         }
 
-        public override bool AllowEquippedCast(Mobile from)
-        {
-            if (base.AllowEquippedCast(from))
-            {
-                return true;
-            }
-
-            return Attributes.SpellChanneling != 0;
-        }
-
-        public virtual int GetLuckBonus() => CraftResources.GetInfo(_resource)?.AttributeInfo?.ArmorLuck ?? 0;
+        public override bool AllowEquippedCast(Mobile from) => base.AllowEquippedCast(from);
 
         public override void GetProperties(IPropertyList list)
         {
             base.GetProperties(list);
 
+            // Crafter
             if (_crafter != null)
             {
                 list.Add(1050043, _crafter); // crafted by ~1_NAME~
             }
 
+            // Quality
+            if (_quality == ArmorQuality.Exceptional)
+            {
+                list.Add(1041350);
+            }
+
+            // Faction
             if (m_FactionState != null)
             {
                 list.Add(1041350); // faction item
             }
 
-            if (RequiredRaces == Race.AllowElvesOnly)
+if (_identified)
             {
-                list.Add(1075086); // Elves Only
-            }
+                if (_durability != ArmorDurabilityLevel.Regular)
+                {
+                    var text = Localization.GetText(1038000 + (int)_durability);
+                    list.Add(1042971, $"<BASEFONT COLOR=#75B8FF>{text}</BASEFONT>");
+                }
 
-            if (RequiredRaces == Race.AllowGargoylesOnly)
+                if (_protectionLevel != ArmorProtectionLevel.Regular)
+                {
+                    var text = Localization.GetText(1038005 + (int)_protectionLevel);
+                    list.Add(1042971, $"<BASEFONT COLOR=#FFD24D>{text}</BASEFONT>");
+                }
+            }
+            else if (_durability != ArmorDurabilityLevel.Regular || _protectionLevel != ArmorProtectionLevel.Regular)
             {
-                list.Add(1111709); // Gargoyles Only
+                list.Add(1042971, "<BASEFONT COLOR=#FF5555>Unidentified</BASEFONT>");
             }
-
-            SkillBonuses.GetProperties(list);
 
             int prop;
-
-            if ((prop = ArtifactRarity) > 0)
-            {
-                list.Add(1061078, prop); // artifact rarity ~1_val~
-            }
-
-            ArmorAttributes.GetProperties(list);
-
-            Attributes.GetProperties(list, luckBonus: GetLuckBonus());
-
-            AddResistanceProperties(list);
 
             if ((prop = GetDurabilityBonus()) > 0)
             {
                 list.Add(1060410, prop); // durability ~1_val~%
-            }
-
-            var lowerStatReq = GetLowerStatReq();
-            if (lowerStatReq != 0)
-            {
-                list.Add(1060435, lowerStatReq); // lower requirements ~1_val~%
             }
 
             if ((prop = ComputeStatReq(StatType.Str)) > 0)
@@ -1350,12 +1093,7 @@ namespace Server.Items
                 attrs.Add(new EquipInfoAttribute(1041350)); // faction item
             }
 
-            if (_quality == ArmorQuality.Exceptional)
-            {
-                attrs.Add(new EquipInfoAttribute(1018305 - (int)_quality));
-            }
-
-            if (_identified || from.AccessLevel >= AccessLevel.GameMaster)
+            if (_identified)
             {
                 if (_durability != ArmorDurabilityLevel.Regular)
                 {
@@ -1370,6 +1108,11 @@ namespace Server.Items
             else if (_durability != ArmorDurabilityLevel.Regular || _protectionLevel != ArmorProtectionLevel.Regular)
             {
                 attrs.Add(new EquipInfoAttribute(1038000)); // Unidentified
+            }
+
+            if (_quality == ArmorQuality.Exceptional)
+            {
+                attrs.Add(new EquipInfoAttribute(1018305 - (int)_quality));
             }
 
             int number;
@@ -1485,6 +1228,5 @@ namespace Server.Items
                     _                                    => null
                 };
         }
-
     }
 }

@@ -55,17 +55,11 @@ public partial class Barracoon : BaseChampion
 
     public override ChampionSkullType SkullType => ChampionSkullType.Greed;
 
-    public override Type[] UniqueList => new[] { typeof(FangOfRactus) };
+    public override Type[] UniqueList => [];
 
-    public override Type[] SharedList => new[]
-    {
-        typeof(EmbroideredOakLeafCloak),
-        typeof(DjinnisRing),
-        typeof(DetectiveBoots),
-        typeof(GuantletsOfAnger)
-    };
+    public override Type[] SharedList => [];
 
-    public override Type[] DecorativeList => new[] { typeof(SwampTile), typeof(MonsterStatuette) };
+    public override Type[] DecorativeList => [];
 
     public override MonsterStatuetteType[] StatueTypes => new[] { MonsterStatuetteType.Slime };
 
@@ -74,9 +68,7 @@ public partial class Barracoon : BaseChampion
     public override bool AlwaysMurderer => true;
     public override bool AutoDispel => true;
     public override double AutoDispelChance => 1.0;
-    public override bool BardImmune => !Core.SE;
-    public override bool Unprovokable => Core.SE;
-    public override bool Uncalmable => Core.SE;
+    public override bool BardImmune => true;
     public override Poison PoisonImmune => Poison.Deadly;
 
     public override bool ShowFameTitle => false;

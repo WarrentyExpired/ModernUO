@@ -94,12 +94,6 @@ public partial class Hides : BaseHides, IScissorable
             return false;
         }
 
-        if (Core.AOS && !IsChildOf(from.Backpack))
-        {
-            from.SendLocalizedMessage(502437); // Items you wish to cut must be in your backpack
-            return false;
-        }
-
         ScissorHelper(from, new Leather(), 1);
 
         return true;
@@ -119,12 +113,6 @@ public partial class SpinedHides : BaseHides, IScissorable
     {
         if (Deleted || !from.CanSee(this))
         {
-            return false;
-        }
-
-        if (Core.AOS && !IsChildOf(from.Backpack))
-        {
-            from.SendLocalizedMessage(502437); // Items you wish to cut must be in your backpack
             return false;
         }
 
@@ -149,13 +137,6 @@ public partial class HornedHides : BaseHides, IScissorable
         {
             return false;
         }
-
-        if (Core.AOS && !IsChildOf(from.Backpack))
-        {
-            from.SendLocalizedMessage(502437); // Items you wish to cut must be in your backpack
-            return false;
-        }
-
         ScissorHelper(from, new HornedLeather(), 1);
 
         return true;
@@ -177,13 +158,6 @@ public partial class BarbedHides : BaseHides, IScissorable
         {
             return false;
         }
-
-        if (Core.AOS && !IsChildOf(from.Backpack))
-        {
-            from.SendLocalizedMessage(502437); // Items you wish to cut must be in your backpack
-            return false;
-        }
-
         ScissorHelper(from, new BarbedLeather(), 1);
 
         return true;

@@ -47,7 +47,7 @@ namespace Server.Mobiles
 
         public override bool ReacquireOnMovement => true;
 
-        public override double BonusPetDamageScalar => Core.SE ? 3.0 : 1.0;
+        public override double BonusPetDamageScalar => 1.0;
         // TODO: Undead summoning?
 
         public override bool AutoDispel => true;

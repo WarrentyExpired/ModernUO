@@ -482,84 +482,6 @@ public partial class ChampionSpawn : Item
         ReadyToActivate = true;
     }
 
-    private static ScrollofTranscendence CreateRandomSoT(bool isFel)
-    {
-        var min = isFel ? 1 : 6;
-        var max = isFel ? 5 : 10;
-        return ScrollofTranscendence.CreateRandom(min, max);
-    }
-
-    private static PowerScroll CreateRandomPS() => PowerScroll.CreateRandomNoCraft(5, 5);
-
-    public static void GiveScrollTo(Mobile killer, SpecialScroll scroll, bool isFelucca = true)
-    {
-        if (scroll == null || killer == null) // sanity
-        {
-            return;
-        }
-
-        if (scroll is ScrollofTranscendence)
-        {
-            killer.SendLocalizedMessage(1094936); // You have received a Scroll of Transcendence!
-        }
-        else
-        {
-            killer.SendLocalizedMessage(1049524); // You have received a scroll of power!
-        }
-
-        if (!isFelucca)
-        {
-            killer.AddToBackpack(scroll);
-            return;
-        }
-
-        if (killer.Alive || killer.Corpse is not { Deleted: false })
-        {
-            killer.AddToBackpack(scroll);
-        }
-        else
-        {
-            killer.Corpse.DropItem(scroll);
-        }
-
-        // Justice reward
-        var pm = (PlayerMobile)killer;
-        var prot = JusticeVirtue.GetProtector(pm);
-        if (prot == null || prot.Map != killer.Map || prot.Murderer || prot.Criminal ||
-            !JusticeVirtue.CheckMapRegion(killer, prot))
-        {
-            return;
-        }
-
-        var chance = VirtueSystem.GetLevel(prot, VirtueName.Justice) switch
-        {
-            VirtueLevel.Seeker   => 60,
-            VirtueLevel.Follower => 80,
-            VirtueLevel.Knight   => 100,
-            _                    => 0
-        };
-
-        if (chance > 0 && chance > Utility.Random(100))
-        {
-            try
-            {
-                var scrollDupe = scroll.GetType().CreateEntityInstance<SpecialScroll>();
-
-                if (scrollDupe != null)
-                {
-                    prot.SendLocalizedMessage(1049368); // You have been rewarded for your dedication to Justice!
-                    scrollDupe.Skill = scroll.Skill;
-                    scrollDupe.Value = scroll.Value;
-                    prot.AddToBackpack(scrollDupe);
-                }
-            }
-            catch
-            {
-                // ignored
-            }
-        }
-    }
-
     public void OnSlice()
     {
         if (!_active || Deleted)
@@ -573,11 +495,6 @@ public partial class ChampionSpawn : Item
             {
                 RegisterDamageTo(Champion);
 
-                if (Core.ML)
-                {
-                    AwardArtifact((Champion as BaseChampion)?.GetArtifact());
-                }
-
                 ClearDamageEntries();
 
                 if (_platform != null)
@@ -589,7 +506,7 @@ public partial class ChampionSpawn : Item
                 {
                     _altar.Hue = 0;
 
-                    if (HasStarRoomGate && (!Core.ML || Map == Map.Felucca))
+                    if (HasStarRoomGate)
                     {
                         new StarRoomGate(_altar.Location, _altar.Map, true);
                     }
@@ -659,40 +576,6 @@ public partial class ChampionSpawn : Item
                 }
 
                 pm.ChampionTitles.Award(_type, mobSubLevel);
-            }
-
-            if (!Core.ML)
-            {
-                continue;
-            }
-
-            var isFel = Map == Map.Felucca;
-            double mapChance;
-            if (isFel)
-            {
-                mapChance = 0.001;
-            }
-            else if (Map == Map.Ilshenar || Map == Map.Tokuno)
-            {
-                mapChance = 0.0015;
-            }
-            else // Nothing drops in Trammel, Malas or TerMur
-            {
-                continue;
-            }
-
-            if (Utility.RandomDouble() >= mapChance)
-            {
-                continue;
-            }
-
-            if (!isFel || Utility.RandomBool())
-            {
-                GiveScrollTo(pm, CreateRandomSoT(isFel), isFel);
-            }
-            else
-            {
-                GiveScrollTo(pm, CreateRandomPS());
             }
         }
 
@@ -1264,89 +1147,6 @@ public partial class ChampionSpawn : Item
 
         this.MarkDirty();
     }
-
-    public virtual void AwardArtifact(Item artifact)
-    {
-        if (artifact == null)
-        {
-            return;
-        }
-
-        if (DamageEntries.Count <= 0)
-        {
-            artifact.Delete();
-            return;
-        }
-
-        var totalDamage = 0;
-
-        var validEntries = new Dictionary<Mobile, int>();
-
-        foreach (var (key, value) in DamageEntries)
-        {
-            if (IsEligible(key, artifact))
-            {
-                validEntries.Add(key, value);
-                totalDamage += value;
-            }
-        }
-
-        var artifactGiven = false;
-
-        do
-        {
-            var randomDamage = Utility.RandomMinMax(1, totalDamage);
-
-            var checkDamage = 0;
-
-            foreach (var (key, value) in validEntries)
-            {
-                checkDamage += value;
-
-                if (checkDamage > randomDamage)
-                {
-                    if (GiveArtifact(key, artifact))
-                    {
-                        artifactGiven = true;
-                    }
-                    else
-                    {
-                        validEntries.Remove(key);
-                    }
-
-                    break;
-                }
-            }
-
-            if (validEntries.Count == 0) // EVERYONE has a full backpack?!@
-            {
-                artifact.Delete();
-                break;
-            }
-        } while (!artifactGiven);
-    }
-
-    public static bool GiveArtifact(Mobile to, Item artifact)
-    {
-        if (to == null || artifact == null)
-        {
-            return false;
-        }
-
-        var pack = to.Backpack;
-
-        if (pack?.TryDropItem(to, artifact, false) != true)
-        {
-            return false;
-        }
-
-        to.SendLocalizedMessage(1062317); // For your valor in combating the fallen beast, a special artifact has been bestowed on you.
-        return true;
-    }
-
-    public bool IsEligible(Mobile m, Item Artifact) =>
-        m.Player && m.Alive && m.Region != null && m.Region == m_Region &&
-        m.Backpack?.CheckHold(m, Artifact, false) == true;
 
     private void Deserialize(IGenericReader reader, int version)
     {

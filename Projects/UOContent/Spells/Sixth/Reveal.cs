@@ -32,11 +32,6 @@ namespace Server.Spells.Sixth
                     var range = 1 + (int)(Caster.Skills.Magery.Value / 20.0);
                     foreach (var m in map.GetMobilesInRange(new Point3D(p), range))
                     {
-                        if (m is ShadowKnight && (m.X != p.X || m.Y != p.Y))
-                        {
-                            continue;
-                        }
-
                         if (!m.Hidden
                             || m.AccessLevel > AccessLevel.Player && Caster.AccessLevel <= m.AccessLevel
                             || !CheckDifficulty(Caster, m))
@@ -62,7 +57,7 @@ namespace Server.Spells.Sixth
         private static bool CheckDifficulty(Mobile from, Mobile m)
         {
             // Reveal always reveals vs. invisibility spell
-            if (!Core.AOS || InvisibilitySpell.HasTimer(m))
+            if (InvisibilitySpell.HasTimer(m))
             {
                 return true;
             }

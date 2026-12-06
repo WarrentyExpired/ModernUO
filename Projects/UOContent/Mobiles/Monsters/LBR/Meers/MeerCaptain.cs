@@ -90,7 +90,7 @@ namespace Server.Mobiles
         public override string CorpseName => "a meer corpse";
         public override string DefaultName => "a meer captain";
 
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => true;
         public override bool CanRummageCorpses => true;
 
         public override bool InitialInnocent => true;
@@ -121,8 +121,7 @@ namespace Server.Mobiles
 
                 foreach (var m in GetMobilesInRange(8))
                 {
-                    if (m is not MeerWarrior || !IsFriend(m) || !CanBeBeneficial(m) || m.Hits >= m.HitsMax || m.Poisoned ||
-                        MortalStrike.IsWounded(m))
+                    if (m is not MeerWarrior || !IsFriend(m) || !CanBeBeneficial(m) || m.Hits >= m.HitsMax || m.Poisoned)
                     {
                         continue;
                     }

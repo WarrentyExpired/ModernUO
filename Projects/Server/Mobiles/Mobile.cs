@@ -208,8 +208,8 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
     private static readonly ILogger logger = LogFactory.GetLogger(typeof(Mobile));
 
     // TODO: Make these configurations
-    private static readonly TimeSpan WarmodeSpamCatch = TimeSpan.FromSeconds(Core.SE ? 1.0 : 0.5);
-    private static readonly TimeSpan WarmodeSpamDelay = TimeSpan.FromSeconds(Core.SE ? 4.0 : 2.0);
+    private static readonly TimeSpan WarmodeSpamCatch = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan WarmodeSpamDelay = TimeSpan.FromSeconds(2.0);
     private static readonly TimeSpan ExpireCombatantDelay = TimeSpan.FromMinutes(1.0);
     private static readonly TimeSpan ExpireAggressorsDelay = TimeSpan.FromSeconds(5.0);
 
@@ -948,7 +948,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
 
     public static CreateCorpseHandler CreateCorpseHandler { get; set; }
 
-    public virtual bool RetainPackLocsOnDeath => Core.AOS;
+    public virtual bool RetainPackLocsOnDeath => false;
 
     [CommandProperty(AccessLevel.GameMaster)]
     public Container Corpse { get; set; }
@@ -7026,15 +7026,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
     {
         if (Squelched)
         {
-            if (Core.ML)
-            {
-                SendLocalizedMessage(500168); // You can not say anything, you have been muted.
-            }
-            else
-            {
-                SendMessage("You can not say anything, you have been squelched."); // Cliloc ITSELF changed during ML.
-            }
-
+            SendMessage("You can not say anything, you have been squelched.");
             e.Blocked = true;
         }
 
@@ -7314,7 +7306,7 @@ public partial class Mobile : IHued, IComparable<Mobile>, ISpawnable, IObjectPro
         return this == m || m.m_Map == m_Map &&
             (!m.Hidden || m_AccessLevel != AccessLevel.Player &&
                 (m_AccessLevel >= m.AccessLevel || m_AccessLevel >= AccessLevel.Administrator)) &&
-            (m.Alive || Core.SE && Skills.SpiritSpeak.Value >= 100.0 || !Alive ||
+            (m.Alive || !Alive ||
              m_AccessLevel > AccessLevel.Player || m.Warmode);
     }
 

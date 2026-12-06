@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using ModernUO.Serialization;
@@ -6,9 +6,6 @@ using Server.Collections;
 using Server.ContextMenus;
 using Server.Engines.CannedEvil;
 using Server.Engines.ConPVP;
-using Server.Engines.MLQuests;
-using Server.Engines.Quests.Doom;
-using Server.Engines.Quests.Haven;
 using Server.Engines.Spawners;
 using Server.Engines.Virtues;
 using Server.Ethics;
@@ -21,10 +18,7 @@ using Server.Network;
 using Server.Regions;
 using Server.SkillHandlers;
 using Server.Spells;
-using Server.Spells.Bushido;
-using Server.Spells.Necromancy;
 using Server.Spells.Sixth;
-using Server.Spells.Spellweaving;
 using Server.Targeting;
 
 namespace Server.Mobiles
@@ -136,7 +130,7 @@ namespace Server.Mobiles
     }
 
     [SerializationGenerator(24, false)]
-    public abstract partial class BaseCreature : Mobile, IHonorTarget, IQuestGiver
+    public abstract partial class BaseCreature : Mobile, IHonorTarget
     {
         private static readonly ILogger logger = LogFactory.GetLogger(typeof(BaseCreature));
 
@@ -183,11 +177,11 @@ namespace Server.Mobiles
 
         private static readonly Type[] m_AnimateDeadTypes =
         {
-            typeof(MoundOfMaggots), typeof(HellSteed), typeof(SkeletalMount),
-            typeof(WailingBanshee), typeof(Wraith), typeof(SkeletalDragon),
-            typeof(LichLord), typeof(FleshGolem), typeof(Lich),
+            typeof(HellSteed), typeof(SkeletalMount),
+            typeof(Wraith), typeof(SkeletalDragon),
+            typeof(LichLord), typeof(Lich),
             typeof(SkeletalKnight), typeof(BoneKnight), typeof(Mummy),
-            typeof(SkeletalMage), typeof(BoneMagi), typeof(PatchworkSkeleton)
+            typeof(SkeletalMage), typeof(BoneMagi)
         };
 
         private static Mobile m_NoDupeGuards;
@@ -788,8 +782,6 @@ namespace Server.Mobiles
 
         private DateTime m_MLNextShout;
 
-        private List<MLQuest> m_MLQuests;
-
         private long m_NextAura;
 
         private long m_NextHealOwnerTime = Core.TickCount;
@@ -857,7 +849,7 @@ namespace Server.Mobiles
 
             speechType?.OnConstruct(this);
 
-            if (IsInvulnerable && !Core.AOS)
+            if (IsInvulnerable)
             {
                 NameHue = 0x35;
             }
@@ -1021,11 +1013,7 @@ namespace Server.Mobiles
             }
         }
 
-        public virtual bool IsNecroFamiliar =>
-            Summoned && ControlMaster != null &&
-            SummonFamiliarSpell.Table.TryGetValue(ControlMaster, out var bc) && bc == this;
-
-        public virtual bool DeleteCorpseOnDeath => !Core.AOS && _summoned;
+        public virtual bool DeleteCorpseOnDeath => _summoned;
 
         public virtual Mobile ConstantFocus => null;
 
@@ -1053,7 +1041,7 @@ namespace Server.Mobiles
 
         public virtual bool CanOpenDoors => !Body.IsAnimal && !Body.IsSea;
 
-        public virtual bool CanMoveOverObstacles => Core.AOS || Body.IsMonster;
+        public virtual bool CanMoveOverObstacles => Body.IsMonster;
 
         public virtual bool CanDestroyObstacles => false;
 
@@ -1103,7 +1091,7 @@ namespace Server.Mobiles
         /// override: a creature configured faster keeps its own pace. 0 disables it.
         /// </summary>
         [CommandProperty(AccessLevel.GameMaster)]
-        public virtual double FollowMoveSpeed => Core.AOS ? 0.1 : 0;
+        public virtual double FollowMoveSpeed => 0;
 
         [CommandProperty(AccessLevel.GameMaster)]
         public IPoint2D TargetLocation
@@ -1298,7 +1286,7 @@ namespace Server.Mobiles
         public virtual bool IsHouseSummonable => false;
 
         public virtual bool AutoDispel => false;
-        public virtual double AutoDispelChance => Core.SE ? .10 : 1.0;
+        public virtual double AutoDispelChance => 1.0;
 
         public virtual bool IsScaryToPets => false;
         public virtual bool IsScaredOfScaryThings => true;
@@ -1365,18 +1353,13 @@ namespace Server.Mobiles
 
         public static bool Summoning { get; set; }
 
-        public virtual bool IsDispellable => Summoned && !IsAnimatedDead;
+        public virtual bool IsDispellable => Summoned;
 
         // If they are following a waypoint, they'll continue to follow it even if players aren't around
         public virtual bool PlayerRangeSensitive => CurrentWayPoint == null;
 
         public virtual bool ReturnsToHome =>
             SeeksHome && Home != Point3D.Zero && !m_ReturnQueued && !Controlled && !Summoned;
-
-        public virtual bool CanGiveMLQuest => MLQuests.Count != 0;
-        public virtual bool StaticMLQuester => true;
-
-        public virtual bool CanShout => false;
 
         public static bool BondingEnabled { get; private set; }
 
@@ -1497,9 +1480,6 @@ namespace Server.Mobiles
         public virtual int AuraChaosDamage => 0;
 
         public HonorContext ReceivedHonorContext { get; set; }
-
-        public List<MLQuest> MLQuests =>
-            (m_MLQuests ??= StaticMLQuester ? MLQuestSystem.FindQuestList(GetType()) : ConstructQuestList()) ?? MLQuestSystem.EmptyList;
 
         /// <summary>
         ///     The abilities this creature has. Must be a pure, stable query: it is called from lookups, damage
@@ -1724,8 +1704,6 @@ namespace Server.Mobiles
             }
         }
 
-        public virtual WeaponAbility GetWeaponAbility() => null;
-
         public virtual bool IsEnemy(Mobile m)
         {
             if (OppositionGroup?.IsEnemy(this, m) == true)
@@ -1754,14 +1732,12 @@ namespace Server.Mobiles
                 return false;
             }
 
-            // Player-only protections; they must veto before the non-creature early return below.
-            if (VirtueSystem.GetVirtues(m as PlayerMobile)?.HonorActive == true ||
-                TransformationSpellHelper.UnderTransformation(m, typeof(EtherealVoyageSpell)))
+            if (VirtueSystem.GetVirtues(m as PlayerMobile)?.HonorActive == true)
             {
                 return false;
             }
 
-            if (c == null || m is MilitiaFighter)
+            if (c == null)
             {
                 return true;
             }
@@ -1842,43 +1818,18 @@ namespace Server.Mobiles
 
             int bonus;
 
-            if (Core.ML)
+
+            var difficulty = (int)(minTameSkill * 10);
+            var weighted = (taming * 4 + lore) / 5;
+            bonus = weighted - difficulty;
+
+            if (bonus <= 0)
             {
-                var skillBonus = taming - (int)(minTameSkill * 10);
-                var loreBonus = lore - (int)(minTameSkill * 10);
-
-                var skillMod = 6;
-                var loreMod = 6;
-
-                if (skillBonus < 0)
-                {
-                    skillMod = 28;
-                }
-
-                if (loreBonus < 0)
-                {
-                    loreMod = 14;
-                }
-
-                skillBonus *= skillMod;
-                loreBonus *= loreMod;
-
-                bonus = (skillBonus + loreBonus) / 2;
+                bonus *= 14;
             }
             else
             {
-                var difficulty = (int)(minTameSkill * 10);
-                var weighted = (taming * 4 + lore) / 5;
-                bonus = weighted - difficulty;
-
-                if (bonus <= 0)
-                {
-                    bonus *= 14;
-                }
-                else
-                {
-                    bonus *= 6;
-                }
+                bonus *= 6;
             }
 
             var chance = Math.Clamp(700 + bonus, 220, 990);
@@ -1892,37 +1843,7 @@ namespace Server.Mobiles
         {
             var oldHits = Hits;
 
-            // Blood oath reflects the original damage the attacker dealt, before other modifiers.
-            var hasBloodOath = from != null && BloodOathSpell.GetBloodOath(from) == this;
-            var reflectedDamage = hasBloodOath ? amount : 0;
-
-            if (Core.AOS && !Summoned && Controlled && Utility.RandomDouble() < 0.2)
-            {
-                amount = (int)(amount * BonusPetDamageScalar);
-            }
-
-            if (EvilOmenSpell.EndEffect(this))
-            {
-                amount = (int)(amount * 1.25);
-            }
-
-            if (hasBloodOath)
-            {
-                amount = (int)(amount * 1.2);
-            }
-
             base.Damage(amount, from, informMount);
-
-            // If the blood oath caster will die then damage is not reflected back to the attacker.
-            if (hasBloodOath && Alive && !Deleted && !IsDeadBondedPet)
-            {
-                // Reflect the original damage back to the attacker, attributed to the caster.
-                // The caster is a creature, so the Publish 48 (SA+) resist mitigation applies.
-                from.Damage(
-                    BloodOathSpell.ComputeReflectedDamage(reflectedDamage, from.Skills.MagicResist.Value, Core.SA),
-                    this
-                );
-            }
 
             if (SubdueBeforeTame && !Controlled && oldHits > HitsMax / 10 && Hits <= HitsMax / 10)
             {
@@ -1958,11 +1879,6 @@ namespace Server.Mobiles
                 return ApplyPoisonResult.Immune;
             }
 
-            if (EvilOmenSpell.EndEffect(this))
-            {
-                poison = PoisonImpl.IncreaseLevel(poison);
-            }
-
             var result = base.ApplyPoison(from, poison);
 
             if (from != null && result == ApplyPoisonResult.Poisoned && PoisonTimer is PoisonImpl.PoisonTimer timer)
@@ -1990,28 +1906,13 @@ namespace Server.Mobiles
                 Unpacify();
             }
 
-            int disruptThreshold;
-            if (!Core.AOS)
-            {
-                disruptThreshold = 0;
-            }
-            else if (from?.Player == true)
-            {
-                disruptThreshold = 18;
-            }
-            else
-            {
-                disruptThreshold = 25;
-            }
-
+            var disruptThreshold = 0;
             if (amount > disruptThreshold)
             {
                 var c = BandageContext.GetContext(this);
 
                 c?.Slip();
             }
-
-            Confidence.StopRegenerating(this);
 
             StaminaSystem.FatigueOnDamage(this, amount);
 
@@ -2067,22 +1968,11 @@ namespace Server.Mobiles
             }
             else
             {
-                if (Core.ML && from.Race == Race.Human)
-                {
-                    hides = (int)Math.Ceiling(hides * 1.1); // 10% bonus only applies to hides, ore & logs
-                }
-
                 if (corpse.Map == Map.Felucca)
                 {
                     feathers *= 2;
                     wool *= 2;
                     hides *= 2;
-
-                    if (Core.ML)
-                    {
-                        meat *= 2;
-                        scales *= 2;
-                    }
                 }
 
                 new Blood(0x122D).MoveToWorld(corpse.Location, corpse.Map);
@@ -2121,7 +2011,7 @@ namespace Server.Mobiles
                 {
                     var holding = from.Weapon as Item;
 
-                    if (Core.AOS && holding is SkinningKnife)
+                    if (holding is SkinningKnife)
                     {
                         var leather = HideType switch
                         {
@@ -2535,11 +2425,6 @@ namespace Server.Mobiles
                 _currentSpeed = _passiveSpeed;
             }
 
-            if (Core.AOS && NameHue == 0x35)
-            {
-                NameHue = -1;
-            }
-
             if (_summoned)
             {
                 new UnsummonTimer(this, _summonEnd - Core.Now).Start();
@@ -2557,11 +2442,6 @@ namespace Server.Mobiles
             ChangeAIType(_currentAI);
 
             AddFollowers();
-
-            if (IsAnimatedDead)
-            {
-                AnimateDeadSpell.Register(SummonMaster, this);
-            }
         }
 
         public virtual bool IsHumanInTown() => Body.IsHuman && Region.IsPartOf<GuardedRegion>();
@@ -2613,14 +2493,6 @@ namespace Server.Mobiles
             if (CheckGold(from, dropped))
             {
                 return true;
-            }
-
-            // Happens for all questers, even those with nothing to offer right now.
-            if (MLQuestSystem.Enabled && CanGiveMLQuest && from is PlayerMobile mobile)
-            {
-                // You need to mark your quest items so I don't take the wrong object.  Then speak to me.
-                MLQuestSystem.Tell(this, mobile, 1074893);
-                return false;
             }
 
             return base.OnDragDrop(from, dropped);
@@ -2761,11 +2633,6 @@ namespace Server.Mobiles
             StopPendingDeleteTimer();
 
             FocusMob = null;
-
-            if (MLQuestSystem.Enabled)
-            {
-                MLQuestSystem.HandleDeletion(this);
-            }
 
             UnsummonTimer.StopTimer(this);
             StaminaSystem.RemoveEntry(this as IHasSteps);
@@ -3134,11 +3001,6 @@ namespace Server.Mobiles
                 PlaySound(GetAngerSound());
             }
 
-            if (MLQuestSystem.Enabled && CanShout && m is PlayerMobile mobile)
-            {
-                CheckShout(mobile, oldLocation);
-            }
-
             if (m_NoDupeGuards == m)
             {
                 return;
@@ -3173,27 +3035,6 @@ namespace Server.Mobiles
                 pack?.DisplayTo(from);
             }
 
-            if (DeathAdderCharmable && from.CanBeHarmful(this, false) &&
-                SummonFamiliarSpell.Table.TryGetValue(from, out var bc) && bc is DeathAdder { Deleted: false } deathAddr &&
-                deathAddr.Map == from.Map)
-            {
-                if (from.NetState.HasProtocolChanges(ProtocolChanges.Version7000))
-                {
-                    from.SendLocalizedMessage(1114362); // You charm the snake.  Select a target to attack.
-                }
-                else
-                {
-                    from.SendAsciiMessage("You charm the snake.  Select a target to attack.");
-                }
-
-                from.Target = new DeathAdderCharmTarget(this);
-            }
-
-            if (MLQuestSystem.Enabled && CanGiveMLQuest && from is PlayerMobile mobile)
-            {
-                MLQuestSystem.OnDoubleClick(this, mobile);
-            }
-
             base.OnDoubleClick(from);
         }
 
@@ -3201,29 +3042,7 @@ namespace Server.Mobiles
         {
             base.AddNameProperties(list);
 
-            if (MLQuestSystem.Enabled && CanGiveMLQuest)
-            {
-                list.Add(1072269); // Quest Giver
-            }
-
-            if (Core.ML)
-            {
-                if (DisplayWeight)
-                {
-                    list.Add(TotalWeight == 1 ? 1072788 : 1072789, TotalWeight); // Weight: ~1_WEIGHT~ stones
-                }
-
-                if (_controlOrder == OrderType.Guard)
-                {
-                    list.Add(1080078); // guarding
-                }
-            }
-
-            if (Summoned && !(IsAnimatedDead || IsNecroFamiliar || this is Clone))
-            {
-                list.Add(1049646); // (summoned)
-            }
-            else if (Controlled && Commandable)
+             if (Controlled && Commandable)
             {
                 // Deliberate: show only (bonded), never (bonded) and (tame) together.
                 if (IsBonded)
@@ -3330,21 +3149,6 @@ namespace Server.Mobiles
                 _hasGeneratedLoot = true;
                 this.MarkDirty();
                 GenerateLoot(false);
-            }
-
-            if (!NoKillAwards && Region.IsPartOf("Doom"))
-            {
-                var bones = TheSummoningQuest.GetDaemonBonesFor(this);
-
-                if (bones > 0)
-                {
-                    PackItem(new DaemonBone(bones));
-                }
-            }
-
-            if (IsAnimatedDead)
-            {
-                Effects.SendLocationEffect(Location, Map, 0x3728, 13, 1, 0x461, 4);
             }
 
             var speechType = SpeechType;
@@ -3501,14 +3305,7 @@ namespace Server.Mobiles
 
         public virtual void OnKilledBy(Mobile mob)
         {
-            if (GivesMLMinorArtifact)
-            {
-                if (MondainsLegacy.CheckArtifactChance(mob, this))
-                {
-                    MondainsLegacy.GiveArtifactTo(mob);
-                }
-            }
-            else if (_isParagon)
+             if (_isParagon)
             {
                 if (Paragon.CheckArtifactChance(mob, this))
                 {
@@ -3597,9 +3394,7 @@ namespace Server.Mobiles
                 var fame = PooledRefList<int>.Create();
                 var karma = PooledRefList<int>.Create();
 
-                var givenQuestKill = false;
                 var givenFactionKill = false;
-                var givenToTKill = false;
 
                 for (var i = 0; i < list.Count; ++i)
                 {
@@ -3610,18 +3405,7 @@ namespace Server.Mobiles
                         continue;
                     }
 
-                    if (!Core.UOR)
-                    {
-                        var killer = LastKiller is BaseCreature bc ? bc.GetDamageMaster(this) : LastKiller;
-
-                        if (ds.m_Mobile == killer)
-                        {
-                            titles.Add(ds.m_Mobile);
-                            fame.Add(totalFame);
-                            karma.Add(totalKarma);
-                        }
-                    }
-                    else if (Engines.PartySystem.Party.Get(ds.m_Mobile) is { } party)
+                     if (Engines.PartySystem.Party.Get(ds.m_Mobile) is { } party)
                     {
                         var divedFame = totalFame / party.Members.Count;
                         var divedKarma = totalKarma / party.Members.Count;
@@ -3662,36 +3446,6 @@ namespace Server.Mobiles
                         givenFactionKill = true;
                         Faction.HandleDeath(this, ds.m_Mobile);
                     }
-
-                    var region = ds.m_Mobile.Region;
-
-                    if (!givenToTKill && (Map == Map.Tokuno || region.IsPartOf("Yomotsu Mines") ||
-                                          region.IsPartOf("Fan Dancer's Dojo")))
-                    {
-                        givenToTKill = true;
-                        TreasuresOfTokuno.HandleKill(this, ds.m_Mobile);
-                    }
-
-                    if (ds.m_Mobile is PlayerMobile pm)
-                    {
-                        if (MLQuestSystem.Enabled)
-                        {
-                            MLQuestSystem.HandleKill(pm, this);
-                        }
-
-                        if (givenQuestKill)
-                        {
-                            continue;
-                        }
-
-                        var qs = pm.Quest;
-
-                        if (qs != null)
-                        {
-                            qs.OnKill(this, c);
-                            givenQuestKill = true;
-                        }
-                    }
                 }
 
                 for (var i = 0; i < titles.Count; ++i)
@@ -3717,17 +3471,6 @@ namespace Server.Mobiles
         public override void OnDelete()
         {
             CreatureEvents.CreatureDeletedEvent(this);
-
-            // Both registries are keyed by the master, which is cleared below.
-            if (IsAnimatedDead)
-            {
-                AnimateDeadSpell.Unregister(SummonMaster, this);
-            }
-
-            if (SummonMaster != null)
-            {
-                SummonFamiliarSpell.Unregister(SummonMaster, this);
-            }
 
             var m = ControlMaster;
             SetControlMaster(null);
@@ -3978,12 +3721,6 @@ namespace Server.Mobiles
             {
                 m_FailedReturnHome = 0;
             }
-
-            if (HasAura && tc - m_NextAura >= 0)
-            {
-                AuraDamage();
-                m_NextAura = tc + (int)AuraInterval.TotalMilliseconds;
-            }
         }
 
         public virtual bool Rummage()
@@ -4055,10 +3792,7 @@ namespace Server.Mobiles
         {
             BardProvoked = true;
 
-            if (!Core.ML)
-            {
-                PublicOverheadMessage(MessageType.Emote, EmoteHue, false, "*looks furious*");
-            }
+            PublicOverheadMessage(MessageType.Emote, EmoteHue, false, "*looks furious*");
 
             if (bSuccess)
             {
@@ -4269,53 +4003,15 @@ namespace Server.Mobiles
             base.OnSectorActivate();
         }
 
-        protected virtual List<MLQuest> ConstructQuestList() => null;
-
-        private void CheckShout(PlayerMobile pm, Point3D oldLocation)
-        {
-            if (m_MLNextShout > Core.Now || pm.Hidden || !pm.Alive)
-            {
-                return;
-            }
-
-            var shoutRange = ShoutRange;
-
-            if (!InRange(pm.Location, shoutRange) || InRange(oldLocation, shoutRange) || !CanSee(pm) || !InLOS(pm))
-            {
-                return;
-            }
-
-            var context = MLQuestSystem.GetContext(pm);
-
-            if (context?.IsFull == true)
-            {
-                return;
-            }
-
-            var quest = MLQuestSystem.RandomStarterQuest(this, pm, context);
-
-            if (quest?.Activated != true || context?.IsDoingQuest(quest) == true)
-            {
-                return;
-            }
-
-            Shout(pm);
-            m_MLNextShout = Core.Now + ShoutDelay;
-        }
-
-        public virtual void Shout(PlayerMobile pm)
-        {
-        }
-
         public static void Configure()
         {
-            BondingEnabled = ServerConfiguration.GetSetting("taming.enableBonding", Core.LBR);
-            PetsStandDownOnCommand = ServerConfiguration.GetSetting("taming.petsStandDownOnCommand", Core.ML);
+            BondingEnabled = ServerConfiguration.GetSetting("taming.enableBonding", true);
+            PetsStandDownOnCommand = ServerConfiguration.GetSetting("taming.petsStandDownOnCommand", false);
         }
 
         public void BeginDeleteTimer()
         {
-            if (this is not BaseEscortable && !Summoned && !Deleted && !IsStabled)
+            if (!Summoned && !Deleted && !IsStabled)
             {
                 StopDeleteTimer();
                 _pendingDeleteTimer = new DeleteTimer(this, TimeSpan.FromDays(3.0));
@@ -4608,12 +4304,7 @@ namespace Server.Mobiles
                     StaminaSystem.RegenSteps(this as IHasSteps, stamGain * 4);
                 }
 
-                if (Core.SE)
-                {
-                    _loyalty = MaxLoyalty;
-                    this.MarkDirty();
-                }
-                else if (_loyalty < MaxLoyalty)
+                if (_loyalty < MaxLoyalty)
                 {
                     var loyaltyIncrease = Utility.CoinFlips(amount, MaxLoyaltyIncrease) * 10;
 
@@ -4641,8 +4332,7 @@ namespace Server.Mobiles
                     if (master != null && master == from) // So friends can't start the bonding process
                     {
                         if (MinTameSkill <= 29.1 || master.Skills.AnimalTaming.Base >= MinTameSkill ||
-                            OverrideBondingReqs() ||
-                            Core.ML && master.Skills.AnimalTaming.Value >= MinTameSkill)
+                            OverrideBondingReqs())
                         {
                             if (BondingBegin == DateTime.MinValue)
                             {
@@ -4654,11 +4344,6 @@ namespace Server.Mobiles
                                 BondingBegin = DateTime.MinValue;
                                 from.SendLocalizedMessage(1049666); // Your pet has bonded with you!
                             }
-                        }
-                        else if (Core.ML)
-                        {
-                            // Your pet cannot form a bond with you until your animal taming ability has risen.
-                            from.SendLocalizedMessage(1075268);
                         }
                     }
                 }
@@ -4712,7 +4397,7 @@ namespace Server.Mobiles
                 return false;
             }
 
-            return Core.AOS || skill != SkillName.Focus && skill != SkillName.Chivalry && skill != SkillName.Necromancy;
+            return true;
         }
 
         public virtual TeachResult CheckTeachSkills(
@@ -5003,7 +4688,7 @@ namespace Server.Mobiles
 
         public void SetHits(int val)
         {
-            if (val < 1000 && !Core.AOS)
+            if (val < 1000)
             {
                 val = val * 100 / 60;
             }
@@ -5014,7 +4699,7 @@ namespace Server.Mobiles
 
         public void SetHits(int min, int max)
         {
-            if (min < 1000 && !Core.AOS)
+            if (min < 1000)
             {
                 min = min * 100 / 60;
                 max = max * 100 / 60;
@@ -5167,11 +4852,6 @@ namespace Server.Mobiles
 
             if (Skills[name].Base > Skills[name].Cap)
             {
-                if (Core.SE)
-                {
-                    SkillsCap += Skills[name].BaseFixedPoint - Skills[name].CapFixedPoint;
-                }
-
                 Skills[name].Cap = Skills[name].Base;
             }
         }
@@ -5185,11 +4865,6 @@ namespace Server.Mobiles
 
             if (Skills[name].Base > Skills[name].Cap)
             {
-                if (Core.SE)
-                {
-                    SkillsCap += Skills[name].BaseFixedPoint - Skills[name].CapFixedPoint;
-                }
-
                 Skills[name].Cap = Skills[name].Base;
             }
         }
@@ -5221,52 +4896,9 @@ namespace Server.Mobiles
             };
         }
 
-        public void PackArcaneScroll(int min, int max)
-        {
-            PackArcaneScroll(Utility.RandomMinMax(min, max));
-        }
-
-        public void PackArcaneScroll(int amount)
-        {
-            for (var i = 0; i < amount; ++i)
-            {
-                PackArcaneScroll();
-            }
-        }
-
-        public void PackArcaneScroll()
-        {
-            if (!Core.ML)
-            {
-                return;
-            }
-
-            PackItem(Loot.Construct(Loot.ArcanistScrollTypes));
-        }
-
         public void PackPotion()
         {
             PackItem(Loot.RandomPotion());
-        }
-
-        public void PackArcanceScroll(double chance)
-        {
-            if (!Core.ML || chance <= Utility.RandomDouble())
-            {
-                return;
-            }
-
-            PackItem(Loot.Construct(Loot.ArcanistScrollTypes));
-        }
-
-        public void PackNecroScroll(int index)
-        {
-            if (!Core.AOS || Utility.RandomDouble() < 0.95)
-            {
-                return;
-            }
-
-            PackItem(Loot.Construct(Loot.NecromancyScrollTypes, index));
         }
 
         public void PackScroll(int minCircle, int maxCircle)
@@ -5366,11 +4998,6 @@ namespace Server.Mobiles
         {
             m_Spawning = spawning;
 
-            if (!spawning)
-            {
-                m_KillersLuck = LootPack.GetLuckChanceForKiller(this);
-            }
-
             GenerateLoot();
 
             if (_isParagon)
@@ -5438,80 +5065,19 @@ namespace Server.Mobiles
             minLevel = Math.Clamp(minLevel, 0, 5);
             maxLevel = Math.Clamp(maxLevel, 0, 5);
 
-            if (Core.AOS)
+            var armor = Loot.RandomArmorOrShield();
+
+            if (armor == null)
             {
-                var item = Loot.RandomArmorOrShieldOrJewelry();
-
-                if (item == null)
-                {
-                    return false;
-                }
-
-                GetRandomAOSStats(minLevel, maxLevel, out var attributeCount, out var min, out var max);
-
-                if (item is BaseArmor armor)
-                {
-                    BaseRunicTool.ApplyAttributesTo(armor, attributeCount, min, max);
-                }
-                else if (item is BaseJewel jewel)
-                {
-                    BaseRunicTool.ApplyAttributesTo(jewel, attributeCount, min, max);
-                }
-
-                PackItem(item);
+                return false;
             }
-            else
-            {
-                var armor = Loot.RandomArmorOrShield();
 
-                if (armor == null)
-                {
-                    return false;
-                }
+            armor.ProtectionLevel = (ArmorProtectionLevel)RandomMinMaxScaled(minLevel, maxLevel);
+            armor.Durability = (ArmorDurabilityLevel)RandomMinMaxScaled(minLevel, maxLevel);
 
-                armor.ProtectionLevel = (ArmorProtectionLevel)RandomMinMaxScaled(minLevel, maxLevel);
-                armor.Durability = (ArmorDurabilityLevel)RandomMinMaxScaled(minLevel, maxLevel);
-
-                PackItem(armor);
-            }
+            PackItem(armor);
 
             return true;
-        }
-
-        public static void GetRandomAOSStats(int minLevel, int maxLevel, out int attributeCount, out int min, out int max)
-        {
-            var v = RandomMinMaxScaled(minLevel, maxLevel);
-
-            if (v >= 5)
-            {
-                attributeCount = Utility.RandomMinMax(2, 6);
-                min = 20;
-                max = 70;
-            }
-            else if (v == 4)
-            {
-                attributeCount = Utility.RandomMinMax(2, 4);
-                min = 20;
-                max = 50;
-            }
-            else if (v == 3)
-            {
-                attributeCount = Utility.RandomMinMax(2, 3);
-                min = 20;
-                max = 40;
-            }
-            else if (v == 2)
-            {
-                attributeCount = Utility.RandomMinMax(1, 2);
-                min = 10;
-                max = 30;
-            }
-            else
-            {
-                attributeCount = 1;
-                min = 10;
-                max = 20;
-            }
         }
 
         public static int RandomMinMaxScaled(int min, int max)
@@ -5583,7 +5149,7 @@ namespace Server.Mobiles
                     PackItem(instrument);
                 }
             }
-            else if (!Core.AOS)
+            else
             {
                 var weapon = Loot.RandomWeapon();
 
@@ -5607,48 +5173,23 @@ namespace Server.Mobiles
             minLevel = Math.Clamp(minLevel, 0, 5);
             maxLevel = Math.Clamp(maxLevel, 0, 5);
 
-            if (Core.AOS)
+            var weapon = Loot.RandomWeapon();
+
+            if (weapon == null)
             {
-                var item = Loot.RandomWeaponOrJewelry();
-
-                if (item == null)
-                {
-                    return false;
-                }
-
-                GetRandomAOSStats(minLevel, maxLevel, out var attributeCount, out var min, out var max);
-
-                if (item is BaseWeapon weapon)
-                {
-                    BaseRunicTool.ApplyAttributesTo(weapon, attributeCount, min, max);
-                }
-                else if (item is BaseJewel jewel)
-                {
-                    BaseRunicTool.ApplyAttributesTo(jewel, attributeCount, min, max);
-                }
-
-                PackItem(item);
+                return false;
             }
-            else
+
+            if (Utility.RandomDouble() < 0.05)
             {
-                var weapon = Loot.RandomWeapon();
-
-                if (weapon == null)
-                {
-                    return false;
-                }
-
-                if (Utility.RandomDouble() < 0.05)
-                {
-                    weapon.Slayer = SlayerName.Silver;
-                }
-
-                weapon.DamageLevel = (WeaponDamageLevel)RandomMinMaxScaled(minLevel, maxLevel);
-                weapon.AccuracyLevel = (WeaponAccuracyLevel)RandomMinMaxScaled(minLevel, maxLevel);
-                weapon.DurabilityLevel = (WeaponDurabilityLevel)RandomMinMaxScaled(minLevel, maxLevel);
-
-                PackItem(weapon);
+                weapon.Slayer = SlayerName.Silver;
             }
+
+            weapon.DamageLevel = (WeaponDamageLevel)RandomMinMaxScaled(minLevel, maxLevel);
+            weapon.AccuracyLevel = (WeaponAccuracyLevel)RandomMinMaxScaled(minLevel, maxLevel);
+            weapon.DurabilityLevel = (WeaponDurabilityLevel)RandomMinMaxScaled(minLevel, maxLevel);
+
+            PackItem(weapon);
 
             return true;
         }
@@ -5701,29 +5242,6 @@ namespace Server.Mobiles
             gem.Amount = amount;
 
             PackItem(gem);
-        }
-
-        public void PackNecroReg(int min, int max)
-        {
-            PackNecroReg(Utility.RandomMinMax(min, max));
-        }
-
-        public void PackNecroReg(int amount)
-        {
-            for (var i = 0; i < amount; ++i)
-            {
-                PackNecroReg();
-            }
-        }
-
-        public void PackNecroReg()
-        {
-            if (!Core.AOS)
-            {
-                return;
-            }
-
-            PackItem(Loot.RandomNecromancyReagent());
         }
 
         public void PackReg(int min, int max)
@@ -5861,11 +5379,6 @@ namespace Server.Mobiles
                     }
                 }
             }
-            else if (BleedAttack.IsBleeding(patient))
-            {
-                patient.SendLocalizedMessage(1060167); // The bleeding wounds have healed, you are no longer bleeding!
-                BleedAttack.EndBleed(patient, false);
-            }
             else
             {
                 var healing = Skills.Healing.Value;
@@ -5915,46 +5428,6 @@ namespace Server.Mobiles
             patient.PlaySound(HealSound);
         }
 
-        public virtual void AuraDamage()
-        {
-            if (!Alive || IsDeadBondedPet)
-            {
-                return;
-            }
-
-            using var queue = PooledRefQueue<Mobile>.Create();
-            foreach (var m in GetMobilesInRange(AuraRange))
-            {
-                if (m != this && CanBeHarmful(m, false) && (Core.AOS || InLOS(m)) &&
-                    (m is BaseCreature bc && (bc.Controlled || bc.Summoned || bc.Team != Team) || m.Player))
-                {
-                    queue.Enqueue(m);
-                }
-            }
-
-            while (queue.Count > 0)
-            {
-                var m = queue.Dequeue();
-
-                AOS.Damage(
-                    m,
-                    this,
-                    AuraBaseDamage,
-                    AuraPhysicalDamage,
-                    AuraFireDamage,
-                    AuraColdDamage,
-                    AuraPoisonDamage,
-                    AuraEnergyDamage,
-                    AuraChaosDamage
-                );
-                AuraEffect(m);
-            }
-        }
-
-        public virtual void AuraEffect(Mobile m)
-        {
-        }
-
         private class TameEntry : ContextMenuEntry
         {
             public TameEntry(bool enabled) : base(6130, 6) => Enabled = enabled;
@@ -5976,41 +5449,6 @@ namespace Server.Mobiles
 
                 AnimalTaming.DisableMessage = false;
                 from.TargetLocked = false;
-            }
-        }
-
-        private class DeathAdderCharmTarget : Target
-        {
-            private readonly BaseCreature m_Charmed;
-
-            public DeathAdderCharmTarget(BaseCreature charmed) : base(-1, false, TargetFlags.Harmful) => m_Charmed = charmed;
-
-            protected override void OnTarget(Mobile from, object targeted)
-            {
-                if (!m_Charmed.DeathAdderCharmable || m_Charmed.Combatant != null || !from.CanBeHarmful(m_Charmed, false))
-                {
-                    return;
-                }
-
-                if (!(SummonFamiliarSpell.Table.TryGetValue(from, out var bc) && (bc as DeathAdder)?.Deleted == false))
-                {
-                    return;
-                }
-
-                if (!(targeted is Mobile targ && from.CanBeHarmful(targ, false)))
-                {
-                    return;
-                }
-
-                from.RevealingAction();
-                from.DoHarmful(targ, true);
-
-                m_Charmed.Combatant = targ;
-
-                if (m_Charmed.AIObject != null)
-                {
-                    m_Charmed.AIObject.Action = ActionType.Combat;
-                }
             }
         }
 

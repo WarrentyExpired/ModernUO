@@ -14,9 +14,6 @@ public static class GoLocations
     private static LocationTree _felucca;
     private static LocationTree _trammel;
     private static LocationTree _ilshenar;
-    private static LocationTree _malas;
-    private static LocationTree _tokuno;
-    private static LocationTree _terMur;
 
     public static LocationTree GetLocations(Map map)
     {
@@ -25,26 +22,10 @@ public static class GoLocations
             return _ilshenar ??= LoadLocations("ilshenar", Map.Ilshenar);
         }
 
-        if (map == Map.TerMur)
-        {
-            return _terMur ??= LoadLocations("termur", Map.TerMur);
-        }
-
         if (map == Map.Trammel)
         {
             return _trammel ??= LoadLocations("trammel", Map.Trammel);
         }
-
-        if (map == Map.Malas)
-        {
-            return _malas ??= LoadLocations("malas", Map.Malas);
-        }
-
-        if (map == Map.Tokuno)
-        {
-            return _tokuno ??= LoadLocations("tokuno", Map.Tokuno);
-        }
-
         return _felucca ??= LoadLocations("felucca", Map.Felucca);
     }
 

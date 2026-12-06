@@ -4,8 +4,6 @@ using ModernUO.Serialization;
 using Server.Collections;
 using Server.ContextMenus;
 using Server.Engines.PartySystem;
-using Server.Engines.Quests.Doom;
-using Server.Engines.Quests.Haven;
 using Server.Engines.PlayerMurderSystem;
 using Server.Guilds;
 using Server.Misc;
@@ -328,7 +326,7 @@ public partial class Corpse : Container, ICarvable
     }
 
     [CommandProperty(AccessLevel.GameMaster)]
-    public virtual bool InstancedCorpse => Core.SE && Core.Now < TimeOfDeath + InstancedCorpseTime;
+    public virtual bool InstancedCorpse => false;
 
     public override bool IsDecoContainer => false;
 
@@ -472,10 +470,7 @@ public partial class Corpse : Container, ICarvable
         }
     }
 
-    public override bool IsChildVisibleTo(Mobile m, Item child) =>
-        !m.Player || m.AccessLevel > AccessLevel.Player || _instancedItems == null ||
-        !_instancedItems.TryGetValue(child, out var info) || !InstancedCorpse && !info.Perpetual
-        || info.IsOwner(m);
+    public override bool IsChildVisibleTo(Mobile m, Item child) => true;
 
     private void AssignInstancedLoot()
     {
@@ -558,13 +553,6 @@ public partial class Corpse : Container, ICarvable
     public void AddCarvedItem(Item carved, Mobile carver)
     {
         DropItem(carved);
-
-        if (InstancedCorpse)
-        {
-            _instancedItems ??= new Dictionary<Item, InstancedItemInfo>();
-
-            _instancedItems.Add(carved, new InstancedItemInfo(carved, carver));
-        }
     }
 
     public void TurnToBones()
@@ -609,16 +597,7 @@ public partial class Corpse : Container, ICarvable
 
     public static Container Mobile_CreateCorpseHandler(Mobile owner, List<Item> initialContent, List<Item> equipItems)
     {
-        var c = owner is MilitiaFighter
-            ? new MilitiaFighterCorpse(
-                owner,
-                owner.HairItemID,
-                owner.HairHue,
-                owner.FacialHairItemID,
-                owner.FacialHairHue,
-                equipItems
-            )
-            : new Corpse(
+        var c = new Corpse(
                 owner,
                 owner.HairItemID,
                 owner.HairHue,
@@ -633,7 +612,7 @@ public partial class Corpse : Container, ICarvable
         {
             var item = initialContent[i];
 
-            if (Core.AOS && owner.Player && item.Parent == owner.Backpack)
+            if (owner.Player && item.Parent == owner.Backpack)
             {
                 c.AddItem(item);
             }
@@ -642,17 +621,13 @@ public partial class Corpse : Container, ICarvable
                 c.DropItem(item);
             }
 
-            if (owner.Player && Core.AOS)
+            if (owner.Player)
             {
                 c.SetRestoreInfo(item, item.Location);
             }
         }
 
-        if (Core.SE && !owner.Player)
-        {
-            c.AssignInstancedLoot();
-        }
-        else if (Core.AOS && owner is PlayerMobile pm)
+        if (owner is PlayerMobile pm)
         {
             c.RestoreEquip = pm.EquipSnapshot;
         }
@@ -801,9 +776,6 @@ public partial class Corpse : Container, ICarvable
         }
 
         AddToLooters(from);
-
-        _instancedItems?.Remove(item);
-
     }
 
     public override void OnItemLifted(Mobile from, Item item)
@@ -822,8 +794,6 @@ public partial class Corpse : Container, ICarvable
 
         AddToLooters(from);
 
-        _instancedItems?.Remove(item);
-
         // Lifted gear is loot from then on. Clients only learn worn gear from 0x89 on first sight, so a
         // piece put back would show worn after a relog but loose to everyone already watching.
         if (_equipItems != null && this.Remove(_equipItems, item))
@@ -839,16 +809,6 @@ public partial class Corpse : Container, ICarvable
         if (item == _liftingWornItem)
         {
             _liftingWornItem = null;
-        }
-    }
-
-    public override void GetContextMenuEntries(Mobile from, ref PooledRefList<ContextMenuEntry> list)
-    {
-        base.GetContextMenuEntries(from, ref list);
-
-        if (Core.AOS && _owner == from && from.Alive)
-        {
-            list.Add(new OpenCorpseEntry());
         }
     }
 
@@ -1024,65 +984,12 @@ public partial class Corpse : Container, ICarvable
             return;
         }
 
-        var qs = player.Quest;
-
-        if (qs is UzeraanTurmoilQuest)
-        {
-            var obj = qs.FindObjective<GetDaemonBoneObjective>();
-            if (obj?.CorpseWithBone == this && (!obj.Completed || UzeraanTurmoilQuest.HasLostDaemonBone(player)))
-            {
-                var bone = new QuestDaemonBone();
-
-                if (player.PlaceInBackpack(bone))
-                {
-                    obj.CorpseWithBone = null;
-                    // You rummage through the bones and find a Daemon Bone!  You quickly place the item in your pack.
-                    player.SendLocalizedMessage(1049341, "", 0x22);
-
-                    if (!obj.Completed)
-                    {
-                        obj.Complete();
-                    }
-                }
-                else
-                {
-                    bone.Delete();
-                    // Rummaging through the bones you find a Daemon Bone, but can't pick it up because your pack is too full.  Come back when you have more room in your pack.
-                    player.SendLocalizedMessage(1049342, "", 0x22);
-                }
-
-                return;
-            }
-        }
-        else if (qs is TheSummoningQuest)
-        {
-            var obj = qs.FindObjective<VanquishDaemonObjective>();
-            if (obj?.Completed == true && obj.CorpseWithSkull == this)
-            {
-                var sk = new GoldenSkull();
-
-                if (player.PlaceInBackpack(sk))
-                {
-                    obj.CorpseWithSkull = null;
-                    // For your valor in combating the devourer, you have been awarded a golden skull.
-                    player.SendLocalizedMessage(1050022);
-                    qs.Complete();
-                }
-                else
-                {
-                    sk.Delete();
-                    // You find a golden skull, but your backpack is too full to carry it.
-                    player.SendLocalizedMessage(1050023);
-                }
-            }
-        }
-
         base.OnDoubleClick(from);
     }
 
     public override void OnDoubleClick(Mobile from)
     {
-        Open(from, Core.AOS);
+        Open(from, true);
     }
 
     public override bool CheckContentDisplay(Mobile from) => false;
@@ -1189,21 +1096,6 @@ public partial class Corpse : Container, ICarvable
             else
             {
                 _corpse.Delete();
-            }
-        }
-    }
-
-    private class OpenCorpseEntry : ContextMenuEntry
-    {
-        public OpenCorpseEntry() : base(6215, 2)
-        {
-        }
-
-        public override void OnClick(Mobile from, IEntity target)
-        {
-            if (from.CheckAlive() && target is Corpse corpse)
-            {
-                corpse.Open(from, false);
             }
         }
     }

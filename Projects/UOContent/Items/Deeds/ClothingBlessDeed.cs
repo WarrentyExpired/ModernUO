@@ -1,5 +1,4 @@
 using ModernUO.Serialization;
-using Server.Engines.Insurance;
 using Server.Targeting;
 
 namespace Server.Items;
@@ -26,7 +25,7 @@ public class ClothingBlessTarget : Target // Create our targeting class (which w
             }
 
             // Check if its already newbied (blessed)
-            if (item.LootType == LootType.Blessed || item.BlessedFor == from || Insurance.Enabled && item.Insured)
+            if (item.LootType == LootType.Blessed || item.BlessedFor == from )
             {
                 from.SendLocalizedMessage(1045113); // That item is already blessed
             }

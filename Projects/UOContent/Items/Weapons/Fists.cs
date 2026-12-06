@@ -16,15 +16,6 @@ namespace Server.Items
 
         public override bool SkipSerialization => true;
 
-        public override WeaponAbility PrimaryAbility => WeaponAbility.Disarm;
-        public override WeaponAbility SecondaryAbility => WeaponAbility.ParalyzingBlow;
-
-        public override int AosStrengthReq => 0;
-        public override int AosMinDamage => 1;
-        public override int AosMaxDamage => 4;
-        public override int AosSpeed => 50;
-        public override float MlSpeed => 2.50f;
-
         public override int OldStrengthReq => 0;
         public override int OldMinDamage => 1;
         public override int OldMaxDamage => 8;
@@ -45,12 +36,6 @@ namespace Server.Items
         public override double GetDefendSkillValue(Mobile attacker, Mobile defender)
         {
             var wresValue = defender.Skills.Wrestling.Value;
-
-            if (!Core.LBR)
-            {
-                return wresValue;
-            }
-
             var anatValue = defender.Skills.Anatomy.Value;
             var evalValue = defender.Skills.EvalInt.Value;
             var incrValue = Math.Min((anatValue + evalValue + 20.0) * 0.5, 120.0);
@@ -60,7 +45,7 @@ namespace Server.Items
 
         private static void CheckPreAOSMoves(Mobile attacker, Mobile defender)
         {
-            if (!Core.UOR || !attacker.CanBeginAction<Fists>())
+            if (!attacker.CanBeginAction<Fists>())
             {
                 return;
             }
@@ -164,11 +149,7 @@ namespace Server.Items
 
         public override TimeSpan OnSwing(Mobile attacker, Mobile defender, double damageBonus = 1.0)
         {
-            if (!Core.AOS)
-            {
-                CheckPreAOSMoves(attacker, defender);
-            }
-
+            CheckPreAOSMoves(attacker, defender);
             return base.OnSwing(attacker, defender);
         }
 
@@ -203,11 +184,6 @@ namespace Server.Items
 
         public static void DisarmRequest(Mobile m)
         {
-            if (Core.AOS || !Core.UOR)
-            {
-                return;
-            }
-
             if (!DuelContext.AllowSpecialAbility(m, "Disarm", true))
             {
                 return;
@@ -236,7 +212,7 @@ namespace Server.Items
 
         public static void StunRequest(Mobile m)
         {
-            if (Core.AOS || !Core.UOR || !DuelContext.AllowSpecialAbility(m, "Stun", true))
+            if (!DuelContext.AllowSpecialAbility(m, "Stun", true))
             {
                 return;
             }

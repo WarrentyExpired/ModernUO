@@ -28,7 +28,7 @@ public class ResurrectGump : DynamicGump
 
     public static void TryGiveStatLoss(PlayerMobile player)
     {
-        if (Core.AOS || player.ShortTermMurders < ShortMurdersForStatLoss)
+        if (player.ShortTermMurders < ShortMurdersForStatLoss)
         {
             return;
         }

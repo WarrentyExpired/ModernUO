@@ -116,9 +116,7 @@ namespace Server.Engines.Craft
             typeof(DragonBardingDeed),
             typeof(BaseTool),
             typeof(BaseHarvestTool),
-            typeof(FukiyaDarts), typeof(Shuriken),
             typeof(Spellbook), typeof(Runebook),
-            typeof(BaseQuiver)
         };
 
         private static readonly Type[] m_NeverColorTable =
@@ -154,10 +152,6 @@ namespace Server.Engines.Craft
         }
 
         public bool ForceNonExceptional { get; set; }
-
-        public Expansion RequiredExpansion { get; set; }
-
-        public Recipe Recipe { get; private set; }
 
         public BeverageType RequiredBeverage { get; set; }
 
@@ -200,22 +194,6 @@ namespace Server.Engines.Craft
         public List<CraftRes> Resources { get; }
 
         public List<CraftSkill> Skills { get; }
-
-        public void AddRecipe(int id, CraftSystem system)
-        {
-            if (Recipe != null)
-            {
-                logger.Warning(
-                    "Attempted add of recipe #{Id} to the crafting of {ItemTypeName} in CraftSystem {CraftSystem}.",
-                    id,
-                    ItemType.Name,
-                    system
-                );
-                return;
-            }
-
-            Recipe = new Recipe(id, system, this);
-        }
 
         public static int LabelNumber(Type type)
         {
@@ -810,12 +788,6 @@ namespace Server.Engines.Craft
 
             var bonus = 0.0;
 
-            if (from.Talisman is BaseTalisman talisman && talisman.Skill == system.MainSkill)
-            {
-                chance -= talisman.SuccessBonus / 100.0;
-                bonus = talisman.ExceptionalBonus / 100.0;
-            }
-
             chance = system.ECA switch
             {
                 CraftECA.FiftyPercentChanceMinusTenPercent => chance * 0.5 - 0.1,
@@ -895,11 +867,6 @@ namespace Server.Engines.Craft
 
             var chance = minChance + (valMainSkill - minMainSkill) / (maxMainSkill - minMainSkill) * (1.0 - minChance);
 
-            if (from.Talisman is BaseTalisman talisman && talisman.Skill == craftSystem.MainSkill)
-            {
-                chance += talisman.SuccessBonus / 100.0;
-            }
-
             return chance;
         }
 
@@ -908,21 +875,6 @@ namespace Server.Engines.Craft
             if (!from.BeginAction<CraftSystem>())
             {
                 from.SendLocalizedMessage(500119); // You must wait to perform another action
-                return;
-            }
-
-            if (RequiredExpansion != Expansion.None && from.NetState?.SupportsExpansion(RequiredExpansion) != true)
-            {
-                from.EndAction<CraftSystem>();
-                from.SendGump(
-                    new CraftGump(
-                        from,
-                        craftSystem,
-                        tool,
-                        // The {0} expansion is required to attempt this item.
-                        RequiredExpansionMessage(RequiredExpansion)
-                    )
-                );
                 return;
             }
 
@@ -947,20 +899,6 @@ namespace Server.Engines.Craft
                     );
                 }
 
-                return;
-            }
-
-            if (Recipe != null && (from as PlayerMobile)?.HasRecipe(Recipe) == false)
-            {
-                from.EndAction<CraftSystem>();
-                from.SendGump(
-                    new CraftGump(
-                        from,
-                        craftSystem,
-                        tool,
-                        1072847 // You must learn that recipe from a scroll.
-                    )
-                );
                 return;
             }
 
@@ -1016,40 +954,12 @@ namespace Server.Engines.Craft
                 return;
             }
 
-            if (RequiredExpansion != Expansion.None && from.NetState?.SupportsExpansion(RequiredExpansion) != true)
-            {
-                from.EndAction<CraftSystem>();
-                from.SendGump(
-                    new CraftGump(
-                        from,
-                        craftSystem,
-                        tool,
-                        RequiredExpansionMessage(RequiredExpansion)
-                    )
-                );
-                return;
-            }
-
             var chance = GetSuccessChance(from, typeRes, craftSystem, false, out var allRequiredSkills);
 
             if (!allRequiredSkills || chance <= 0.0)
             {
                 from.EndAction<CraftSystem>();
                 from.SendAsciiMessage("You lack the required skill to craft this item.");
-                return;
-            }
-
-            if (Recipe != null && (from as PlayerMobile)?.HasRecipe(Recipe) == false)
-            {
-                from.EndAction<CraftSystem>();
-                from.SendGump(
-                    new CraftGump(
-                        from,
-                        craftSystem,
-                        tool,
-                        1072847 // You must learn that recipe from a scroll.
-                    )
-                );
                 return;
             }
 
@@ -1331,16 +1241,6 @@ namespace Server.Engines.Craft
             }
 
             return true;
-        }
-
-        private static TextDefinition RequiredExpansionMessage(Expansion expansion)
-        {
-            return expansion switch
-            {
-                Expansion.SE => 1063307, // The "Samurai Empire" expansion is required to attempt this item.
-                Expansion.ML => 1072650, // The "Mondain's Legacy" expansion is required to attempt this item.
-                _ => $"The \"{ExpansionInfo.GetInfo(expansion).Name}\" expansion is required to attempt this item."
-            };
         }
 
         public void CompleteCraft(

@@ -19,10 +19,7 @@ public abstract partial class BaseBoatDeed : Item
 
     public BaseBoatDeed(int id, Point3D offset) : base(0x14F2)
     {
-        if (!Core.AOS)
-        {
-            LootType = LootType.Newbied;
-        }
+        LootType = LootType.Newbied;
 
         _multiId = id;
         Offset = offset;
@@ -38,21 +35,13 @@ public abstract partial class BaseBoatDeed : Item
         {
             from.SendLocalizedMessage(1042001); // That must be in your pack for you to use it.
         }
-        else if (from.AccessLevel < AccessLevel.GameMaster && (from.Map == Map.Ilshenar || from.Map == Map.Malas))
+        else if (from.AccessLevel < AccessLevel.GameMaster && from.Map == Map.Ilshenar)
         {
             from.SendLocalizedMessage(1010567, null, 0x25); // You may not place a boat from this location.
         }
         else
         {
-            if (Core.SE)
-            {
-                from.SendLocalizedMessage(502482); // Where do you wish to place the ship?
-            }
-            else
-            {
-                from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 502482); // Where do you wish to place the ship?
-            }
-
+            from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 502482); // Where do you wish to place the ship?
             from.Target = new InternalTarget(this);
         }
     }
@@ -82,7 +71,7 @@ public abstract partial class BaseBoatDeed : Item
             from.SendMessage(0x22, "Boat placement is temporarily disabled.");
         }
 
-        if (from.AccessLevel < AccessLevel.GameMaster && (map == Map.Ilshenar || map == Map.Malas))
+        if (from.AccessLevel < AccessLevel.GameMaster && map == Map.Ilshenar)
         {
             from.SendLocalizedMessage(1043284); // A ship can not be created here.
             return;

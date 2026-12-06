@@ -54,7 +54,7 @@ namespace Server.Engines.Harvest
                 ConsumedPerFeluccaHarvest = 20,
                 EffectActions = new[] { 13 },
                 EffectSounds = new[] { 0x13E },
-                EffectCounts = Core.AOS ? new[] { 1 } : new[] { 1, 2, 2, 2, 3 },
+                EffectCounts = new[] { 1, 2, 2, 2, 3 },
                 EffectDelay = TimeSpan.FromSeconds(1.6),
                 EffectSoundDelay = TimeSpan.FromSeconds(0.9),
                 NoResourcesMessage = 500493, // There's not enough wood here to harvest.
@@ -64,58 +64,21 @@ namespace Server.Engines.Harvest
                 ToolBrokeMessage = 500499    // You broke your axe.
             };
 
-            if (Core.ML)
+            res = new[]
             {
-                res = new[]
-                {
-                    new HarvestResource(00.0, 00.0, 100.0, 1072540, typeof(Log)),
-                    new HarvestResource(65.0, 25.0, 105.0, 1072541, typeof(OakLog)),
-                    new HarvestResource(80.0, 40.0, 120.0, 1072542, typeof(AshLog)),
-                    new HarvestResource(95.0, 55.0, 135.0, 1072543, typeof(YewLog)),
-                    new HarvestResource(100.0, 60.0, 140.0, 1072544, typeof(HeartwoodLog)),
-                    new HarvestResource(100.0, 60.0, 140.0, 1072545, typeof(BloodwoodLog)),
-                    new HarvestResource(100.0, 60.0, 140.0, 1072546, typeof(FrostwoodLog))
-                };
+                new HarvestResource(00.0, 00.0, 100.0, 500498, typeof(Log))
+            };
 
-                veins = new[]
-                {
-                    new HarvestVein(490, 0.0, res[0], null),   // Ordinary Logs
-                    new HarvestVein(300, 0.5, res[1], res[0]), // Oak
-                    new HarvestVein(100, 0.5, res[2], res[0]), // Ash
-                    new HarvestVein(050, 0.5, res[3], res[0]), // Yew
-                    new HarvestVein(030, 0.5, res[4], res[0]), // Heartwood
-                    new HarvestVein(020, 0.5, res[5], res[0]), // Bloodwood
-                    new HarvestVein(010, 0.5, res[6], res[0])  // Frostwood
-                };
-
-                lumber.BonusResources = new[]
-                {
-                    new BonusHarvestResource(0, 83.9, null, null), // Nothing
-                    new BonusHarvestResource(100, 10.0, 1072548, typeof(BarkFragment)),
-                    new BonusHarvestResource(100, 03.0, 1072550, typeof(LuminescentFungi)),
-                    new BonusHarvestResource(100, 02.0, 1072547, typeof(SwitchItem)),
-                    new BonusHarvestResource(100, 01.0, 1072549, typeof(ParasiticPlant)),
-                    new BonusHarvestResource(100, 00.1, 1072551, typeof(BrilliantAmber))
-                };
-            }
-            else
+            veins = new[]
             {
-                res = new[]
-                {
-                    new HarvestResource(00.0, 00.0, 100.0, 500498, typeof(Log))
-                };
-
-                veins = new[]
-                {
-                    new HarvestVein(1000, 0.0, res[0], null)
-                };
-            }
+                new HarvestVein(1000, 0.0, res[0], null)
+            };
 
             lumber.Resources = res;
             lumber.Veins = veins;
 
-            lumber.RaceBonus = Core.ML;
-            lumber.RandomizeVeins = Core.ML;
+            lumber.RaceBonus = false;
+            lumber.RandomizeVeins = false;
 
             Definitions = new[] { lumber };
         }
@@ -180,11 +143,7 @@ namespace Server.Engines.Harvest
         public override void OnHarvestStarted(Mobile from, Item tool, HarvestDefinition def, object toHarvest)
         {
             base.OnHarvestStarted(from, tool, def, toHarvest);
-
-            if (Core.ML)
-            {
-                from.RevealingAction();
-            }
+            from.RevealingAction();
         }
 
         public static void Initialize()

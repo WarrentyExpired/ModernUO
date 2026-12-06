@@ -111,25 +111,6 @@ public partial class OilCloth : Item, IScissorable, IDyable
                 from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 1005422);
             }
         }
-        else if (obj is BaseBeverage beverage)
-        {
-            if (beverage.Content == BeverageType.Liquor)
-            {
-                var bomb = new Firebomb(beverage.ItemID)
-                {
-                    Name = beverage.Name
-                };
-
-                beverage.ReplaceWith(bomb);
-
-                from.SendLocalizedMessage(1060580); // You prepare a firebomb.
-                Consume();
-            }
-        }
-        else if (obj is Firebomb)
-        {
-            from.SendLocalizedMessage(1060579); // That is already a firebomb!
-        }
         else
         {
             from.SendLocalizedMessage(1005426); // The cloth will not work on that.

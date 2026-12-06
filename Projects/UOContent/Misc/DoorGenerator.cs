@@ -383,20 +383,10 @@ public static class DoorGenerator
 
         var ilshenarCount = m_Count;
 
-        m_Map = Map.Malas;
-        m_Count = 0;
-
-        for (var i = 0; i < _malasRegions.Length; ++i)
-        {
-            Generate(_malasRegions[i]);
-        }
-
-        var malasCount = m_Count;
-
         World.Broadcast(
             0x35,
             true,
-            $"Door generation complete. Trammel: {trammelCount}; Felucca: {feluccaCount}; Ilshenar: {ilshenarCount}; Malas: {malasCount};"
+            $"Door generation complete. Trammel: {trammelCount}; Felucca: {feluccaCount}; Ilshenar: {ilshenarCount};"
         );
     }
 

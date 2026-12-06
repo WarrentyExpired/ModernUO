@@ -173,10 +173,6 @@ public partial class VendorRentalContract : Item
                     1062333
                 ); // You must be standing inside of a house that you own to make use of this contract.
             }
-            else if (!house.IsAosRules)
-            {
-                from.SendMessage("Rental contracts can only be placed in AOS-enabled houses.");
-            }
             else if (!house.Public)
             {
                 from.SendLocalizedMessage(1062335); // Rental contracts can only be placed in public houses.
@@ -267,10 +263,6 @@ public partial class VendorRentalContract : Item
             {
                 // You must be located inside of the house in which you are trying to place the contract.
                 from.SendLocalizedMessage(1062339);
-            }
-            else if (!house.IsAosRules)
-            {
-                from.SendMessage("Rental contracts can only be placed in AOS-enabled houses.");
             }
             else if (!house.Public)
             {

@@ -13,19 +13,10 @@ public partial class CurePotion : BaseCurePotion
         new(Poison.Deadly, 0.15)   //  15% chance to cure deadly poison
     };
 
-    private static readonly CureLevelInfo[] _aosLevelInfo =
-    {
-        new(Poison.Lesser, 1.00),
-        new(Poison.Regular, 0.95),
-        new(Poison.Greater, 0.75),
-        new(Poison.Deadly, 0.50),
-        new(Poison.Lethal, 0.25)
-    };
-
     [Constructible]
     public CurePotion() : base(PotionEffect.Cure)
     {
     }
 
-    public override CureLevelInfo[] LevelInfo => Core.AOS ? _aosLevelInfo : _oldLevelInfo;
+    public override CureLevelInfo[] LevelInfo => _oldLevelInfo;
 }

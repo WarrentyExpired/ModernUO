@@ -41,16 +41,12 @@ namespace Server.Mobiles
 
             VirtualArmor = 36;
 
-            if (Core.ML && Utility.RandomDouble() < .33)
-            {
-                PackItem(Seed.RandomPeculiarSeed(2));
-            }
         }
 
         public override string CorpseName => "a dragon corpse";
         public override string DefaultName => "a serpentine dragon";
         public override bool ReacquireOnMovement => true;
-        public override double BonusPetDamageScalar => Core.SE ? 3.0 : 1.0;
+        public override double BonusPetDamageScalar => 1.0;
 
         public override bool AutoDispel => true;
         public override HideType HideType => HideType.Barbed;
@@ -83,7 +79,7 @@ namespace Server.Mobiles
         {
             base.OnGotMeleeAttack(attacker, damage);
 
-            if (!Core.SE && Utility.RandomDouble() < 0.2 && attacker is BaseCreature c && c.Controlled &&
+            if (Utility.RandomDouble() < 0.2 && attacker is BaseCreature c && c.Controlled &&
                 c.ControlMaster != null)
             {
                 c.IssueOrder(OrderType.Attack, null, c.ControlMaster);

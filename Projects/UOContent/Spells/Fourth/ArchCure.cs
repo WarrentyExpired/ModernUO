@@ -110,24 +110,6 @@ namespace Server.Spells.Fourth
                 return false;
             }
 
-            if (Core.AOS && target != Caster)
-            {
-                if (IsAggressor(target) || IsAggressed(target))
-                {
-                    return false;
-                }
-
-                if ((!IsInnocentTo(Caster, target) || !IsInnocentTo(target, Caster)) && !IsAllyTo(Caster, target))
-                {
-                    return false;
-                }
-
-                if (feluccaRules && target is not PlayerMobile)
-                {
-                    return false;
-                }
-            }
-
             return true;
         }
 

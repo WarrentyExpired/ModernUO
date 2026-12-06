@@ -55,14 +55,6 @@ namespace Server.Mobiles
 
         public static void Initialize()
         {
-            // This is technically more work than making timers, but we don't to deplete the timer pool immediately.
-            foreach (var m in World.Mobiles.Values)
-            {
-                if (m is BaseVendor bv)
-                {
-                    bv.CheckMorph();
-                }
-            }
         }
 
         public BaseVendor(string title = null) : base(AIType.AI_Vendor, FightMode.None, 2)
@@ -177,10 +169,6 @@ namespace Server.Mobiles
             _buybackPurgeToken.Cancel();
             base.OnDelete();
         }
-
-        public virtual bool IsTokunoVendor => Map == Map.Tokuno;
-
-        public virtual bool IsTerMurVendor => Map == Map.TerMur;
 
         public virtual VendorShoeType ShoeType => VendorShoeType.Shoes;
 
@@ -692,97 +680,13 @@ namespace Server.Mobiles
 
         public virtual int GetShoeHue() => Utility.RandomDouble() < 0.1 ? 0 : Utility.RandomNeutralHue();
 
-        public virtual void CheckMorph()
-        {
-            if (CheckGargoyle())
-            {
-                return;
-            }
-
-            if (CheckNecromancer())
-            {
-                return;
-            }
-
-            CheckTokuno();
-        }
-
-        public virtual bool CheckTokuno()
-        {
-            if (Map != Map.Tokuno)
-            {
-                return false;
-            }
-
-            var n = NameList.GetNameList(Female ? "tokuno female" : "tokuno male");
-
-            if (!n.ContainsName(Name))
-            {
-                TurnToTokuno();
-            }
-
-            return true;
-        }
-
-        public virtual void TurnToTokuno()
-        {
-            Name = NameList.RandomName(Female ? "tokuno female" : "tokuno male");
-        }
-
-        public virtual bool CheckGargoyle()
-        {
-            var map = Map;
-
-            if (map != Map.Ilshenar)
-            {
-                return false;
-            }
-
-            if (!Region.IsPartOf("Gargoyle City"))
-            {
-                return false;
-            }
-
-            if (Body != 0x2F6 || (Hue & 0x8000) == 0)
-            {
-                TurnToGargoyle();
-            }
-
-            return true;
-        }
-
-        public virtual bool CheckNecromancer()
-        {
-            var map = Map;
-
-            if (map != Map.Malas)
-            {
-                return false;
-            }
-
-            if (!Region.IsPartOf("Umbra"))
-            {
-                return false;
-            }
-
-            if (Hue != 0x83E8)
-            {
-                TurnToNecromancer();
-            }
-
-            return true;
-        }
-
         public override void OnAfterSpawn()
         {
-            CheckMorph();
         }
 
         protected override void OnMapChange(Map oldMap)
         {
             base.OnMapChange(oldMap);
-
-            CheckMorph();
 
             LoadSBInfo();
 
@@ -1116,12 +1020,6 @@ namespace Server.Mobiles
 
             var pm = from as PlayerMobile;
 
-            if (Core.ML && pm?.NextBODTurnInTime > Core.Now)
-            {
-                SayTo(from, 1079976); // You'll have to wait a few seconds while I inspect the last order.
-                return false;
-            }
-
             if (!IsValidBulkOrder(dropped))
             {
                 SayTo(from, 1045130); // That order is for some other shopkeeper.
@@ -1167,12 +1065,6 @@ namespace Server.Mobiles
             Titles.AwardFame(from, fame, true);
 
             OnSuccessfulBulkOrderReceive(from);
-
-            if (Core.ML && pm != null)
-            {
-                pm.NextBODTurnInTime = Core.Now + TimeSpan.FromSeconds(10.0);
-            }
-
             dropped.Delete();
             return true;
         }
@@ -1421,18 +1313,15 @@ namespace Server.Mobiles
                 {
                     from.SendLocalizedMessage(1049038); // You can get an order now.
 
-                    if (Core.AOS)
-                    {
-                        var bulkOrder = vendor.CreateBulkOrder(from, true);
+                    var bulkOrder = vendor.CreateBulkOrder(from, true);
 
-                        if (bulkOrder is LargeBOD bod)
-                        {
-                            from.SendGump(new LargeBODAcceptGump(bod));
-                        }
-                        else if (bulkOrder is SmallBOD smallBod)
-                        {
-                            from.SendGump(new SmallBODAcceptGump(smallBod));
-                        }
+                    if (bulkOrder is LargeBOD bod)
+                    {
+                        from.SendGump(new LargeBODAcceptGump(bod));
+                    }
+                    else if (bulkOrder is SmallBOD smallBod)
+                    {
+                        from.SendGump(new SmallBODAcceptGump(smallBod));
                     }
                 }
                 else
@@ -1440,16 +1329,8 @@ namespace Server.Mobiles
                     var oldSpeechHue = vendor.SpeechHue;
                     vendor.SpeechHue = 0x3B2;
 
-                    if (Core.SE)
-                    {
-                        // An offer may be available in about ~1_minutes~ minutes.
-                        vendor.SayTo(from, 1072058, $"{Math.Ceiling(totalSeconds / 60):F0}");
-                    }
-                    else
-                    {
-                        // An offer may be available in about ~1_hours~ hours.
-                        vendor.SayTo(from, 1049039, $"{Math.Ceiling(totalSeconds / 3600):F0}");
-                    }
+                    // An offer may be available in about ~1_hours~ hours.
+                    vendor.SayTo(from, 1049039, $"{Math.Ceiling(totalSeconds / 3600):F0}");
 
                     vendor.SpeechHue = oldSpeechHue;
                 }

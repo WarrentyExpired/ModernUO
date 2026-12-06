@@ -212,17 +212,8 @@ public static class SectorSpawnCacheManager
     /// <param name="z">Z coordinate</param>
     /// <returns>True if blocked by a private house</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsBlockedByHouse(Map map, int x, int y, int z)
-    {
-        if (Region.Find(new Point3D(x, y, z), map) is HouseRegion houseRegion)
-        {
-            var house = houseRegion.House;
-            // Allow spawning in public AoS houses (unlocked doors, free entry)
-            return !(house.IsAosRules && house.Public);
-        }
-
-        return false;
-    }
+    public static bool IsBlockedByHouse(Map map, int x, int y, int z) =>
+        Region.Find(new Point3D(x, y, z), map) is HouseRegion;
 
     /// <summary>
     /// Invalidates all cached data for sectors within the specified bounds.

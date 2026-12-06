@@ -30,23 +30,6 @@ public partial class BaseShield : BaseArmor
 
     public override int OnHit(BaseWeapon weapon, int damage)
     {
-        if (Core.AOS)
-        {
-            if (ArmorAttributes.SelfRepair > Utility.Random(10))
-            {
-                HitPoints += 2;
-            }
-            else
-            {
-                var halfArmor = ArmorRating / 2.0;
-                var absorbed = Math.Max(2, (int)(halfArmor + halfArmor * Utility.RandomDouble()));
-
-                TryLowerDurability(weapon.Type == WeaponType.Bashing ? absorbed / 2 : Utility.Random(2));
-            }
-
-            return 0;
-        }
-
         if (Parent is not Mobile owner)
         {
             return damage;

@@ -35,15 +35,7 @@ public partial class MessageInABottle : Item
         return true;
     }
 
-    public static int GetRandomLevel()
-    {
-        if (Core.AOS && Utility.Random(Core.SE ? 25 : 40) < 1)
-        {
-            return 4; // ancient
-        }
-
-        return Utility.RandomMinMax(1, 3);
-    }
+    public static int GetRandomLevel() => Utility.RandomMinMax(1, 3);
 
     public override void OnDoubleClick(Mobile from)
     {

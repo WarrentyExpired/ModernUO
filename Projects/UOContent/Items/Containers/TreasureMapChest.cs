@@ -84,94 +84,10 @@ public partial class TreasureMapChest : LockableContainer
 
     public override int LabelNumber => 3000541;
 
-    public static Type[] Artifacts { get; } =
-    [
-        typeof(CandelabraOfSouls), typeof(GoldBricks), typeof(PhillipsWoodenSteed),
-        typeof(ArcticDeathDealer), typeof(BlazeOfDeath), typeof(BurglarsBandana),
-        typeof(CavortingClub), typeof(DreadPirateHat),
-        typeof(EnchantedTitanLegBone), typeof(GwennosHarp), typeof(IolosLute),
-        typeof(LunaLance), typeof(NightsKiss), typeof(NoxRangersHeavyCrossbow),
-        typeof(PolarBearMask), typeof(VioletCourage), typeof(HeartOfTheLion),
-        typeof(ColdBlood), typeof(AlchemistsBauble)
-    ];
-
     [CommandProperty(AccessLevel.GameMaster)]
     public DateTime DeleteTime => _expireTimer.Next;
 
     public override bool IsDecoContainer => false;
-
-    private static void GetRandomAOSStats(out int attributeCount, out int min, out int max)
-    {
-        var rnd = Utility.Random(15);
-
-        if (Core.SE)
-        {
-            if (rnd < 1)
-            {
-                attributeCount = Utility.RandomMinMax(3, 5);
-                min = 50;
-                max = 100;
-            }
-            else if (rnd < 3)
-            {
-                attributeCount = Utility.RandomMinMax(2, 5);
-                min = 40;
-                max = 80;
-            }
-            else if (rnd < 6)
-            {
-                attributeCount = Utility.RandomMinMax(2, 4);
-                min = 30;
-                max = 60;
-            }
-            else if (rnd < 10)
-            {
-                attributeCount = Utility.RandomMinMax(1, 3);
-                min = 20;
-                max = 40;
-            }
-            else
-            {
-                attributeCount = 1;
-                min = 10;
-                max = 20;
-            }
-
-            return;
-        }
-
-        if (rnd < 1)
-        {
-            attributeCount = Utility.RandomMinMax(2, 5);
-            min = 20;
-            max = 70;
-        }
-        else if (rnd < 3)
-        {
-            attributeCount = Utility.RandomMinMax(2, 4);
-            min = 20;
-            max = 50;
-        }
-        else if (rnd < 6)
-        {
-            attributeCount = Utility.RandomMinMax(2, 3);
-            min = 20;
-            max = 40;
-        }
-        else if (rnd < 10)
-        {
-            attributeCount = Utility.RandomMinMax(1, 2);
-            min = 10;
-            max = 30;
-        }
-        else
-        {
-            attributeCount = 1;
-            min = 10;
-            max = 20;
-        }
-    }
-
     public static void Fill(LockableContainer cont, int level)
     {
         cont.Movable = false;
@@ -206,10 +122,6 @@ public partial class TreasureMapChest : LockableContainer
             cont.LockLevel = cont.RequiredSkill - 10;
             cont.MaxLockLevel = cont.RequiredSkill + 40;
 
-            // Publish 67 gold change
-            // if (Core.SA)
-            // cont.DropItem( new Gold( level * 5000 ) );
-            // else
             cont.DropItem(new Gold(level * 1000));
 
             for (var i = 0; i < level * 5; ++i)
@@ -217,69 +129,31 @@ public partial class TreasureMapChest : LockableContainer
                 cont.DropItem(Loot.RandomScroll(0, 63, SpellbookType.Regular));
             }
 
-            var numberItems = Core.SE ? level switch
-            {
-                1 => 5,
-                2 => 10,
-                3 => 15,
-                4 => 38,
-                5 => 50,
-                6 => 60,
-                _ => 0
-            } : level * 6;
+            var numberItems = level * 6;
 
             for (var i = 0; i < numberItems; ++i)
             {
-                var item = Core.AOS
-                    ? Loot.RandomArmorOrShieldOrWeaponOrJewelry()
-                    : Loot.RandomArmorOrShieldOrWeapon();
+                var item = Loot.RandomArmorOrShieldOrWeapon();
 
                 if (item is BaseWeapon weapon)
                 {
-                    if (Core.AOS)
-                    {
-                        GetRandomAOSStats(out var attributeCount, out var min, out var max);
-                        BaseRunicTool.ApplyAttributesTo(weapon, attributeCount, min, max);
-                    }
-                    else
-                    {
-                        weapon.DamageLevel = (WeaponDamageLevel)Utility.Random(6);
-                        weapon.AccuracyLevel = (WeaponAccuracyLevel)Utility.Random(6);
-                        weapon.DurabilityLevel = (WeaponDurabilityLevel)Utility.Random(6);
-                    }
-
+                    weapon.DamageLevel = (WeaponDamageLevel)Utility.Random(6);
+                    weapon.AccuracyLevel = (WeaponAccuracyLevel)Utility.Random(6);
+                    weapon.DurabilityLevel = (WeaponDurabilityLevel)Utility.Random(6);
                     cont.DropItem(weapon);
                 }
                 else if (item is BaseArmor armor)
                 {
-                    if (Core.AOS)
-                    {
-                        GetRandomAOSStats(out var attributeCount, out var min, out var max);
-                        BaseRunicTool.ApplyAttributesTo(armor, attributeCount, min, max);
-                    }
-                    else
-                    {
-                        armor.ProtectionLevel = (ArmorProtectionLevel)Utility.Random(6);
-                        armor.Durability = (ArmorDurabilityLevel)Utility.Random(6);
-                    }
-
+                    armor.ProtectionLevel = (ArmorProtectionLevel)Utility.Random(6);
+                    armor.Durability = (ArmorDurabilityLevel)Utility.Random(6);
                     cont.DropItem(armor);
                 }
                 else if (item is BaseHat hat)
                 {
-                    if (Core.AOS)
-                    {
-                        GetRandomAOSStats(out var attributeCount, out var min, out var max);
-                        BaseRunicTool.ApplyAttributesTo(hat, attributeCount, min, max);
-                    }
-
                     cont.DropItem(hat);
                 }
                 else if (item is BaseJewel jewel)
                 {
-                    GetRandomAOSStats(out var attributeCount, out var min, out var max);
-                    BaseRunicTool.ApplyAttributesTo(jewel, attributeCount, min, max);
-
                     cont.DropItem(jewel);
                 }
             }
@@ -300,11 +174,6 @@ public partial class TreasureMapChest : LockableContainer
         {
             var item = Loot.RandomGem();
             cont.DropItem(item);
-        }
-
-        if (level == 6 && Core.AOS)
-        {
-            cont.DropItem(Artifacts.RandomElement().CreateInstance<Item>());
         }
     }
 

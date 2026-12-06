@@ -40,11 +40,24 @@ public static class NPCSpeeds
 
     public static void RegisterSpeed(SpeedClassEntry entry)
     {
+        if (entry == null)
+        {
+            return;
+        }
+
         _speedsByLevel[entry.Level] = entry;
+
+        if (entry.Types == null)
+        {
+            return;
+        }
 
         foreach (var type in entry.Types)
         {
-            _speedsByType[type] = entry;
+            if (type != null)
+            {
+                _speedsByType[type] = entry;
+            }
         }
     }
 

@@ -11,8 +11,6 @@ using Server.Mobiles;
 using Server.Multis;
 using Server.Regions;
 using Server.Spells.Fifth;
-using Server.Spells.Necromancy;
-using Server.Spells.Ninjitsu;
 using Server.Spells.Seventh;
 using Server.Targeting;
 
@@ -83,24 +81,16 @@ namespace Server.Spells
         private static readonly TravelValidator[] m_Validators =
         {
             IsFeluccaT2A,
-            IsKhaldun,
             IsIlshenar,
             IsTrammelWind,
             IsFeluccaWind,
             IsFeluccaDungeon,
             IsTrammelSolenHive,
             IsFeluccaSolenHive,
-            IsCrystalCave,
-            IsDoomGauntlet,
-            IsDoomFerry,
             IsSafeZone,
             IsFactionStronghold,
             IsChampionSpawn,
-            IsTokunoDungeon,
-            IsLampRoom,
-            IsGuardianRoom,
-            IsHeartwood,
-            IsMLDungeon
+
         };
 
         // TODO: Move to configuration
@@ -148,8 +138,7 @@ namespace Server.Spells
         private static TravelCheckType m_TravelType;
 
         public static TimeSpan GetDamageDelayForSpell(Spell sp) =>
-            !sp.DelayedDamage ? TimeSpan.Zero :
-            Core.AOS ? AosDamageDelay : OldDamageDelay;
+            !sp.DelayedDamage ? TimeSpan.Zero : OldDamageDelay;
 
         public static bool CheckMulti(Point3D p, Map map, bool houses = true, int housingrange = 0)
         {
@@ -214,19 +203,6 @@ namespace Server.Spells
                 if (info.Defender.Player && Core.Now - info.LastCombatTime < CombatHeatDelay)
                 {
                     return true;
-                }
-            }
-
-            if (Core.AOS)
-            {
-                for (var i = 0; i < m.Aggressors.Count; ++i)
-                {
-                    var info = m.Aggressors[i];
-
-                    if (info.Attacker.Player && info.Attacker == m && Core.Now - info.LastCombatTime < CombatHeatDelay)
-                    {
-                        return true;
-                    }
                 }
             }
 
@@ -377,7 +353,7 @@ namespace Server.Spells
 
         public static TimeSpan GetDuration(Mobile caster, Mobile target) =>
             // TODO: Is this accurate for Curse? Sources say it is magery. Should confirm at least for newest era.
-            TimeSpan.FromSeconds(6 * (Core.AOS ? caster.Skills.EvalInt.Value : caster.Skills.Magery.Value) / 5.0);
+            TimeSpan.FromSeconds(6 * (caster.Skills.Magery.Value) / 5.0);
 
         public static double GetOffsetScalar(Mobile caster, Mobile target, bool curse)
         {
@@ -392,10 +368,7 @@ namespace Server.Spells
 
         public static int GetOffset(Mobile caster, Mobile target, StatType type, bool curse)
         {
-            if (!Core.AOS)
-            {
-                return 1 + (int)(caster.Skills.Magery.Value * 0.1);
-            }
+            return 1 + (int)(caster.Skills.Magery.Value * 0.1);
 
             var percent = GetOffsetScalar(caster, target, curse);
 
@@ -700,23 +673,6 @@ namespace Server.Spells
             return region.IsPartOf<DungeonRegion>() && region.Map == Map.Felucca;
         }
 
-        public static bool IsKhaldun(Map map, Point3D loc) => Region.Find(loc, map).Name == "Khaldun";
-
-        public static bool IsCrystalCave(Map map, Point3D loc)
-        {
-            if (map != Map.Malas || loc.Z >= -80)
-            {
-                return false;
-            }
-
-            int x = loc.X, y = loc.Y;
-
-            return x >= 1182 && y >= 437 && x < 1211 && y < 470
-                   || x >= 1156 && y >= 470 && x < 1211 && y < 503
-                   || x >= 1176 && y >= 503 && x < 1208 && y < 509
-                   || x >= 1188 && y >= 509 && x < 1201 && y < 513;
-        }
-
         public static bool IsSafeZone(Map map, Point3D loc) =>
             Region.Find(loc, map).IsPartOf<SafeZone>() &&
             m_TravelType is TravelCheckType.TeleportTo or TravelCheckType.TeleportFrom
@@ -725,79 +681,6 @@ namespace Server.Spells
         public static bool IsFactionStronghold(Map map, Point3D loc) => Region.Find(loc, map).IsPartOf<StrongholdRegion>();
 
         public static bool IsChampionSpawn(Map map, Point3D loc) => Region.Find(loc, map).IsPartOf<ChampionSpawnRegion>();
-
-        public static bool IsDoomFerry(Map map, Point3D loc)
-        {
-            if (map != Map.Malas)
-            {
-                return false;
-            }
-
-            int x = loc.X, y = loc.Y;
-
-            return x >= 426 && y >= 314 && x <= 430 && y <= 331 || x >= 406 && y >= 247 && x <= 410 && y <= 264;
-        }
-
-        public static bool IsTokunoDungeon(Map map, Point3D loc)
-        {
-            // The tokuno dungeons are really inside malas
-            if (map != Map.Malas)
-            {
-                return false;
-            }
-
-            int x = loc.X, y = loc.Y, z = loc.Z;
-
-            var r1 = x >= 0 && y >= 0 && x <= 128 && y <= 128;
-            var r2 = x >= 45 && y >= 320 && x < 195 && y < 710;
-
-            return r1 || r2;
-        }
-
-        public static bool IsDoomGauntlet(Map map, Point3D loc)
-        {
-            if (map != Map.Malas)
-            {
-                return false;
-            }
-
-            int x = loc.X - 256, y = loc.Y - 304;
-
-            return x >= 0 && y >= 0 && x < 256 && y < 256;
-        }
-
-        public static bool IsLampRoom(Map map, Point3D loc)
-        {
-            if (map != Map.Malas)
-            {
-                return false;
-            }
-
-            int x = loc.X, y = loc.Y;
-
-            return x >= 465 && y >= 92 && x < 474 && y < 102;
-        }
-
-        public static bool IsGuardianRoom(Map map, Point3D loc)
-        {
-            if (map != Map.Malas)
-            {
-                return false;
-            }
-
-            int x = loc.X, y = loc.Y;
-
-            return x >= 356 && y >= 5 && x < 375 && y < 25;
-        }
-
-        public static bool IsHeartwood(Map map, Point3D loc)
-        {
-            int x = loc.X, y = loc.Y;
-
-            return (map == Map.Trammel || map == Map.Felucca) && x >= 6911 && y >= 254 && x < 7167 && y < 511;
-        }
-
-        public static bool IsMLDungeon(Map map, Point3D loc) => MondainsLegacy.IsMLRegion(Region.Find(loc, map));
 
         public static bool IsInvalid(Map map, Point3D loc)
         {
@@ -990,16 +873,9 @@ namespace Server.Spells
 
                 bcTarget?.AlterSpellDamageFrom(from, ref dmg);
 
-                if (Feint.GetDamageReduction(from, target, out var feintReduction))
-                {
-                    // example: 35 damage * 50 / 100 = 17 damage
-                    dmg -= dmg * feintReduction / 100;
-                }
-
                 StaminaSystem.DFA = dfa;
 
                 var damageGiven = AOS.Damage(target, from, dmg, phys, fire, cold, pois, nrgy, chaos);
-                Mysticism.SpellPlagueSpell.OnMobileDamaged(target);
 
                 StaminaSystem.DFA = DFAlgorithm.Standard;
 
@@ -1019,27 +895,6 @@ namespace Server.Spells
 
         public static void DoLeech(int damageGiven, Mobile from, Mobile target)
         {
-            if (target == null)
-            {
-                return;
-            }
-
-            var context = TransformationSpellHelper.GetContext(from);
-
-            if (context == null) /* cleanup */
-            {
-                return;
-            }
-
-            if (context.Type == typeof(WraithFormSpell))
-            {
-                WraithFormSpell.DoWraithLeech(from, target, damageGiven);
-            }
-            else if (context.Type == typeof(VampiricEmbraceSpell))
-            {
-                from.Hits += Math.Min(target.Hits, AOS.Scale(damageGiven, 20));
-                from.PlaySound(0x44D);
-            }
         }
         public static void Heal(int amount, Mobile target, Mobile from, bool message = true)
         {
@@ -1161,12 +1016,6 @@ namespace Server.Spells
                 return false;
             }
 
-            if (AnimalForm.UnderTransformation(caster))
-            {
-                caster.SendLocalizedMessage(1061091); // You cannot cast that spell in this form.
-                return false;
-            }
-
             return true;
         }
 
@@ -1189,10 +1038,6 @@ namespace Server.Spells
             {
                 caster.SendLocalizedMessage(1061631); // You can't do that while disguised.
                 return false;
-            }
-            else if (AnimalForm.UnderTransformation(caster))
-            {
-                caster.SendLocalizedMessage(1061091); // You cannot cast that spell in this form.
             }
             else if (!caster.CanBeginAction<IncognitoSpell>() || caster.IsBodyMod && GetContext(caster) == null)
             {

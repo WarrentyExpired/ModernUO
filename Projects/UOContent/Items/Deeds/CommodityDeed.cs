@@ -88,30 +88,12 @@ public partial class CommodityDeed : Item
         }
     }
 
-    public override void OnSingleClick(Mobile from)
-    {
-        base.OnSingleClick(from);
-
-        if (Commodity != null)
-        {
-            LabelTo(
-                from,
-                1060658, // ~1_val~: ~2_val~
-                Commodity.Name == null
-                    ? $"#{(Commodity as ICommodity)?.DescriptionNumber ?? Commodity.LabelNumber}\t{Commodity.Amount}"
-                    : $"{Commodity.Name}\t{Commodity.Amount}"
-            );
-        }
-    }
-
     public override void OnDoubleClick(Mobile from)
     {
         int number;
 
         var box = from.FindBankNoCreate();
-        var cox = CommodityDeedBox.Find(this);
 
-        // Veteran Rewards mods
         if (Commodity != null)
         {
             if (box != null && IsChildOf(box))
@@ -123,48 +105,14 @@ public partial class CommodityDeed : Item
                 Commodity = null;
                 Delete();
             }
-            else if (cox != null)
-            {
-                if (cox.IsSecure)
-                {
-                    number = 1047031; // The commodity has been redeemed.
-
-                    cox.DropItem(Commodity);
-
-                    Commodity = null;
-                    Delete();
-                }
-                else
-                {
-                    number = 1080525; // The commodity deed box must be secured before you can use it.
-                }
-            }
             else
             {
-                if (Core.ML)
-                {
-                    number = 1080526; // That must be in your bank box or commodity deed box to use it.
-                }
-                else
-                {
-                    number = 1047024; // To claim the resources ....
-                }
+                number = 1047024; // To claim the resources ....
             }
         }
-        else if (cox?.IsSecure == false)
+        else if (box == null || !IsChildOf(box))
         {
-            number = 1080525; // The commodity deed box must be secured before you can use it.
-        }
-        else if ((box == null || !IsChildOf(box)) && cox == null)
-        {
-            if (Core.ML)
-            {
-                number = 1080526; // That must be in your bank box or commodity deed box to use it.
-            }
-            else
-            {
-                number = 1047026; // That must be in your bank box to use it.
-            }
+            number = 1047026; // That must be in your bank box to use it.
         }
         else
         {
@@ -198,11 +146,8 @@ public partial class CommodityDeed : Item
             else if (targeted is Item item)
             {
                 var box = from.FindBankNoCreate();
-                var cox = CommodityDeedBox.Find(m_Deed);
 
-                // Veteran Rewards mods
-                if (box != null && m_Deed.IsChildOf(box) && item.IsChildOf(box) ||
-                    cox?.IsSecure != true && item.IsChildOf(cox))
+                if (box != null && m_Deed.IsChildOf(box) && item.IsChildOf(box))
                 {
                     if (m_Deed.SetCommodity(item))
                     {
@@ -213,10 +158,6 @@ public partial class CommodityDeed : Item
                     {
                         number = 1047027; // That is not a commodity the bankers will fill a commodity deed with.
                     }
-                }
-                else if (Core.ML)
-                {
-                    number = 1080526; // That must be in your bank box or commodity deed box to use it.
                 }
                 else
                 {

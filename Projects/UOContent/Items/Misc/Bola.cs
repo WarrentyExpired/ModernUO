@@ -1,7 +1,6 @@
 using System;
 using ModernUO.Serialization;
 using Server.Mobiles;
-using Server.Spells.Ninjitsu;
 using Server.Targeting;
 
 namespace Server.Items;
@@ -40,10 +39,6 @@ public partial class Bola : Item
         {
             from.SendLocalizedMessage(1040016); // You cannot use this while riding a mount
         }
-        else if (AnimalForm.UnderTransformation(from))
-        {
-            from.SendLocalizedMessage(1070902); // You can't use this while in an animal form!
-        }
         else
         {
             EtherealMount.StopMounting(from);
@@ -57,11 +52,6 @@ public partial class Bola : Item
 
     private static void FinishThrow(Mobile from, Mobile to)
     {
-        if (Core.AOS)
-        {
-            new Bola().MoveToWorld(to.Location, to.Map);
-        }
-
         if (to is ChaosDragoon or ChaosDragoonElite)
         {
             from.SendLocalizedMessage(1042047); // You fail to knock the rider from its mount.
@@ -75,26 +65,12 @@ public partial class Bola : Item
 
         if (to is PlayerMobile mobile)
         {
-            if (AnimalForm.UnderTransformation(mobile))
-            {
-                mobile.SendLocalizedMessage(1114066, from.Name); // ~1_NAME~ knocked you out of animal form!
-            }
-            else if (mobile.Mounted)
+            if (mobile.Mounted)
             {
                 mobile.SendLocalizedMessage(1040023); // You have been knocked off of your mount!
             }
 
-            mobile.SetMountBlock(BlockMountType.Dazed, TimeSpan.FromSeconds(Core.ML ? 10 : 3), true);
-        }
-
-        /* only failsafe, attacker should already be dismounted */
-        if (Core.AOS)
-        {
-            (from as PlayerMobile)?.SetMountBlock(
-                BlockMountType.BolaRecovery,
-                TimeSpan.FromSeconds(Core.ML ? 10 : 3),
-                true
-            );
+            mobile.SetMountBlock(BlockMountType.Dazed, TimeSpan.FromSeconds(3), true);
         }
 
         to.Damage(1);
@@ -106,40 +82,6 @@ public partial class Bola : Item
     {
         var one = from.FindItemOnLayer(Layer.OneHanded);
         var two = from.FindItemOnLayer(Layer.TwoHanded);
-
-        if (Core.SE)
-        {
-            var pack = from.Backpack;
-
-            if (pack != null)
-            {
-                if (one?.Movable == true)
-                {
-                    pack.DropItem(one);
-                    one = null;
-                }
-
-                if (two?.Movable == true)
-                {
-                    pack.DropItem(two);
-                    two = null;
-                }
-            }
-        }
-        else if (Core.AOS)
-        {
-            if (one?.Movable == true)
-            {
-                from.AddToBackpack(one);
-                one = null;
-            }
-
-            if (two?.Movable == true)
-            {
-                from.AddToBackpack(two);
-                two = null;
-            }
-        }
 
         return one == null && two == null;
     }
@@ -173,11 +115,7 @@ public partial class Bola : Item
             {
                 from.SendLocalizedMessage(1040016); // You cannot use this while riding a mount
             }
-            else if (AnimalForm.UnderTransformation(from))
-            {
-                from.SendLocalizedMessage(1070902); // You can't use this while in an animal form!
-            }
-            else if (!to.Mounted && !AnimalForm.UnderTransformation(to))
+            else if (!to.Mounted)
             {
                 from.SendLocalizedMessage(1049628); // You have no reason to throw a bola at that.
             }

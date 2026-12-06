@@ -1,10 +1,9 @@
 using ModernUO.Serialization;
-using Server.Engines.VeteranRewards;
 
 namespace Server.Items
 {
     [SerializationGenerator(1, false)]
-    public partial class LeatherDyeTub : DyeTub, IRewardItem
+    public partial class LeatherDyeTub : DyeTub
     {
         [SerializableField(0)]
         [SerializedCommandProperty(AccessLevel.GameMaster)]
@@ -22,11 +21,6 @@ namespace Server.Items
 
         public override void OnDoubleClick(Mobile from)
         {
-            if (_isRewardItem && !RewardSystem.CheckIsUsableBy(from, this))
-            {
-                return;
-            }
-
             base.OnDoubleClick(from);
         }
 
@@ -34,10 +28,6 @@ namespace Server.Items
         {
             base.GetProperties(list);
 
-            if (Core.ML && _isRewardItem)
-            {
-                list.Add(1076218); // 2nd Year Veteran Reward
-            }
         }
 
         private void Deserialize(IGenericReader reader, int version)

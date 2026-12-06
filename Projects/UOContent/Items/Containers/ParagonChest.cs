@@ -119,54 +119,30 @@ public partial class ParagonChest : LockableContainer
 
         for (var i = 0; i < level * 2; ++i)
         {
-            var item = Core.AOS ? Loot.RandomArmorOrShieldOrWeaponOrJewelry() : Loot.RandomArmorOrShieldOrWeapon();
+            var item = Loot.RandomArmorOrShieldOrWeapon();
 
             if (item is BaseWeapon weapon)
             {
-                if (Core.AOS)
-                {
-                    GetRandomAOSStats(out var attributeCount, out var min, out var max);
-                    BaseRunicTool.ApplyAttributesTo(weapon, attributeCount, min, max);
-                }
-                else
-                {
-                    weapon.DamageLevel = (WeaponDamageLevel)Utility.Random(6);
-                    weapon.AccuracyLevel = (WeaponAccuracyLevel)Utility.Random(6);
-                    weapon.DurabilityLevel = (WeaponDurabilityLevel)Utility.Random(6);
-                }
+                weapon.DamageLevel = (WeaponDamageLevel)Utility.Random(6);
+                weapon.AccuracyLevel = (WeaponAccuracyLevel)Utility.Random(6);
+                weapon.DurabilityLevel = (WeaponDurabilityLevel)Utility.Random(6);
 
                 DropItem(weapon);
             }
             else if (item is BaseArmor armor)
             {
-                if (Core.AOS)
-                {
-                    GetRandomAOSStats(out var attributeCount, out var min, out var max);
-                    BaseRunicTool.ApplyAttributesTo(armor, attributeCount, min, max);
-                }
-                else
-                {
-                    armor.ProtectionLevel = (ArmorProtectionLevel)Utility.Random(6);
-                    armor.Durability = (ArmorDurabilityLevel)Utility.Random(6);
-                }
+
+                armor.ProtectionLevel = (ArmorProtectionLevel)Utility.Random(6);
+                armor.Durability = (ArmorDurabilityLevel)Utility.Random(6);
 
                 DropItem(armor);
             }
             else if (item is BaseHat hat)
             {
-                if (Core.AOS)
-                {
-                    GetRandomAOSStats(out var attributeCount, out var min, out var max);
-                    BaseRunicTool.ApplyAttributesTo(hat, attributeCount, min, max);
-                }
-
                 DropItem(hat);
             }
             else if (item is BaseJewel jewel)
             {
-                GetRandomAOSStats(out var attributeCount, out var min, out var max);
-                BaseRunicTool.ApplyAttributesTo(jewel, attributeCount, min, max);
-
                 DropItem(jewel);
             }
         }

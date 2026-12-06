@@ -129,7 +129,7 @@ public partial class FireFieldItem : Item
 
     public override bool OnMoveOver(Mobile m)
     {
-        if (Visible && _caster != null && (!Core.AOS || m != _caster) &&
+        if (Visible && _caster != null &&
             SpellHelper.ValidIndirectTarget(_caster, m) && _caster.CanBeHarmful(m, false))
         {
             if (SpellHelper.CanRevealCaster(m))
@@ -141,7 +141,7 @@ public partial class FireFieldItem : Item
 
             var damage = _damage;
 
-            if (!Core.AOS && m.CheckSkill(SkillName.MagicResist, 0.0, 30.0))
+            if (m.CheckSkill(SkillName.MagicResist, 0.0, 30.0))
             {
                 damage = 1;
 
@@ -218,7 +218,7 @@ public partial class FireFieldItem : Item
                 using var queue = PooledRefQueue<Mobile>.Create();
                 foreach (var m in _item.GetMobilesAt())
                 {
-                    if (m.Z + 16 > _item.Z && _item.Z + 12 > m.Z && (!Core.AOS || m != caster) &&
+                    if (m.Z + 16 > _item.Z && _item.Z + 12 > m.Z &&
                         SpellHelper.ValidIndirectTarget(caster, m) && caster.CanBeHarmful(m, false))
                     {
                         queue.Enqueue(m);
@@ -238,7 +238,7 @@ public partial class FireFieldItem : Item
 
                     var damage = _item._damage;
 
-                    if (!Core.AOS && m.CheckSkill(SkillName.MagicResist, 0.0, 30.0))
+                    if (m.CheckSkill(SkillName.MagicResist, 0.0, 30.0))
                     {
                         damage = 1;
 

@@ -69,19 +69,8 @@ public class CraftGumpItem : DynamicGump
         builder.AddButton(15, 387, 4014, 4016, 0);
         builder.AddHtmlLocalized(50, 390, 150, 18, 1044150, LabelColor); // BACK
 
-        var needsRecipe = _craftItem.Recipe != null && _from is PlayerMobile mobile &&
-                          !mobile.HasRecipe(_craftItem.Recipe);
-
-        if (needsRecipe)
-        {
-            builder.AddButton(270, 387, 4005, 4007, 0, GumpButtonType.Page);
-            builder.AddHtmlLocalized(305, 390, 150, 18, 1044151, GreyLabelColor); // MAKE NOW
-        }
-        else
-        {
-            builder.AddButton(270, 387, 4005, 4007, 1);
-            builder.AddHtmlLocalized(305, 390, 150, 18, 1044151, LabelColor); // MAKE NOW
-        }
+        builder.AddButton(270, 387, 4005, 4007, 1);
+        builder.AddHtmlLocalized(305, 390, 150, 18, 1044151, LabelColor); // MAKE NOW
 
         if (_craftItem.NameNumber > 0)
         {
@@ -109,44 +98,6 @@ public class CraftGumpItem : DynamicGump
         DrawItem(ref builder, ref otherCount, out var showExceptionalChance);
         DrawSkill(ref builder, showExceptionalChance);
         DrawResource(ref builder, ref otherCount);
-
-        if (_craftItem.RequiredExpansion != Expansion.None)
-        {
-            var supportsEx = _from.NetState?.SupportsExpansion(_craftItem.RequiredExpansion) == true;
-            RequiredExpansionMessage(_craftItem.RequiredExpansion).AddHtmlText(
-                ref builder,
-                170,
-                302 + otherCount++ * 20,
-                310,
-                18,
-                false,
-                false,
-                supportsEx ? LabelColor : RedLabelColor,
-                supportsEx ? LabelHue : RedLabelHue
-            );
-        }
-
-        if (needsRecipe)
-        {
-            builder.AddHtmlLocalized(
-                170,
-                302 + otherCount++ * 20,
-                310,
-                18,
-                1073620, // You have not learned this recipe.
-                RedLabelColor
-            );
-        }
-    }
-
-    private static TextDefinition RequiredExpansionMessage(Expansion expansion)
-    {
-        return expansion switch
-        {
-            Expansion.SE => 1063363, // * Requires the "Samurai Empire" expansion
-            Expansion.ML => 1072651, // * Requires the "Mondain's Legacy" expansion
-            _            => $"* Requires the \"{ExpansionInfo.GetInfo(expansion).Name}\" expansion"
-        };
     }
 
     public void DrawItem(ref DynamicGumpBuilder builder, ref int otherCount, out bool showExceptionalChance)
@@ -181,7 +132,6 @@ public class CraftGumpItem : DynamicGump
             var skill = _craftItem.Skills[i];
             var minSkill = Math.Max(skill.MinSkill, 0);
 
-            builder.AddHtmlLocalized(170, 132 + i * 20, 200, 18, AosSkillBonuses.GetLabel(skill.SkillToMake), LabelColor);
             builder.AddLabel(430, 132 + i * 20, LabelHue, $"{minSkill:F1}");
         }
 

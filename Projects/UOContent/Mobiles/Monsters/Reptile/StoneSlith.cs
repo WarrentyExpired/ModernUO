@@ -51,9 +51,6 @@ public partial class StoneSlith : BaseCreature
     public override int Hides => 12;
     public override HideType HideType => HideType.Spined;
 
-    public override WeaponAbility GetWeaponAbility() => WeaponAbility.BleedAttack;
-
-    public override MonsterAbility[] GetMonsterAbilities() => _abilities;
 
     public override void GenerateLoot()
     {
@@ -63,10 +60,5 @@ public partial class StoneSlith : BaseCreature
     public override void OnDeath(Container c)
     {
         base.OnDeath(c);
-
-        if (!Controlled && Utility.RandomDouble() <= 0.005)
-        {
-            c.DropItem(new StoneSlithClaw());
-        }
     }
 }

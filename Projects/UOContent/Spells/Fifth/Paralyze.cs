@@ -1,6 +1,5 @@
 using System;
 using Server.Mobiles;
-using Server.Spells.Chivalry;
 using Server.Targeting;
 
 namespace Server.Spells.Fifth
@@ -25,7 +24,7 @@ namespace Server.Spells.Fifth
 
         public void Target(Mobile m)
         {
-            if (Core.AOS && (m.Frozen || m.Paralyzed || m.Spell?.IsCasting == true && m.Spell is not PaladinSpell))
+            if (m.Frozen || m.Paralyzed)
             {
                 Caster.SendLocalizedMessage(1061923); // The target is already frozen.
             }
@@ -35,34 +34,11 @@ namespace Server.Spells.Fifth
 
                 SpellHelper.CheckReflect((int)Circle, Caster, ref m);
 
-                double duration;
+                double duration = 7.0 + Caster.Skills.Magery.Value * 0.2;
 
-                if (Core.AOS)
+                if (CheckResisted(m))
                 {
-                    var secs = GetDamageSkill(Caster) / 10 - GetResistSkill(m) / 10;
-
-                    if (!Core.AOS)
-                    {
-                        secs += 2;
-                    }
-
-                    if (!m.Player)
-                    {
-                        secs *= 3;
-                    }
-
-                    duration = Math.Max(secs, 0);
-                }
-                else
-                {
-                    // Algorithm: ((20% of magery) + 7) seconds [- 50% if resisted]
-
-                    duration = 7.0 + Caster.Skills.Magery.Value * 0.2;
-
-                    if (CheckResisted(m))
-                    {
-                        duration *= 0.75;
-                    }
+                    duration *= 0.75;
                 }
 
                 if (m is PlagueBeastLord lord)

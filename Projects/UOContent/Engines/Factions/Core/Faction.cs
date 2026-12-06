@@ -806,7 +806,7 @@ public abstract class Faction : IComparable<Faction>, ISpanParsable<Faction>
 
         foreach (var item in World.Items.Values)
         {
-            if (item is IFactionItem && item is not HoodedShroudOfShadows)
+            if (item is IFactionItem)
             {
                 items.Add(item);
             }

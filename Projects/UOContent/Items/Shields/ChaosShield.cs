@@ -9,10 +9,7 @@ public partial class ChaosShield : BaseShield
     [Constructible]
     public ChaosShield() : base(0x1BC3)
     {
-        if (!Core.AOS)
-        {
-            LootType = LootType.Newbied;
-        }
+        LootType = LootType.Newbied;
     }
 
     public override double DefaultWeight => 4.0;
@@ -42,7 +39,7 @@ public partial class ChaosShield : BaseShield
 
     public virtual bool Validate(Mobile m)
     {
-        if (Core.AOS || m is not { Player: true, AccessLevel: AccessLevel.Player })
+        if (m is not { Player: true, AccessLevel: AccessLevel.Player })
         {
             return true;
         }

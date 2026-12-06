@@ -44,15 +44,11 @@ public partial class Mephitis : BaseChampion
 
     public override ChampionSkullType SkullType => ChampionSkullType.Venom;
 
-    public override Type[] UniqueList => new[] { typeof(Calm) };
+    public override Type[] UniqueList => [];
 
-    public override Type[] SharedList => new[]
-    {
-        typeof(OblivionsNeedle), typeof(ANecromancerShroud), typeof(EmbroideredOakLeafCloak),
-        typeof(TheMostKnowledgePerson)
-    };
+    public override Type[] SharedList => [];
 
-    public override Type[] DecorativeList => new[] { typeof(Web), typeof(MonsterStatuette) };
+    public override Type[] DecorativeList => [];
 
     public override MonsterStatuetteType[] StatueTypes => new[] { MonsterStatuetteType.Spider };
 

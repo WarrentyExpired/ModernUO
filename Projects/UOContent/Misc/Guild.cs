@@ -572,8 +572,8 @@ namespace Server.Guilds
         {
         }
 
-        public static bool NewGuildSystem => Core.SE;
-        public static bool OrderChaos => !Core.SE;
+        public static bool NewGuildSystem => false;
+        public static bool OrderChaos => true;
 
         [CommandProperty(AccessLevel.GameMaster)]
         public Mobile Leader

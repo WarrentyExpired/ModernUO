@@ -16,7 +16,6 @@
 using System.Buffers;
 using CommunityToolkit.HighPerformance;
 using Server.Engines.Help;
-using Server.Engines.MLQuests;
 using Server.Engines.Virtues;
 using Server.Guilds;
 using Server.Items;
@@ -52,7 +51,6 @@ public static class IncomingPlayerPackets
         IncomingPackets.Register(0xF4, 0, false, &CrashReport);
 
         IncomingPackets.RegisterEncoded(0x28, true, &GuildGumpRequest);
-        IncomingPackets.RegisterEncoded(0x32, true, &QuestGumpRequest);
     }
 
     public static void DeathStatusResponse(NetState state, SpanReader reader)
@@ -460,11 +458,6 @@ public static class IncomingPlayerPackets
     public static void GuildGumpRequest(NetState state, IEntity e, EncodedReader reader)
     {
         Guild.GuildGumpRequest(state.Mobile);
-    }
-
-    public static void QuestGumpRequest(NetState state, IEntity e, EncodedReader reader)
-    {
-        MLQuestSystem.QuestGumpRequest(state.Mobile);
     }
 
     public static unsafe void EncodedCommand(NetState state, SpanReader reader)

@@ -125,20 +125,15 @@ public partial class PoisonField : Item
 
         int level;
 
-        if (Core.AOS)
+
+        level = (_caster.Skills.Magery.Value + _caster.Skills.Poisoning.Value) switch
         {
-            level = (_caster.Skills.Magery.Value + _caster.Skills.Poisoning.Value) switch
-            {
-                > 199.8 => 3,
-                > 170.2 => 2,
-                > 130.2 => 1,
-                _       => 0
-            };
-        }
-        else
-        {
-            level = 1;
-        }
+            > 199.8 => 3,
+            > 170.2 => 2,
+            > 130.2 => 1,
+            _       => 0
+        };
+
 
         if (m.ApplyPoison(_caster, Poison.GetPoison(level)) is ApplyPoisonResult.Poisoned or ApplyPoisonResult.HigherPoisonActive)
         {
@@ -153,7 +148,7 @@ public partial class PoisonField : Item
 
     public override bool OnMoveOver(Mobile m)
     {
-        if (Visible && _caster != null && (!Core.AOS || m != _caster) &&
+        if (Visible && _caster != null &&
             SpellHelper.ValidIndirectTarget(_caster, m) && _caster.CanBeHarmful(m, false))
         {
             _caster.DoHarmful(m);
@@ -234,7 +229,7 @@ public partial class PoisonField : Item
                     using var queue = PooledRefQueue<Mobile>.Create();
                     foreach (var m in map.GetMobilesInBounds(bounds))
                     {
-                        if (m.Z + 16 > m_Item.Z && m_Item.Z + 12 > m.Z && (!Core.AOS || m != caster) &&
+                        if (m.Z + 16 > m_Item.Z && m_Item.Z + 12 > m.Z &&
                             SpellHelper.ValidIndirectTarget(caster, m) && caster.CanBeHarmful(m, false))
                         {
                             queue.Enqueue(m);

@@ -58,7 +58,7 @@ public abstract partial class BaseExplosionPotion : BasePotion
             return false;
         }
 
-        if (Core.AOS && (from.Paralyzed || from.Frozen || from.Spell?.IsCasting == true))
+        if (from.Paralyzed || from.Frozen || from.Spell?.IsCasting == true)
         {
             from.SendLocalizedMessage(1062725); // You can not use a purple potion while paralyzed.
             return false;
@@ -81,15 +81,7 @@ public abstract partial class BaseExplosionPotion : BasePotion
         if (_timer?.Running != true)
         {
             from.SendLocalizedMessage(500236); // You should throw it now!
-
-            if (Core.ML)
-            {
-                _timer = new DetonateTimer(this, from, TimeSpan.FromSeconds(1.0), TimeSpan.FromSeconds(1.25), 5);
-            }
-            else
-            {
-                _timer = new DetonateTimer(this, from, TimeSpan.FromSeconds(0.75), TimeSpan.FromSeconds(1.0), 4);
-            }
+             _timer = new DetonateTimer(this, from, TimeSpan.FromSeconds(0.75), TimeSpan.FromSeconds(1.0), 4);
 
             _timer.Start();
         }
@@ -151,7 +143,7 @@ public abstract partial class BaseExplosionPotion : BasePotion
         var alchemyBonus = 0;
         if (direct)
         {
-            alchemyBonus = (int)(from.Skills.Alchemy.Value / (Core.AOS ? 5 : 10));
+            alchemyBonus = (int)(from.Skills.Alchemy.Value / 10);
         }
 
         using var queue = PooledRefQueue<IEntity>.Create();
@@ -190,15 +182,10 @@ public abstract partial class BaseExplosionPotion : BasePotion
 
                 var damage = Utility.RandomMinMax(min, max) + alchemyBonus;
 
-                if (!Core.AOS && damage > 40)
+                if (damage > 40)
                 {
                     damage = 40;
                 }
-                else if (Core.AOS && toDamage > 2)
-                {
-                    damage /= toDamage - 1;
-                }
-
                 AOS.Damage(m, from, damage, 0, 100, 0, 0, 0);
             }
             else if (entity is BaseExplosionPotion pot)
@@ -210,7 +197,7 @@ public abstract partial class BaseExplosionPotion : BasePotion
 
     private class ThrowTarget : Target
     {
-        public ThrowTarget(BaseExplosionPotion potion) : base(Core.ML ? 12 : 10, true, TargetFlags.None) => Potion = potion;
+        public ThrowTarget(BaseExplosionPotion potion) : base(10, true, TargetFlags.None) => Potion = potion;
 
         public BaseExplosionPotion Potion { get; }
 

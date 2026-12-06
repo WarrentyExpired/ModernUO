@@ -37,7 +37,7 @@ namespace Server.Spells.First
             {
                 Caster.LocalOverheadMessage(MessageType.Regular, 0x3B2, 500951); // You cannot heal that.
             }
-            else if (m.Poisoned || MortalStrike.IsWounded(m))
+            else if (m.Poisoned)
             {
                 Caster.LocalOverheadMessage(MessageType.Regular, 0x22, Caster == m ? 1005000 : 1010398);
             }
@@ -47,21 +47,8 @@ namespace Server.Spells.First
 
                 double toHeal;
 
-                if (Core.AOS)
-                {
-                    toHeal = Caster.Skills.Magery.Value / 12;
-                    toHeal += Utility.RandomMinMax(1, 4);
-
-                    if (Core.SE && Caster != m)
-                    {
-                        toHeal *= 1.5;
-                    }
-                }
-                else
-                {
-                    toHeal = (int)(Caster.Skills.Magery.Value * 0.1);
-                    toHeal += Utility.Random(1, 5);
-                }
+                toHeal = (int)(Caster.Skills.Magery.Value * 0.1);
+                toHeal += Utility.Random(1, 5);
 
                 // m.Heal( toHeal, Caster );
                 SpellHelper.Heal((int)toHeal, m, Caster);

@@ -103,11 +103,13 @@ public class CraftGump : DynamicGump
         // ****************************************
 
         // Enhance option
+        /*
         if (_craftSystem.CanEnhance)
         {
             builder.AddButton(270, 382, 4005, 4007, GetButtonID(6, 8));
             builder.AddHtmlLocalized(305, 385, 150, 18, 1061001, LabelColor); // ENHANCE ITEM
         }
+        */
         // ****************************************
 
         _notice.AddHtmlText(ref builder, 170, 295, 350, 40, numberColor: LabelColor, stringColor: FontColor);
@@ -716,6 +718,7 @@ public class CraftGump : DynamicGump
 
                                 break;
                             }
+                        /*
                         case 8: // Enhance item
                             {
                                 if (_craftSystem.CanEnhance)
@@ -725,6 +728,7 @@ public class CraftGump : DynamicGump
 
                                 break;
                             }
+                        */
                     }
 
                     break;

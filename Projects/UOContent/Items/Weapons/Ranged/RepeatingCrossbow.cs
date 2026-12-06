@@ -15,15 +15,6 @@ namespace Server.Items
         public override Type AmmoType => typeof(Bolt);
         public override Item Ammo => new Bolt();
 
-        public override WeaponAbility PrimaryAbility => WeaponAbility.DoubleStrike;
-        public override WeaponAbility SecondaryAbility => WeaponAbility.MovingShot;
-
-        public override int AosStrengthReq => 30;
-        public override int AosMinDamage => Core.ML ? 8 : 10;
-        public override int AosMaxDamage => 12;
-        public override int AosSpeed => 41;
-        public override float MlSpeed => 2.75f;
-
         public override int OldStrengthReq => 30;
         public override int OldMinDamage => 10;
         public override int OldMaxDamage => 12;

@@ -26,7 +26,7 @@ namespace Server.Spells.Sixth
 
         public void Target(Mobile m)
         {
-            if (Core.SA && HasDelayedDamageContext(m))
+            if (HasDelayedDamageContext(m))
             {
                 DoHurtFizzle();
                 return;
@@ -56,7 +56,7 @@ namespace Server.Spells.Sixth
             private readonly Mobile _target;
 
             public InternalTimer(MagerySpell spell, Mobile attacker, Mobile defender, Mobile target)
-                : base(TimeSpan.FromSeconds(Core.AOS ? 3.0 : 2.5))
+                : base(TimeSpan.FromSeconds(2.5))
             {
                 _spell = spell;
                 _attacker = attacker;
@@ -77,23 +77,16 @@ namespace Server.Spells.Sixth
                 {
                     double damage;
 
-                    if (Core.AOS)
+                    damage = Utility.Random(23, 22);
+
+                    if (_spell.CheckResisted(_target))
                     {
-                        damage = _spell.GetNewAosDamage(40, 1, 5, _defender);
+                        damage *= 0.75;
+
+                        _target.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
                     }
-                    else
-                    {
-                        damage = Utility.Random(23, 22);
 
-                        if (_spell.CheckResisted(_target))
-                        {
-                            damage *= 0.75;
-
-                            _target.SendLocalizedMessage(501783); // You feel yourself resisting magical energy.
-                        }
-
-                        damage *= _spell.GetDamageScalar(_target);
-                    }
+                    damage *= _spell.GetDamageScalar(_target);
 
                     _target.FixedParticles(0x36BD, 20, 10, 5044, EffectLayer.Head);
                     _target.PlaySound(0x307);

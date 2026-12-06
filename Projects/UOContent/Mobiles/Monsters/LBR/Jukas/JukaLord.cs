@@ -47,8 +47,6 @@ namespace Server.Mobiles
             pack.DropItem(new Bandage(Utility.RandomMinMax(5, 15)));
             pack.DropItem(new Bandage(Utility.RandomMinMax(5, 15)));
             pack.DropItem(Loot.RandomGem());
-            pack.DropItem(new ArcaneGem());
-
             PackItem(pack);
 
             AddItem(new JukaBow());
@@ -60,7 +58,7 @@ namespace Server.Mobiles
         public override string DefaultName => "a juka lord";
 
         public override bool AlwaysMurderer => true;
-        public override bool BardImmune => !Core.AOS;
+        public override bool BardImmune => true;
         public override bool CanRummageCorpses => true;
         public override int Meat => 1;
 

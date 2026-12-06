@@ -15,11 +15,6 @@ namespace Server.Mobiles
             Body = 400;
             Hue = 0x455;
 
-            AddArcane(new Robe());
-            AddArcane(new ThighBoots());
-            AddArcane(new LeatherGloves());
-            AddArcane(new Cloak());
-
             SetStr(126, 150);
             SetDex(96, 120);
             SetInt(151, 175);
@@ -48,10 +43,6 @@ namespace Server.Mobiles
 
             VirtualArmor = 16;
 
-            if (Utility.RandomDouble() < 0.7)
-            {
-                PackItem(new ArcaneGem());
-            }
         }
 
         public override string CorpseName => "a golem controller corpse";
@@ -65,17 +56,5 @@ namespace Server.Mobiles
             AddLoot(LootPack.Rich);
         }
 
-        public void AddArcane(Item item)
-        {
-            if (item is IArcaneEquip eq)
-            {
-                eq.CurArcaneCharges = eq.MaxArcaneCharges = 20;
-            }
-
-            item.Hue = ArcaneGem.DefaultArcaneHue;
-            item.LootType = LootType.Newbied;
-
-            AddItem(item);
-        }
     }
 }

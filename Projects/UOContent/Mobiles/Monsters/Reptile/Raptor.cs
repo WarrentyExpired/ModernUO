@@ -52,8 +52,6 @@ public partial class Raptor : BaseCreature
     public override HideType HideType => HideType.Horned;
     public override PackInstinct PackInstinct => PackInstinct.Ostard;
 
-    public override WeaponAbility GetWeaponAbility() => WeaponAbility.BleedAttack;
-
     public override int GetIdleSound() => 1573;
     public override int GetAngerSound() => 1570;
     public override int GetHurtSound() => 1572;
@@ -67,10 +65,5 @@ public partial class Raptor : BaseCreature
     public override void OnDeath(Container c)
     {
         base.OnDeath(c);
-
-        if (!Controlled && Utility.RandomDouble() <= 0.005)
-        {
-            c.DropItem(new RaptorClaw());
-        }
     }
 }

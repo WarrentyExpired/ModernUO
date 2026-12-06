@@ -241,10 +241,7 @@ internal static class AdvancedSearchMatcher
 
         return map == Map.Felucca && f.FilterFelucca ||
                map == Map.Trammel && f.FilterTrammel ||
-               map == Map.Ilshenar && f.FilterIlshenar ||
-               map == Map.Malas && f.FilterMalas ||
-               map == Map.Tokuno && f.FilterTokuno ||
-               map == Map.TerMur && f.FilterTerMur;
+               map == Map.Ilshenar && f.FilterIlshenar;
     }
 
     internal static bool IsValidInternal(Item item)

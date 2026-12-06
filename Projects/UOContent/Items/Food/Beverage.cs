@@ -5,7 +5,6 @@ using ModernUO.CodeGeneratedEvents;
 using ModernUO.Serialization;
 using Server.Collections;
 using Server.Engines.Plants;
-using Server.Engines.Quests.Hag;
 using Server.Engines.Quests.Matriarch;
 using Server.Mobiles;
 using Server.Multis;
@@ -540,41 +539,6 @@ public abstract partial class BaseBeverage : Item, IHasQuantity
                 Content = BeverageType.Milk;
                 Quantity = MaxQuantity;
                 from.SendLocalizedMessage(1080197); // You fill the container with milk.
-            }
-        }
-        else if (targ is LandTarget target)
-        {
-            var tileID = target.TileID;
-
-            if (from is PlayerMobile player)
-            {
-                var qs = player.Quest;
-
-                if (qs is not WitchApprenticeQuest)
-                {
-                    return;
-                }
-
-                var obj = qs.FindObjective<FindIngredientObjective>();
-
-                if (obj?.Completed == false && obj.Ingredient == Ingredient.SwampWater)
-                {
-                    var contains = false;
-
-                    for (var i = 0; !contains && i < _swampTiles.Length; i += 2)
-                    {
-                        contains = tileID >= _swampTiles[i] && tileID <= _swampTiles[i + 1];
-                    }
-
-                    if (contains)
-                    {
-                        Delete();
-
-                        // You dip the container into the disgusting swamp water, collecting enough for the Hag's vile stew.
-                        player.SendLocalizedMessage(1055035);
-                        obj.Complete();
-                    }
-                }
             }
         }
     }

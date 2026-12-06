@@ -26,10 +26,7 @@ public partial class IDWand : BaseWand
                 armor.Identified = true;
             }
 
-            if (!Core.AOS)
-            {
-                item.OnSingleClick(from);
-            }
+            item.OnSingleClick(from);
 
             return true;
         }

@@ -36,7 +36,7 @@ public class GateTravelSpell : MagerySpell, IRecallSpell
         {
             Caster.SendLocalizedMessage(1061632); // You can't do that while carrying the sigil.
         }
-        else if (map == null || !Core.AOS && Caster.Map != map)
+        else if (map == null || Caster.Map != map)
         {
             Caster.SendLocalizedMessage(1005570); // You can not gate to another facet.
         }
@@ -73,7 +73,7 @@ public class GateTravelSpell : MagerySpell, IRecallSpell
             Caster.SendLocalizedMessage(501942); // That location is blocked.
         }
         // SE restricted stacking gates
-        else if (Core.SE && (GateExistsAt(map, loc) || GateExistsAt(Caster.Map, Caster.Location)))
+        else if (GateExistsAt(Caster.Map, Caster.Location))
         {
             Caster.SendLocalizedMessage(1071242); // There is already a gate there.
         }
@@ -175,7 +175,7 @@ public partial class GateTravelMoongate : Moongate
     [CommandProperty(AccessLevel.GameMaster)]
     public Moongate LinkedGate { get; set; }
 
-    public override bool ShowFeluccaWarning => Core.AOS;
+    public override bool ShowFeluccaWarning => false;
 
     public override void UseGate(Mobile m)
     {

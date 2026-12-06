@@ -8,10 +8,7 @@ public partial class PricedHealer : BaseHealer
     [Constructible]
     public PricedHealer(int price = 5000) : base(price)
     {
-        if (!Core.AOS)
-        {
-            NameHue = 0x35;
-        }
+        NameHue = 0x35;
     }
 
     public override bool IsInvulnerable => true;

@@ -4,8 +4,6 @@ using Server.Engines.Virtues;
 using Server.Factions;
 using Server.Mobiles;
 using Server.Spells;
-using Server.Spells.Necromancy;
-using Server.Spells.Spellweaving;
 using Server.Targeting;
 
 namespace Server.SkillHandlers
@@ -36,9 +34,7 @@ namespace Server.SkillHandlers
             return TimeSpan.FromSeconds(30);
         }
 
-        public static bool CheckMastery(Mobile tamer, BaseCreature creature) =>
-            SummonFamiliarSpell.Table.TryGetValue(tamer, out var bc) &&
-            bc is DarkWolfFamiliar { Deleted: false } && creature is DireWolf or GreyWolf or TimberWolf or WhiteWolf;
+        public static bool CheckMastery(Mobile tamer, BaseCreature creature) => false;
 
         public static bool MustBeSubdued(BaseCreature bc) =>
             bc.Owners.Count <= 0 && bc.SubdueBeforeTame && bc.Hits > bc.HitsMax / 10;
@@ -97,7 +93,7 @@ namespace Server.SkillHandlers
         {
             private bool m_SetSkillTime = true;
 
-            public InternalTarget() : base(Core.AOS ? 3 : 2, false, TargetFlags.None)
+            public InternalTarget() : base(2, false, TargetFlags.None)
             {
             }
 
@@ -151,13 +147,6 @@ namespace Server.SkillHandlers
                 {
                     // That creature can only be tamed by females.
                     creature.PrivateOverheadMessage(MessageType.Regular, 0x3B2, 1049652, from.NetState);
-                    return;
-                }
-
-                if (creature is CuSidhe && from.Race != Race.Elf)
-                {
-                    // You can't tame that!
-                    creature.PrivateOverheadMessage(MessageType.Regular, 0x3B2, 502801, from.NetState);
                     return;
                 }
 
@@ -227,8 +216,7 @@ namespace Server.SkillHandlers
                     creature.AIObject?.DoMove(creature.Direction);
 
                     if (from is PlayerMobile pm &&
-                        !(VirtueSystem.GetVirtues(pm)?.HonorActive == true ||
-                          TransformationSpellHelper.UnderTransformation(pm, typeof(EtherealVoyageSpell))))
+                        !(VirtueSystem.GetVirtues(pm)?.HonorActive == true))
                     {
                         creature.Combatant = pm;
                     }
@@ -280,7 +268,7 @@ namespace Server.SkillHandlers
                     var de = m_Creature.FindMostRecentDamageEntry(false);
                     var alreadyOwned = m_Creature.Owners.Contains(m_Tamer);
 
-                    if (!m_Tamer.InRange(m_Creature, Core.AOS ? 7 : 6))
+                    if (!m_Tamer.InRange(m_Creature, 6))
                     {
                         m_BeingTamed.Remove(m_Creature);
                         m_Tamer.NextSkillTime = Core.TickCount;
@@ -407,13 +395,8 @@ namespace Server.SkillHandlers
                         {
                             if (m_Creature.Owners.Count == 0) // First tame
                             {
-                                if (m_Creature is GreaterDragon)
-                                {
-                                    ScaleSkills(m_Creature, 0.72, 0.90); // 72% of original skills trainable to 90%
-                                    // Greater dragons have a 90% cap reduction and 90% skill reduction on magery
-                                    m_Creature.Skills.Magery.Base = m_Creature.Skills.Magery.Cap;
-                                }
-                                else if (m_Paralyzed)
+
+                                if (m_Paralyzed)
                                 {
                                     // 86% of original skills if they were paralyzed during the taming
                                     ScaleSkills(m_Creature, 0.86);

@@ -19,11 +19,6 @@ namespace Server.Mobiles
         public override void InitSBInfo()
         {
             m_SBInfos.Add(new SBInnKeeper());
-
-            if (IsTokunoVendor)
-            {
-                m_SBInfos.Add(new SBSEFood());
-            }
         }
     }
 }

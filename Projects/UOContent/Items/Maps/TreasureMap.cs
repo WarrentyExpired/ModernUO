@@ -420,11 +420,6 @@ public partial class TreasureMap : MapItem
         from.LocalOverheadMessage(MessageType.Regular, 0x3B2, 503019); // You successfully decode a treasure map!
         Decoder = from;
 
-        if (Core.AOS)
-        {
-            LootType = LootType.Blessed;
-        }
-
         DisplayTo(from);
     }
 
@@ -522,15 +517,6 @@ public partial class TreasureMap : MapItem
             {
                 LabelTo(from, 1041522, $"#{1041510 + _level}\t \t#{(_chestMap == Map.Felucca ? 1041502 : 1041503)}");
             }
-        }
-    }
-
-    [AfterDeserialization]
-    private void AfterDeserialization()
-    {
-        if (Core.AOS && _decoder != null && LootType == LootType.Regular)
-        {
-            LootType = LootType.Blessed;
         }
     }
 

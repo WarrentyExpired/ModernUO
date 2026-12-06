@@ -4,11 +4,7 @@ using Server.Engines.ConPVP;
 using Server.Items;
 using Server.Misc;
 using Server.Mobiles;
-using Server.Spells.Bushido;
-using Server.Spells.Necromancy;
-using Server.Spells.Ninjitsu;
 using Server.Spells.Second;
-using Server.Spells.Spellweaving;
 using Server.Systems.FeatureFlags;
 using Server.Targeting;
 
@@ -57,14 +53,12 @@ namespace Server.Spells
 
         public virtual bool DelayedDamage => false;
 
-        public static readonly Type[] AOSNoDelayedDamageStackingSelf = Core.AOS ? Array.Empty<Type>() : null;
+        public static readonly Type[] AOSNoDelayedDamageStackingSelf = null;
 
         // Null means stacking is allowed while empty indicates no stacking with self
         // More than zero means no stacking with self and other spells
         public virtual Type[] DelayedDamageSpellFamilyStacking => null;
 
-        public virtual bool BlockedByHorrificBeast => true;
-        public virtual bool BlockedByAnimalForm => true;
         public virtual bool BlocksMovement => IsCasting;
 
         public virtual bool CheckNextSpellTime => Scroll is not BaseWand;
@@ -226,25 +220,6 @@ namespace Server.Spells
             var intBonus = Caster.Int / 10;
             damageBonus += intBonus;
 
-            if (sdi)
-            {
-                var sdiBonus = AosAttributes.GetValue(Caster, AosAttribute.SpellDamage);
-                // PvP spell damage increase cap of 15% from an item's magic property
-                if (playerVsPlayer && sdiBonus > 15)
-                {
-                    sdiBonus = 15;
-                }
-
-                damageBonus += sdiBonus;
-            }
-
-            var context = TransformationSpellHelper.GetContext(Caster);
-
-            if (context?.Spell is ReaperFormSpell spell)
-            {
-                damageBonus += spell.SpellDamageBonus;
-            }
-
             damage = AOS.Scale(damage, 100 + damageBonus);
 
             var evalSkill = GetDamageFixed(Caster);
@@ -259,7 +234,6 @@ namespace Server.Spells
 
         public virtual bool ConsumeReagents() =>
             Scroll != null || !Caster.Player ||
-            AosAttributes.GetValue(Caster, AosAttribute.LowerRegCost) > Utility.Random(100) ||
             DuelContext.IsFreeConsume(Caster) || Caster.Backpack?.ConsumeTotal(Info.Reagents, Info.Amounts) == -1;
 
         public virtual double GetInscribeSkill(Mobile m) => m.Skills.Inscribe.Value;
@@ -276,101 +250,36 @@ namespace Server.Spells
         {
             var scalar = 1.0;
 
-            if (!Core.AOS) // EvalInt stuff for AoS is handled elsewhere
+            var casterEI = Caster.Skills[DamageSkill].Value;
+            var targetRS = target.Skills.MagicResist.Value;
+
+            if (casterEI > targetRS)
             {
-                var casterEI = Caster.Skills[DamageSkill].Value;
-                var targetRS = target.Skills.MagicResist.Value;
+                scalar = 1.0 + (casterEI - targetRS) / 500.0;
+            }
+            else
+            {
+                scalar = 1.0 + (casterEI - targetRS) / 200.0;
+            }
 
-                /*
-                if (Core.AOS)
-                  targetRS = 0;
-                */
+            // magery damage bonus, -25% at 0 skill, +0% at 100 skill, +5% at 120 skill
+            scalar += (Caster.Skills[CastSkill].Value - 100.0) / 400.0;
 
-                // m_Caster.CheckSkill( DamageSkill, 0.0, 120.0 );
-
-                if (casterEI > targetRS)
-                {
-                    scalar = 1.0 + (casterEI - targetRS) / 500.0;
-                }
-                else
-                {
-                    scalar = 1.0 + (casterEI - targetRS) / 200.0;
-                }
-
-                // magery damage bonus, -25% at 0 skill, +0% at 100 skill, +5% at 120 skill
-                scalar += (Caster.Skills[CastSkill].Value - 100.0) / 400.0;
-
-                if (!target.Player && !target.Body.IsHuman /*&& !Core.AOS*/)
-                {
-                    scalar *= 2.0; // Double magery damage to monsters/animals if not AOS
-                }
+            if (!target.Player && !target.Body.IsHuman /*&& !Core.AOS*/)
+            {
+                scalar *= 2.0; // Double magery damage to monsters/animals if not AOS
             }
 
             (target as BaseCreature)?.AlterDamageScalarFrom(Caster, ref scalar);
 
             (Caster as BaseCreature)?.AlterDamageScalarTo(target, ref scalar);
 
-            if (Core.SE)
-            {
-                scalar *= GetSlayerDamageScalar(target);
-            }
-
             target.Region.SpellDamageScalar(Caster, target, ref scalar);
 
-            if (Evasion.CheckSpellEvasion(target)) // Only single target spells an be evaded
-            {
-                scalar = 0;
-            }
-
             return scalar;
         }
 
-        public virtual double GetSlayerDamageScalar(Mobile defender)
-        {
-            var atkBook = Spellbook.FindEquippedSpellbook(Caster);
-
-            var scalar = 1.0;
-            if (atkBook != null)
-            {
-                var atkSlayer = SlayerGroup.GetEntryByName(atkBook.Slayer);
-                var atkSlayer2 = SlayerGroup.GetEntryByName(atkBook.Slayer2);
-
-                if (atkSlayer?.Slays(defender) == true || atkSlayer2?.Slays(defender) == true)
-                {
-                    defender.FixedEffect(0x37B9, 10, 5); // TODO: Confirm this displays on OSIs
-                    scalar = 2.0;
-                }
-
-                var context = TransformationSpellHelper.GetContext(defender);
-
-                if ((atkBook.Slayer == SlayerName.Silver || atkBook.Slayer2 == SlayerName.Silver) && context != null &&
-                    context.Type != typeof(HorrificBeastSpell))
-                {
-                    scalar += .25; // Every necromancer transformation other than horrific beast take an additional 25% damage
-                }
-
-                if (scalar != 1.0)
-                {
-                    return scalar;
-                }
-            }
-
-            var defISlayer = Spellbook.FindEquippedSpellbook(defender) ?? defender.Weapon as ISlayer;
-
-            if (defISlayer != null)
-            {
-                var defSlayer = SlayerGroup.GetEntryByName(defISlayer.Slayer);
-                var defSlayer2 = SlayerGroup.GetEntryByName(defISlayer.Slayer2);
-
-                if (defSlayer?.Group.OppositionSuperSlays(Caster) == true ||
-                    defSlayer2?.Group.OppositionSuperSlays(Caster) == true)
-                {
-                    scalar = 2.0;
-                }
-            }
-
-            return scalar;
-        }
+        public virtual double GetSlayerDamageScalar(Mobile defender) => 1.0;
 
         public virtual void DoFizzle()
         {
@@ -378,15 +287,7 @@ namespace Server.Spells
 
             if (Caster.Player)
             {
-                if (Core.AOS)
-                {
-                    Caster.FixedParticles(0x3735, 1, 30, 9503, EffectLayer.Waist);
-                }
-                else
-                {
-                    Caster.FixedEffect(0x3735, 6, 30);
-                }
-
+                Caster.FixedEffect(0x3735, 6, 30);
                 Caster.PlaySound(0x5C);
             }
         }
@@ -401,7 +302,7 @@ namespace Server.Spells
                 return;
             }
 
-            if (State == SpellState.None || !firstCircle && !Core.AOS && (this as MagerySpell)?.Circle == SpellCircle.First)
+            if (State == SpellState.None || !firstCircle && (this as MagerySpell)?.Circle == SpellCircle.First)
             {
                 return;
             }
@@ -423,9 +324,9 @@ namespace Server.Spells
                 Target.Cancel(Caster);
             }
 
-            if (Core.AOS && Caster.Player && type == DisturbType.Hurt)
+            if (wasCasting)
             {
-                DoHurtFizzle();
+                DoFizzle();
             }
 
             Caster.Delta(MobileDelta.Flags); // Remove paralyze
@@ -464,11 +365,6 @@ namespace Server.Spells
         {
             StartCastTime = Core.TickCount;
 
-            if (Core.AOS && Caster.Spell is Spell spell && spell.State == SpellState.Sequencing)
-            {
-                spell.Disturb(DisturbType.NewCast);
-            }
-
             if (!Caster.CheckAlive())
             {
                 return false;
@@ -487,12 +383,6 @@ namespace Server.Spells
                 {
                     Caster.SendLocalizedMessage(502642); // You are already casting a spell.
                 }
-            }
-            else if (BlockedByHorrificBeast &&
-                     TransformationSpellHelper.UnderTransformation(Caster, typeof(HorrificBeastSpell)) ||
-                     BlockedByAnimalForm && AnimalForm.UnderTransformation(Caster))
-            {
-                Caster.SendLocalizedMessage(1061091); // You cannot cast that spell in this form.
             }
             else if (!isWand && (Caster.Paralyzed || Caster.Frozen))
             {
@@ -562,11 +452,6 @@ namespace Server.Spells
                             Caster.ClearHands();
                         }
 
-                        if (Core.ML)
-                        {
-                            WeaponAbility.ClearCurrentAbility(Caster);
-                        }
-
                         Caster.Delta(MobileDelta.Flags); // Start paralyze
 
                         _castTimer = new CastTimer(this, castDelay);
@@ -630,34 +515,10 @@ namespace Server.Spells
 
         public abstract int GetMana();
 
-        public virtual int ScaleMana(int mana)
-        {
-            var scalar = 1.0;
-
-            if (!MindRotSpell.GetMindRotScalar(Caster, ref scalar))
-            {
-                scalar = 1.0;
-            }
-
-            // Lower Mana Cost = 40%
-            var lmc = AosAttributes.GetValue(Caster, AosAttribute.LowerManaCost);
-            if (lmc > 40)
-            {
-                lmc = 40;
-            }
-
-            scalar -= (double)lmc / 100;
-
-            return (int)(mana * scalar);
-        }
+        public virtual int ScaleMana(int mana) => mana;
 
         public virtual TimeSpan GetDisturbRecovery()
         {
-            if (Core.AOS)
-            {
-                return TimeSpan.Zero;
-            }
-
             var delay = Math.Max(
                 1.0 - Math.Sqrt((Core.TickCount - StartCastTime) / 1000.0 / GetCastDelay().TotalSeconds),
                 0.2
@@ -666,66 +527,16 @@ namespace Server.Spells
             return TimeSpan.FromSeconds(delay);
         }
 
-        public virtual TimeSpan GetCastRecovery()
-        {
-            if (!Core.AOS)
-            {
-                return NextSpellDelay;
-            }
-
-            var fcr = AosAttributes.GetValue(Caster, AosAttribute.CastRecovery) -
-                      ThunderstormSpell.GetCastRecoveryMalus(Caster);
-
-            var fcrDelay = -(CastRecoveryFastScalar * fcr);
-
-            var delay = CastRecoveryBase + fcrDelay;
-
-            if (delay < CastRecoveryMinimum)
-            {
-                delay = CastRecoveryMinimum;
-            }
-
-            return TimeSpan.FromSeconds((double)delay / CastRecoveryPerSecond);
-        }
+        public virtual TimeSpan GetCastRecovery() => NextSpellDelay;
 
         public virtual TimeSpan GetCastDelay()
         {
             if (Scroll is BaseWand)
             {
-                return Core.ML ? CastDelayBase : TimeSpan.Zero; // TODO: Should FC apply to wands?
+                return TimeSpan.Zero;
             }
 
-            // Faster casting cap of 2 (if not using the protection spell)
-            // Faster casting cap of 0 (if using the protection spell)
-            // Paladin spells are subject to a faster casting cap of 4
-            // Paladins with magery of 70.0 or above are subject to a faster casting cap of 2
-            var fcMax = 4;
-
-            if (CastSkill is SkillName.Magery or SkillName.Necromancy ||
-                CastSkill == SkillName.Chivalry && Caster.Skills.Magery.Value >= 70.0)
-            {
-                fcMax = 2;
-            }
-
-            var fc = Math.Min(AosAttributes.GetValue(Caster, AosAttribute.CastSpeed), fcMax);
-
-            if (ProtectionSpell.Registry.ContainsKey(Caster))
-            {
-                fc -= 2;
-            }
-
-            if (EssenceOfWindSpell.IsDebuffed(Caster))
-            {
-                fc -= EssenceOfWindSpell.GetFCMalus(Caster);
-            }
-
-            if (Core.SA)
-            {
-                // At some point OSI added 0.25s to every spell. This makes the minimum 0.5s
-                // Note: This is done after multiplying for summon creature & blade spirits.
-                fc--;
-            }
-
+            var fc = ProtectionSpell.Registry.ContainsKey(Caster) ? -2 : 0;
             var fcDelay = TimeSpan.FromSeconds(-(CastDelayFastScalar * fc * CastDelaySecondsPerTick));
 
             return Utility.Max(CastDelayBase + fcDelay, CastDelayMinimum);
@@ -754,11 +565,6 @@ namespace Server.Spells
             else if (Caster.Mana < mana)
             {
                 Caster.LocalOverheadMessage(MessageType.Regular, 0x22, 502625); // Insufficient mana for this spell.
-            }
-            else if (Core.AOS && (Caster.Frozen || Caster.Paralyzed))
-            {
-                Caster.SendLocalizedMessage(502646); // You cannot cast a spell while frozen.
-                DoFizzle();
             }
             else if (Caster is PlayerMobile mobile && mobile.PeacedUntil > Core.Now)
             {
@@ -802,22 +608,6 @@ namespace Server.Spells
                 if (karma != 0)
                 {
                     Titles.AwardKarma(Caster, karma, true);
-                }
-
-                if (TransformationSpellHelper.UnderTransformation(Caster, typeof(VampiricEmbraceSpell)))
-                {
-                    var garlic = false;
-
-                    for (var i = 0; !garlic && i < Info.Reagents.Length; ++i)
-                    {
-                        garlic = Info.Reagents[i] == Reagent.Garlic;
-                    }
-
-                    if (garlic)
-                    {
-                        Caster.SendLocalizedMessage(1061651); // The garlic burns you!
-                        AOS.Damage(Caster, Utility.RandomMinMax(17, 23), 100, 0, 0, 0, 0);
-                    }
                 }
 
                 return true;

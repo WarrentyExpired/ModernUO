@@ -72,11 +72,6 @@ public partial class Moongate : Item
 
     public virtual void CheckGate(Mobile m, int range)
     {
-        if (m.Hidden && m.AccessLevel == AccessLevel.Player && Core.ML)
-        {
-            m.RevealingAction();
-        }
-
         new DelayTimer(m, this, range).Start();
     }
 
@@ -97,10 +92,7 @@ public partial class Moongate : Item
             mobile.SendLocalizedMessage(1049543); // You decide against traveling to Felucca while you are still young.
         }
         else if (m.Murderer && TargetMap != Map.Felucca ||
-                 TargetMap == Map.Tokuno && (flags & ClientFlags.Tokuno) == 0 ||
-                 TargetMap == Map.Malas && (flags & ClientFlags.Malas) == 0 ||
-                 TargetMap == Map.Ilshenar && (flags & ClientFlags.Ilshenar) == 0 ||
-                 TargetMap == Map.TerMur && (flags & ClientFlags.TerMur) == 0)
+                 TargetMap == Map.Ilshenar && (flags & ClientFlags.Ilshenar) == 0)
         {
             m.SendLocalizedMessage(1019004); // You are not allowed to travel there.
         }
@@ -308,7 +300,7 @@ public class MoongateConfirmGump : DynamicGump
 
     public override bool Singleton => true;
 
-    private MoongateConfirmGump(Mobile from, Moongate gate) : base(Core.AOS ? 110 : 20, Core.AOS ? 100 : 30)
+    private MoongateConfirmGump(Mobile from, Moongate gate) : base(20, 30)
     {
         _from = from;
         _gate = gate;
@@ -328,54 +320,17 @@ public class MoongateConfirmGump : DynamicGump
     {
         builder.AddPage();
 
-        if (Core.AOS)
-        {
-            builder.SetNoClose();
+        builder.AddBackground(0, 0, 420, 400, 5054);
+        builder.AddBackground(10, 10, 400, 380, 3000);
 
-            builder.AddBackground(0, 0, 420, 280, 5054);
+        // Dost thou wish to step into the moongate? Continue to enter the gate, Cancel to stay here
+        builder.AddHtmlLocalized(20, 40, 380, 60, 1062049);
 
-            builder.AddImageTiled(10, 10, 400, 20, 2624);
-            builder.AddAlphaRegion(10, 10, 400, 20);
+        builder.AddHtmlLocalized(55, 110, 290, 20, 1011012); // CANCEL
+        builder.AddButton(20, 110, 4005, 4007, 0);
 
-            builder.AddHtmlLocalized(10, 10, 400, 20, 1062051, 30720); // Gate Warning
-
-            builder.AddImageTiled(10, 40, 400, 200, 2624);
-            builder.AddAlphaRegion(10, 40, 400, 200);
-
-            if (_from.Map != Map.Felucca && _gate.TargetMap == Map.Felucca && _gate.ShowFeluccaWarning)
-            {
-                // This Gate goes to Felucca... Continue to enter the gate, Cancel to stay here
-                builder.AddHtmlLocalized(10, 40, 400, 200, 1062050, 32512, false, true);
-            }
-            else
-            {
-                // Dost thou wish to step into the moongate? Continue to enter the gate, Cancel to stay here
-                builder.AddHtmlLocalized(10, 40, 400, 200, 1062049, 32512, false, true);
-            }
-
-            builder.AddImageTiled(10, 250, 400, 20, 2624);
-            builder.AddAlphaRegion(10, 250, 400, 20);
-
-            builder.AddButton(10, 250, 4005, 4007, 1);
-            builder.AddHtmlLocalized(40, 250, 170, 20, 1011036, 32767); // OKAY
-
-            builder.AddButton(210, 250, 4005, 4007, 0);
-            builder.AddHtmlLocalized(240, 250, 170, 20, 1011012, 32767); // CANCEL
-        }
-        else
-        {
-            builder.AddBackground(0, 0, 420, 400, 5054);
-            builder.AddBackground(10, 10, 400, 380, 3000);
-
-            // Dost thou wish to step into the moongate? Continue to enter the gate, Cancel to stay here
-            builder.AddHtmlLocalized(20, 40, 380, 60, 1062049);
-
-            builder.AddHtmlLocalized(55, 110, 290, 20, 1011012); // CANCEL
-            builder.AddButton(20, 110, 4005, 4007, 0);
-
-            builder.AddHtmlLocalized(55, 140, 290, 40, 1011011); // CONTINUE
-            builder.AddButton(20, 140, 4005, 4007, 1);
-        }
+        builder.AddHtmlLocalized(55, 140, 290, 40, 1011011); // CONTINUE
+        builder.AddButton(20, 140, 4005, 4007, 1);
     }
 
     public override void OnResponse(NetState state, in RelayInfo info)

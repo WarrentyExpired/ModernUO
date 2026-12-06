@@ -203,7 +203,6 @@ namespace Server.Engines.BulkOrders
         private static readonly ConstructCallback ProspectorsTool = CreateProspectorsTool;
         private static readonly ConstructCallback PowderOfTemperament = CreatePowderOfTemperament;
         private static readonly ConstructCallback RunicHammer = CreateRunicHammer;
-        private static readonly ConstructCallback PowerScroll = CreatePowerScroll;
         private static readonly ConstructCallback ColoredAnvil = CreateColoredAnvil;
         private static readonly ConstructCallback AncientHammer = CreateAncientHammer;
         public static readonly SmithRewardCalculator Instance = new();
@@ -381,21 +380,17 @@ namespace Server.Engines.BulkOrders
                 new RewardGroup(
                     625,
                     new RewardItem(3, RunicHammer, 2),
-                    new RewardItem(6, PowerScroll, 5),
                     new RewardItem(1, ColoredAnvil)
                 ),
                 new RewardGroup(650, new RewardItem(1, RunicHammer, 3)),
                 new RewardGroup(
                     675,
                     new RewardItem(1, ColoredAnvil),
-                    new RewardItem(6, PowerScroll, 10),
                     new RewardItem(3, RunicHammer, 3)
                 ),
                 new RewardGroup(700, new RewardItem(1, RunicHammer, 4)),
                 new RewardGroup(750, new RewardItem(1, AncientHammer, 10)),
-                new RewardGroup(800, new RewardItem(1, PowerScroll, 15)),
                 new RewardGroup(850, new RewardItem(1, AncientHammer, 15)),
-                new RewardGroup(900, new RewardItem(1, PowerScroll, 20)),
                 new RewardGroup(950, new RewardItem(1, RunicHammer, 5)),
                 new RewardGroup(1000, new RewardItem(1, AncientHammer, 30)),
                 new RewardGroup(1050, new RewardItem(1, RunicHammer, 6)),
@@ -525,17 +520,7 @@ namespace Server.Engines.BulkOrders
         {
             if (type >= 1 && type <= 8)
             {
-                return new RunicHammer(CraftResource.Iron + type, Core.AOS ? 55 - type * 5 : 50);
-            }
-
-            throw new InvalidOperationException();
-        }
-
-        private static Item CreatePowerScroll(int type)
-        {
-            if (type is 5 or 10 or 15 or 20)
-            {
-                return new PowerScroll(SkillName.Blacksmith, 100 + type);
+                return new RunicHammer(CraftResource.Iron + type, 50);
             }
 
             throw new InvalidOperationException();
@@ -561,7 +546,6 @@ namespace Server.Engines.BulkOrders
         private static readonly ConstructCallback StretchedHide = CreateStretchedHide;
         private static readonly ConstructCallback RunicKit = CreateRunicKit;
         private static readonly ConstructCallback Tapestry = CreateTapestry;
-        private static readonly ConstructCallback PowerScroll = CreatePowerScroll;
         private static readonly ConstructCallback BearRug = CreateBearRug;
         private static readonly ConstructCallback ClothingBlessDeed = CreateCBD;
         public static readonly TailorRewardCalculator Instance = new();
@@ -697,13 +681,9 @@ namespace Server.Engines.BulkOrders
                 new RewardGroup(200, new RewardItem(4, Cloth, 4), new RewardItem(1, Sandals)),
                 new RewardGroup(300, new RewardItem(1, StretchedHide)),
                 new RewardGroup(350, new RewardItem(1, RunicKit, 1)),
-                new RewardGroup(400, new RewardItem(2, PowerScroll, 5), new RewardItem(3, Tapestry)),
                 new RewardGroup(450, new RewardItem(1, BearRug)),
-                new RewardGroup(500, new RewardItem(1, PowerScroll, 10)),
                 new RewardGroup(550, new RewardItem(1, ClothingBlessDeed)),
-                new RewardGroup(575, new RewardItem(1, PowerScroll, 15)),
                 new RewardGroup(600, new RewardItem(1, RunicKit, 2)),
-                new RewardGroup(650, new RewardItem(1, PowerScroll, 20)),
                 new RewardGroup(700, new RewardItem(1, RunicKit, 3))
             };
         }
@@ -764,7 +744,7 @@ namespace Server.Engines.BulkOrders
 
         public override int ComputeGold(int quantity, bool exceptional, BulkMaterialType material, int itemCount, Type type)
         {
-            var goldTable = Core.AOS ? m_AosGoldTable : m_OldGoldTable;
+            var goldTable = m_OldGoldTable;
 
             var typeIndex = itemCount switch
             {
@@ -841,16 +821,6 @@ namespace Server.Engines.BulkOrders
             if (type >= 1 && type <= 3)
             {
                 return new RunicSewingKit(CraftResource.RegularLeather + type, 60 - type * 15);
-            }
-
-            throw new InvalidOperationException();
-        }
-
-        private static Item CreatePowerScroll(int type)
-        {
-            if (type is 5 or 10 or 15 or 20)
-            {
-                return new PowerScroll(SkillName.Tailoring, 100 + type);
             }
 
             throw new InvalidOperationException();

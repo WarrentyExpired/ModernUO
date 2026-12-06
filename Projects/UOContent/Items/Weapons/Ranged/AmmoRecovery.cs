@@ -43,7 +43,7 @@ namespace Server.Items
         // Called from BaseRanged.OnMiss when a player misses and the shot is recoverable.
         public static void Bank(PlayerMobile player, Type ammoType)
         {
-            if (!Core.SE || ammoType == null)
+            if (ammoType == null)
             {
                 return;
             }

@@ -44,7 +44,7 @@ namespace Server.Mobiles
         public override string CorpseName => "an elder gazer corpse";
         public override string DefaultName => "an elder gazer";
 
-        public override int TreasureMapLevel => Core.AOS ? 4 : 0;
+        public override int TreasureMapLevel => 4;
 
         public override void GenerateLoot()
         {

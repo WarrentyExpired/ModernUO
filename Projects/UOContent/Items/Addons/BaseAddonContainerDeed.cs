@@ -13,10 +13,7 @@ public abstract partial class BaseAddonContainerDeed : Item, ICraftable
 {
     public BaseAddonContainerDeed() : base(0x14F0)
     {
-        if (!Core.AOS)
-        {
-            LootType = LootType.Newbied;
-        }
+        LootType = LootType.Newbied;
     }
 
     public override double DefaultWeight => 1.0;

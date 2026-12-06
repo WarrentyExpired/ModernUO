@@ -50,17 +50,11 @@ public partial class Serado : BaseChampion
 
     public override ChampionSkullType SkullType => ChampionSkullType.Power;
 
-    public override Type[] UniqueList => new[] { typeof(Pacify) };
+    public override Type[] UniqueList => [];
 
-    public override Type[] SharedList => new[]
-    {
-        typeof(BraveKnightOfTheBritannia),
-        typeof(DetectiveBoots),
-        typeof(EmbroideredOakLeafCloak),
-        typeof(LieutenantOfTheBritannianRoyalGuard)
-    };
+    public override Type[] SharedList => [];
 
-    public override Type[] DecorativeList => new[] { typeof(Futon), typeof(SwampTile) };
+    public override Type[] DecorativeList => [];
 
     public override MonsterStatuetteType[] StatueTypes => Array.Empty<MonsterStatuetteType>();
 
@@ -76,8 +70,6 @@ public partial class Serado : BaseChampion
 
     public override bool ShowFameTitle => false;
     public override bool ClickTitle => false;
-
-    public override WeaponAbility GetWeaponAbility() => WeaponAbility.DoubleStrike;
 
     public override void GenerateLoot()
     {

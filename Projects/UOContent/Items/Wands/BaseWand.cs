@@ -40,16 +40,10 @@ public abstract partial class BaseWand : BaseBashing
     {
         _wandEffect = effect;
         _charges = Utility.RandomMinMax(minCharges, maxCharges);
-        Attributes.SpellChanneling = 1;
-        Attributes.CastSpeed = -1;
-        WeaponAttributes.MageWeapon = Utility.RandomMinMax(1, 10);
         Resource = CraftResource.None;
     }
 
     public override double DefaultWeight => 1.0;
-
-    public override WeaponAbility PrimaryAbility => WeaponAbility.Dismount;
-    public override WeaponAbility SecondaryAbility => WeaponAbility.Disarm;
 
     public override int AosStrengthReq => 5;
     public override int AosMinDamage => 9;

@@ -16,7 +16,7 @@ namespace Server.Items
             var fey = new SlayerGroup();
 
             humanoid.Opposition = new[] { undead };
-            humanoid.FoundOn = new[] { typeof(BoneKnight), typeof(Lich), typeof(LichLord) };
+            humanoid.FoundOn = new[] { typeof(Lich), typeof(LichLord) };
             humanoid.Super = new SlayerEntry(
                 SlayerName.Repond,
                 typeof(ArcticOgreLord),
@@ -44,7 +44,6 @@ namespace Server.Items
                 typeof(SavageShaman),
                 typeof(Savage),
                 typeof(Titan),
-                typeof(Troglodyte),
                 typeof(Troll)
             );
             humanoid.Entries = new[]
@@ -69,21 +68,13 @@ namespace Server.Items
                 typeof(Bogle),
                 typeof(BoneKnight),
                 typeof(BoneMagi), /* typeof( DarkGuardian ), */
-                typeof(DarknightCreeper),
-                typeof(FleshGolem),
                 typeof(Ghoul),
-                typeof(GoreFiend),
                 typeof(HellSteed),
-                typeof(LadyOfTheSnow),
                 typeof(Lich),
                 typeof(LichLord),
                 typeof(Mummy),
-                typeof(PestilentBandage),
-                typeof(Revenant),
-                typeof(RevenantLion),
                 typeof(RottingCorpse),
                 typeof(Shade),
-                typeof(ShadowKnight),
                 typeof(SkeletalKnight),
                 typeof(SkeletalMage),
                 typeof(SkeletalMount),
@@ -98,17 +89,13 @@ namespace Server.Items
             fey.Super = new SlayerEntry(
                 SlayerName.Fey,
                 typeof(Centaur),
-                typeof(CuSidhe),
                 typeof(EtherealWarrior),
                 typeof(Kirin),
                 typeof(LordOaks),
                 typeof(Pixie),
                 typeof(Silvani),
-                typeof(Treefellow),
                 typeof(Unicorn),
-                typeof(Wisp),
-                typeof(MLDryad),
-                typeof(Satyr)
+                typeof(Wisp)
             );
             fey.Entries = Array.Empty<SlayerEntry>();
 
@@ -123,7 +110,6 @@ namespace Server.Items
                 typeof(BloodElemental),
                 typeof(BronzeElemental),
                 typeof(CopperElemental),
-                typeof(CrystalElemental),
                 typeof(DullCopperElemental),
                 typeof(EarthElemental),
                 typeof(SummonedEarthElemental),
@@ -132,9 +118,7 @@ namespace Server.Items
                 typeof(SummonedFireElemental),
                 typeof(GoldenElemental),
                 typeof(IceElemental),
-                typeof(KazeKemono),
                 typeof(PoisonElemental),
-                typeof(RaiJu),
                 typeof(SandVortex),
                 typeof(ShadowIronElemental),
                 typeof(SnowElemental),
@@ -169,119 +153,55 @@ namespace Server.Items
             abyss.Opposition = new[] { elemental, fey };
             abyss.FoundOn = new[] { typeof(BloodElemental) };
 
-            if (Core.AOS)
-            {
-                abyss.Super = new SlayerEntry(
-                    SlayerName.Exorcism,
-                    typeof(AbysmalHorror),
-                    typeof(ArcaneDaemon),
-                    typeof(Balron),
-                    typeof(BoneDemon),
-                    typeof(ChaosDaemon),
-                    typeof(Daemon),
-                    typeof(SummonedDaemon),
-                    typeof(DemonKnight),
-                    typeof(Devourer),
-                    typeof(EnslavedGargoyle),
-                    typeof(FanDancer),
-                    typeof(FireGargoyle),
-                    typeof(Gargoyle),
-                    typeof(GargoyleDestroyer),
-                    typeof(GargoyleEnforcer),
-                    typeof(Gibberling),
-                    typeof(HordeMinion),
-                    typeof(IceFiend),
-                    typeof(Imp),
-                    typeof(Impaler),
-                    typeof(Moloch),
-                    typeof(Oni),
-                    typeof(Ravager),
-                    typeof(Semidar),
-                    typeof(StoneGargoyle),
-                    typeof(Succubus),
-                    typeof(TsukiWolf)
-                );
+            abyss.Super = new SlayerEntry(
+                SlayerName.Exorcism,
+                typeof(Balron),
+                typeof(ChaosDaemon),
+                typeof(Daemon),
+                typeof(SummonedDaemon),
+                typeof(Gargoyle),
+                typeof(FireGargoyle),
+                typeof(HordeMinion),
+                typeof(IceFiend),
+                typeof(Imp),
+                typeof(StoneGargoyle),
+                typeof(ArcaneDaemon),
+                typeof(EnslavedGargoyle),
+                typeof(GargoyleDestroyer),
+                typeof(GargoyleEnforcer),
+                typeof(Moloch)
+            );
 
-                abyss.Entries = new[]
-                {
-                    // Daemon Dismissal & Balron Damnation have been removed and moved up to super slayer on OSI.
-                    new SlayerEntry(
-                        SlayerName.GargoylesFoe,
-                        typeof(EnslavedGargoyle),
-                        typeof(FireGargoyle),
-                        typeof(Gargoyle),
-                        typeof(GargoyleDestroyer),
-                        typeof(GargoyleEnforcer),
-                        typeof(StoneGargoyle)
-                    )
-                };
-            }
-            else
+            abyss.Entries = new[]
             {
-                abyss.Super = new SlayerEntry(
-                    SlayerName.Exorcism,
-                    typeof(AbysmalHorror),
+                new SlayerEntry(
+                    SlayerName.DaemonDismissal,
                     typeof(Balron),
-                    typeof(BoneDemon),
                     typeof(ChaosDaemon),
                     typeof(Daemon),
                     typeof(SummonedDaemon),
-                    typeof(DemonKnight),
-                    typeof(Devourer),
-                    typeof(Gargoyle),
-                    typeof(FireGargoyle),
-                    typeof(Gibberling),
                     typeof(HordeMinion),
                     typeof(IceFiend),
                     typeof(Imp),
-                    typeof(Impaler),
-                    typeof(Ravager),
-                    typeof(StoneGargoyle),
                     typeof(ArcaneDaemon),
-                    typeof(EnslavedGargoyle),
-                    typeof(GargoyleDestroyer),
-                    typeof(GargoyleEnforcer),
                     typeof(Moloch)
-                );
-
-                abyss.Entries = new[]
-                {
-                    new SlayerEntry(
-                        SlayerName.DaemonDismissal,
-                        typeof(AbysmalHorror),
-                        typeof(Balron),
-                        typeof(BoneDemon),
-                        typeof(ChaosDaemon),
-                        typeof(Daemon),
-                        typeof(SummonedDaemon),
-                        typeof(DemonKnight),
-                        typeof(Devourer),
-                        typeof(Gibberling),
-                        typeof(HordeMinion),
-                        typeof(IceFiend),
-                        typeof(Imp),
-                        typeof(Impaler),
-                        typeof(Ravager),
-                        typeof(ArcaneDaemon),
-                        typeof(Moloch)
-                    ),
-                    new SlayerEntry(
-                        SlayerName.GargoylesFoe,
-                        typeof(FireGargoyle),
-                        typeof(Gargoyle),
-                        typeof(StoneGargoyle),
-                        typeof(EnslavedGargoyle),
-                        typeof(GargoyleDestroyer),
-                        typeof(GargoyleEnforcer)
-                    ),
-                    new SlayerEntry(SlayerName.BalronDamnation, typeof(Balron))
-                };
-            }
+                ),
+                new SlayerEntry(
+                    SlayerName.GargoylesFoe,
+                    typeof(FireGargoyle),
+                    typeof(Gargoyle),
+                    typeof(StoneGargoyle),
+                    typeof(EnslavedGargoyle),
+                    typeof(GargoyleDestroyer),
+                    typeof(GargoyleEnforcer)
+                ),
+                new SlayerEntry(SlayerName.BalronDamnation, typeof(Balron))
+            };
 
             arachnid.Opposition = new[] { reptilian };
             arachnid.FoundOn = new[]
             {
-                typeof(AncientWyrm), typeof(GreaterDragon), typeof(Dragon), typeof(OphidianMatriarch), typeof(ShadowWyrm)
+                typeof(AncientWyrm), typeof(Dragon), typeof(OphidianMatriarch), typeof(ShadowWyrm)
             };
             arachnid.Super = new SlayerEntry(
                 SlayerName.ArachnidDoom,
@@ -322,7 +242,6 @@ namespace Server.Items
                 SlayerName.ReptilianDeath,
                 typeof(AncientWyrm),
                 typeof(DeepSeaSerpent),
-                typeof(GreaterDragon),
                 typeof(Dragon),
                 typeof(Drake),
                 typeof(GiantIceWorm),
@@ -343,7 +262,6 @@ namespace Server.Items
                 typeof(OphidianMatriarch),
                 typeof(OphidianWarrior),
                 typeof(Raptor),
-                typeof(Reptalon),
                 typeof(SeaSerpent),
                 typeof(Serado),
                 typeof(SerpentineDragon),
@@ -356,20 +274,17 @@ namespace Server.Items
                 typeof(ToxicSlith),
                 typeof(SwampDragon),
                 typeof(WhiteWyrm),
-                typeof(Wyvern),
-                typeof(Yamandon)
+                typeof(Wyvern)
             );
             reptilian.Entries = new[]
             {
                 new SlayerEntry(
                     SlayerName.DragonSlaying,
                     typeof(AncientWyrm),
-                    typeof(GreaterDragon),
                     typeof(Dragon),
                     typeof(Drake),
                     typeof(Hiryu),
                     typeof(LesserHiryu),
-                    typeof(Reptalon),
                     typeof(SerpentineDragon),
                     typeof(ShadowWyrm),
                     typeof(SkeletalDragon),
@@ -398,8 +313,7 @@ namespace Server.Items
                     typeof(SeaSerpent),
                     typeof(Serado),
                     typeof(SilverSerpent),
-                    typeof(Snake),
-                    typeof(Yamandon)
+                    typeof(Snake)
                 )
             };
 

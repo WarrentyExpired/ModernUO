@@ -467,20 +467,10 @@ public static class OutgoingMobilePackets
             var maxVersion = ExpansionInfo.CoreExpansion.MobileStatusVersion;
             var nsExpansion = (Expansion)ns.ExpansionInfo.Id;
 
-            if (maxVersion >= 6 && nsExpansion >= Expansion.HS && ns.ExtendedStatus)
+            if (beholder != beheld)
             {
-                version = 6;
-                length = MobileStatusHSLength;
-            }
-            else if (maxVersion >= 5 && nsExpansion >= Expansion.ML)
-            {
-                version = 5;
-                length = MobileStatusMLLength;
-            }
-            else if (maxVersion >= 4 && nsExpansion >= Expansion.AOS)
-            {
-                version = 4;
-                length = MobileStatusAOSLength;
+                version = 0;
+                length = MobileStatusCompactLength;
             }
             else
             {
@@ -530,7 +520,7 @@ public static class OutgoingMobilePackets
         writer.Write((short)beheld.ManaMax);
 
         writer.Write(beheld.TotalGold);
-        writer.Write((short)(Core.AOS ? beheld.PhysicalResistance : (int)(beheld.ArmorRating + 0.5)));
+        writer.Write((short)(int)(beheld.ArmorRating + 0.5));
         writer.Write((short)(Mobile.BodyWeight + beheld.TotalWeight));
 
         if (version >= 5)
